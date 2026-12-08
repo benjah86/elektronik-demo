@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektronik Level 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly workbench, playful but exact – a real lesson, not fake progress
+   IDEA: a breadboard on a workbench; you plug the part in and flip the power
+   PICTURE: the live circuit (battery, slot, LED) drawn large, LED reacts
+   COLOUR: copper #c8742c dominant on warm board, LED red accent, ink near-black; night = dark bench
+   TYPE: Sora 800 titles, Inter body. LAYOUT: one column, circuit on top, parts tray, result card */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#14110d);--board:light-dark(#fffaf2,#201b15);--ink:light-dark(#1d1813,#f3ece2);
+--mut:light-dark(#6b5f52,#b3a594);--cu:#c8742c;--cu2:light-dark(#a35a1c,#e39552);--led:#ff2d3a;
+--ok:light-dark(#1f8a4c,#4fd189);--bad:light-dark(#c62828,#ff6b6b);--line:light-dark(#e3d8c8,#3a3127)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:30px;font-weight:800}h2{font-size:21px;font-weight:600}
+.tag{color:var(--cu2);font-weight:600;font-size:14px;margin:0 0 4px}
+p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--board);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:50px;padding:0 20px;font:600 17px Inter,sans-serif;cursor:pointer;width:100%;margin-top:12px}
+.btn.pri{background:var(--cu);color:#fff}.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}.btn:focus-visible,.part:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.info{display:grid;gap:10px;margin-top:12px}
+.info .row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:var(--board);border:1px solid var(--line);border-radius:16px;padding:12px}
+.info svg{width:56px;height:40px}.info b{display:block;font-family:Sora,sans-serif}
+.fig{position:relative;aspect-ratio:10/7;margin-top:12px;background:var(--board);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.part{appearance:none;background:var(--board);border:2px solid var(--line);border-radius:16px;padding:10px 4px;cursor:pointer;color:var(--ink);font:600 16px Inter,sans-serif;min-height:84px}
+.part.txt{display:grid;place-content:center;gap:2px;font-size:17px}.part.txt span{font:400 14px Inter,sans-serif;color:var(--mut)}
+.part svg{width:100%;height:30px;display:block}.part.sel{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(in srgb,var(--cu) 25%,transparent)}
+.meter{position:relative;height:14px;border-radius:7px;margin:10px 0 4px;background:linear-gradient(90deg,var(--line) 0 30%,var(--ok) 30% 62%,var(--bad) 62%)}
+.needle{position:absolute;top:-5px;width:4px;height:24px;border-radius:2px;background:var(--ink);transition:left .6s}
+.scale{position:relative;height:20px;font-size:13px;color:var(--mut)}.scale span{position:absolute;top:0;white-space:nowrap}.scale span:nth-child(2){left:60%;transform:translateX(-50%)}.scale span:last-child{right:0}
+.res h2.ok{color:var(--ok)}.res h2.bad{color:var(--bad)}.res h2.mid{color:light-dark(#a8680a,#f0b44c)}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots span{flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots .done{background:var(--ok)}.dots .now{background:var(--cu)}
+.calc{white-space:pre;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px;overflow-x:auto}
+.hide{display:none!important}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 16px}
+.seg button{appearance:none;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;padding:4px}
+.seg button.sel{border-color:var(--cu);background:color-mix(in srgb,var(--cu) 14%,var(--bg))}
+textarea,input[type=text]{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 14px}
+textarea:focus-visible,input:focus-visible,.seg button:focus-visible{outline:3px solid var(--cu2);outline-offset:1px}
+#rText{white-space:pre-line}.slotHit{cursor:pointer}
+#glow{transition:opacity .4s}
+.smoke{opacity:0;transform-box:fill-box;transform-origin:center}
+.burnt .smoke{animation:puff var(--t,3s) cubic-bezier(.2,.6,.4,1) var(--d,0s) forwards}
+@keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:var(--o,.8)}100%{opacity:0;transform:translate(var(--x,0),-150px) scale(var(--s,3.2)) rotate(var(--r,40deg))}}
+.spark{stroke:#ffd54a;stroke-width:2.5;stroke-linecap:round;opacity:0}
+.burnt .spark{animation:spark .5s ease-out forwards}
+@keyframes spark{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.burnt .scorch{opacity:.85;transition:opacity .3s}
+.flow{stroke-dasharray:6 14;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@media(prefers-reduced-motion:reduce){.flow,.burnt .smoke{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="intro">
+  <p class="tag">Elektronik · Kurz-Info</p>
+  <h1>Drei Bauteile, ein Ziel: Licht</h1>
+  <p class="mut">Lies kurz durch, dann baust du deine erste Schaltung.</p>
+  <div class="info">
+    <div class="row">
+      <svg viewBox="0 0 56 40"><rect x="4" y="8" width="44" height="24" rx="4" fill="#2b2b2b"/><rect x="48" y="15" width="5" height="10" rx="1" fill="#888"/><rect x="4" y="8" width="16" height="24" rx="4" fill="var(--cu)"/><text x="30" y="25" font-size="10" fill="#fff" font-family="Inter" font-weight="600">9V</text></svg>
+      <div><b>Batterie</b>Liefert die Spannung, also den „Druck“, der den Strom durch die Schaltung schiebt. Gemessen in Volt (V).</div>
+    </div>
+    <div class="row">
+      <svg viewBox="0 0 56 40"><line x1="0" y1="20" x2="56" y2="20" stroke="#999" stroke-width="2"/><rect x="12" y="12" width="32" height="16" rx="7" fill="#e8d3a8"/><rect x="18" y="12" width="3" height="16" fill="#e67e22"/><rect x="24" y="12" width="3" height="16" fill="#e67e22"/><rect x="30" y="12" width="3" height="16" fill="#8b4513"/><rect x="38" y="12" width="2" height="16" fill="#c9a227"/></svg>
+      <div><b>Widerstand</b>Bremst den Strom. Je größer der Wert in Ohm (Ω), desto weniger Strom fließt.</div>
+    </div>
+    <div class="row">
+      <svg viewBox="0 0 56 40"><path d="M18 30V16a10 10 0 0 1 20 0v14z" fill="var(--led)"/><rect x="15" y="29" width="26" height="4" rx="1" fill="var(--led)"/><line x1="23" y1="33" x2="23" y2="40" stroke="#999" stroke-width="2"/><line x1="33" y1="33" x2="33" y2="40" stroke="#999" stroke-width="2"/></svg>
+      <div><b>LED</b>Leuchtet, wenn Strom durchfließt. Sie braucht etwa 2 V und verträgt nur wenig Strom (ca. 20 mA). Zu viel – und sie brennt durch.</div>
+    </div>
+  </div>
+  <button class="btn pri" id="go">Los geht's</button>
+</section>
+
+<section id="level" class="hide">
+  <div class="dots" id="dots"></div>
+  <p class="tag" id="lTag"></p>
+  <h1 id="lTitle"></h1>
+  <p id="lText"></p>
+
+  <div class="fig" id="fig">
+    <svg viewBox="0 0 400 280" id="circ" aria-label="Schaltung: Batterie, Widerstand, LED">
+      <defs><radialGradient id="g"><stop offset="0" stop-color="#ff5a64" stop-opacity=".9"/><stop offset="1" stop-color="#ff2d3a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="sg"><stop offset="0" stop-color="#d8d4cf" stop-opacity=".85"/><stop offset=".55" stop-color="#9a958f" stop-opacity=".45"/><stop offset="1" stop-color="#6e6a65" stop-opacity="0"/></radialGradient>
+        <filter id="smk" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="18"/><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+      <!-- wires -->
+      <path id="wire" d="M70 110V50H330V120M330 200V240H70V170" fill="none" stroke="var(--cu)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="flow" class="flow hide" d="M70 110V50H330V120M330 200V240H70V170" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/>
+      <!-- battery -->
+      <rect x="40" y="108" width="60" height="64" rx="8" fill="#2b2b2b"/><rect x="40" y="108" width="60" height="20" rx="8" fill="var(--cu)"/>
+      <text x="70" y="158" text-anchor="middle" fill="#fff" font-family="Sora" font-weight="800" font-size="18" id="batV">9V</text>
+      <text x="70" y="122" text-anchor="middle" fill="#fff" font-family="Inter" font-weight="600" font-size="13">+</text>
+      <!-- resistor slot -->
+      <g id="slots"></g>
+      <!-- LED -->
+      <circle id="glow" cx="330" cy="150" r="70" fill="url(#g)" opacity="0"/>
+      <path id="dome" d="M312 192V150a18 18 0 0 1 36 0v42z" fill="#ff8a92" opacity=".75"/>
+      <rect x="306" y="190" width="48" height="8" rx="2" fill="#ff8a92" opacity=".75"/>
+      <ellipse class="scorch" cx="330" cy="140" rx="10" ry="7" fill="#111" opacity="0"/>
+      <g id="sparks"><line class="spark" x1="330" y1="140" x2="330" y2="126" style="--dx:-6px;--dy:-34px"/><line class="spark" x1="330" y1="140" x2="342" y2="130" style="--dx:30px;--dy:-24px"/><line class="spark" x1="330" y1="140" x2="318" y2="130" style="--dx:-30px;--dy:-20px"/><line class="spark" x1="330" y1="140" x2="344" y2="142" style="--dx:34px;--dy:4px"/><line class="spark" x1="330" y1="140" x2="316" y2="144" style="--dx:-34px;--dy:8px"/></g>
+      <g id="smoke" filter="url(#smk)"></g>
+      <text x="372" y="160" fill="var(--mut)" font-family="Inter" font-size="13">LED</text>
+    </svg>
+    <svg viewBox="0 0 400 280" id="circ2" class="hide" aria-label="Schaltung: Batterie mit zwei LEDs parallel"></svg>
+  </div>
+
+  <div class="tray" id="tray"></div>
+  <button class="btn pri" id="power" disabled>Strom an ⚡</button>
+
+  <div class="card res hide" id="res-card">
+    <h2 id="rTitle"></h2>
+    <div class="meter" id="meter"><div class="needle" id="needle"></div><div class="needle hide" id="needle2" style="background:#2d7bff"></div></div>
+    <div class="scale"><span>0 mA</span><span>30 mA (Maximum)</span><span>50 mA</span></div>
+    <p id="rText"></p>
+    <div class="calc" id="rCalc"></div>
+    <button class="btn pri hide" id="next">Weiter</button>
+    <button class="btn sec" id="again">Nochmal versuchen</button>
+  </div>
+
+  <button class="btn sec" id="hintBtn">Tipp anzeigen</button>
+  <div class="card hide" id="hint"></div>
+  <button class="btn sec" id="fbBtn">Feedback geben</button>
+</div>
+
+<section class="wrap hide" id="fb">
+  <p class="tag">Testphase</p>
+  <h1>Wie war's?</h1>
+  <p class="mut">Dein Feedback hilft, das Spiel besser zu machen. Dauert eine Minute.</p>
+  <div class="card">
+    <b>Wie schwer war es?</b>
+    <div class="seg" data-q="diff"><button>Zu leicht</button><button>Genau richtig</button><button>Zu schwer</button></div>
+    <b>Wie viel Spaß hat es gemacht?</b>
+    <div class="seg" data-q="fun"><button>Langweilig</button><button>Geht so</button><button>Macht Spaß</button></div>
+    <label for="fbText"><b>Was war unklar, oder wo bist du hängen geblieben?</b></label>
+    <textarea id="fbText" rows="4" placeholder="z. B. Level 3 habe ich nicht verstanden, weil …"></textarea>
+    <label for="fbName"><b>Dein Name</b> <span class="mut">(freiwillig)</span></label>
+    <input id="fbName" type="text" autocomplete="given-name">
+    <p class="mut">Im Text steht auch, wie viele Versuche du pro Level gebraucht hast und ob du den Tipp benutzt hast.</p>
+    <button class="btn pri" id="fbSend">Weiter</button>
+  </div>
+  <div class="card hide" id="fbDone">
+    <h2>Danke! Jetzt nur noch abschicken</h2>
+    <p>Schick den Text an die Person, die dir den Link gegeben hat.</p>
+    <div class="calc" id="fbCopyTxt" style="white-space:pre-wrap"></div>
+    <a class="btn pri" id="fbWa" href="#" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Per WhatsApp senden</a>
+    <button class="btn sec" id="fbCopy">Text kopieren</button>
+  </div>
+  <button class="btn sec" id="fbBack">Zurück zum Spiel</button>
+</section>
+
+<script>
+{
+const COL={0:'#111',1:'#8b4513',2:'#c0392b',3:'#e67e22',4:'#f1c40f',5:'#27ae60',6:'#2e6fd8',7:'#8e44ad',8:'#888',9:'#eee'};
+const bandsOf=r=>{let e=0;while(r>=100){r/=10;e++}r=Math.round(r);return[Math.floor(r/10),r%10,e]};
+const RED={name:'rot',Vf:2,col:'#ff2d3a',lite:'#ff8a92',on:'#ff2d3a'};
+const WHITE={name:'weiß',Vf:3,col:'#8cc4ff',lite:'#dfe6ee',on:'#ffffff'};
+const rOpt=(r,spec)=>({r,b:bandsOf(r),spec:{...spec,R:r}});
+const MAX=30; // LED-Datenblatt: absolutes Maximum
+const LEVELS=[
+ {title:'Bring die LED sicher zum Leuchten',
+  text:'Die Batterie hat <b>9 V</b>, die rote LED braucht <b>2 V</b> und ungefähr <b>20 mA</b>. Welcher Widerstand passt?',
+  parts:[{r:47,b:[4,7,0]},{r:330,b:[3,3,1]},{r:10000,b:[1,0,3]}],
+  good:15,
+  win:'330 Ω liegt ganz nah an den berechneten 350 Ω. Der Strom ist knapp über 20 mA – genau richtig für die LED.',
+  hint:'<b>So rechnest du:</b><p>Am Widerstand muss die Spannung „weg“, die die LED nicht braucht: 9 V − 2 V = 7 V.</p><div class="calc">R = U ÷ I = 7 V ÷ 0,020 A = 350 Ω</div><p class="mut">Nimm den Wert, der am nächsten dran ist.</p>'},
+ {title:'Extra hell – aber nicht durchbrennen',
+  text:'Gleiche Schaltung, aber jetzt soll die LED so <b>hell wie möglich</b> leuchten. Mehr Strom heißt heller. Laut Datenblatt hält sie aber höchstens <b>30 mA</b> aus.',
+  parts:[{r:150,b:[1,5,1]},{r:270,b:[2,7,1]},{r:330,b:[3,3,1]},{r:1000,b:[1,0,2]}],
+  good:24,
+  ok:'Sie leuchtet sicher, aber nicht extra hell. Es geht noch mehr Strom, ohne über 30 mA zu kommen.',
+  win:'270 Ω ist der kleinste Widerstand, der die LED noch unter 30 mA hält. Kleiner wäre zu viel, größer wäre dunkler.',
+  hint:'<b>So rechnest du:</b><p>Suche den <i>kleinsten</i> erlaubten Widerstand, also den bei 30 mA:</p><div class="calc">R = 7 V ÷ 0,030 A ≈ 233 Ω</div><p class="mut">Darunter brennt sie durch. Nimm den nächstgrößeren Wert.</p>'},
+ {title:'Kombiniere zwei Widerstände',n:2,
+  text:'Ein 330-Ω-Widerstand ist gerade nicht da. Die LED soll wieder normal mit etwa <b>20 mA</b> leuchten. Wähle <b>zwei</b> Widerstände – in Reihe geschaltet werden ihre Werte einfach addiert.',
+  parts:[{r:100,b:[1,0,1]},{r:120,b:[1,2,1]},{r:220,b:[2,2,1]},{r:470,b:[4,7,1]}],
+  good:18,
+  ok:'Die LED leuchtet, aber etwas zu schwach. Die Summe der beiden Widerstände ist noch ein bisschen zu groß.',
+  win:r=>r===340?'120 Ω + 220 Ω = 340 Ω – fast genau die berechneten 350 Ω. Perfekter Treffer!':'100 Ω + 220 Ω = 320 Ω liegt nah an 350 Ω und hält die LED sicher. Es gibt sogar eine Kombination, die noch genauer passt – findest du sie?',
+  hint:'<b>So rechnest du:</b><p>Du brauchst wieder etwa 350 Ω (7 V ÷ 0,020 A). In Reihe gilt:</p><div class="calc">R gesamt = R1 + R2</div><p class="mut">Probiere im Kopf aus, welche zwei Werte zusammen nah an 350 Ω kommen.</p>'},
+ {title:'Neue Batterie, neue Rechnung',V:5,
+  text:'Jetzt hängt eine <b>5-V</b>-Batterie dran statt 9 V. Die LED braucht weiter <b>2 V</b> und etwa <b>20 mA</b>. Passt der 330-Ω-Widerstand von vorhin noch?',
+  parts:[{r:47,b:[4,7,0]},{r:150,b:[1,5,1]},{r:330,b:[3,3,1]},{r:1000,b:[1,0,2]}],
+  good:15,
+  win:'Bei 5 V bleiben nur 3 V für den Widerstand übrig. Deshalb reichen jetzt 150 Ω für genau 20 mA – der alte 330-Ω-Widerstand wäre zu dunkel.',
+  hint:'<b>So rechnest du:</b><p>Die LED braucht weiter 2 V. Am Widerstand bleiben also nur noch 5 V − 2 V = 3 V.</p><div class="calc">R = 3 V ÷ 0,020 A = 150 Ω</div><p class="mut">Weniger Spannung heißt: kleinerer Widerstand.</p>'},
+ {title:'Zwei LEDs, zwei Widerstände',V:5,good:15,top:25,
+  par:[{name:'Rot',Vf:2,col:'#ff2d3a',lite:'#ff8a92'},{name:'Blau',Vf:3,col:'#2d7bff',lite:'#8ab4ff'}],
+  text:'Zwei LEDs nebeneinander an der 5-V-Batterie. Die <b>rote</b> braucht <b>2 V</b>, die <b>blaue</b> <b>3 V</b> – beide etwa <b>20 mA</b>. Jede bekommt ihren eigenen Widerstand: Tippe auf einen Steckplatz und wähle dann den Wert.',
+  parts:[{r:47,b:[4,7,0]},{r:100,b:[1,0,1]},{r:150,b:[1,5,1]},{r:330,b:[3,3,1]}],
+  win:'Jede LED braucht eine andere Spannung. Deshalb bleibt an jedem Widerstand etwas anderes übrig – und jede LED braucht ihren eigenen Wert.',
+  hint:'<b>So rechnest du:</b><p>Rechne jede LED für sich:</p><div class="calc">Rot:  5 V − 2 V = 3 V → 3 V ÷ 0,020 A = 150 Ω\nBlau: 5 V − 3 V = 2 V → 2 V ÷ 0,020 A = 100 Ω</div><p class="mut">Gleiche Batterie, aber unterschiedliche LEDs – also unterschiedliche Widerstände.</p>'},
+ {gen:1,sw:1,title:'Neu: der Schalter',good:15,
+  text:'Ein Schalter öffnet oder schließt den Stromkreis – nur wenn er <b>zu</b> ist, kann Strom fließen. Wähle den Widerstand für die rote LED an <b>9 V</b> und leg dann den Schalter um.',
+  base:{V:9,sw:1,topo:'s',led:RED,n:1,R:null},
+  parts:[220,330,680].map(r=>rOpt(r,{V:9,sw:1,topo:'s',led:RED,n:1})),
+  win:'Erst der geschlossene Schalter macht den Kreis komplett. Und 330 Ω kennst du schon: 7 V ÷ 330 Ω ≈ 21 mA.',
+  hint:'<b>Erinnerung:</b><p>9 V − 2 V = 7 V am Widerstand.</p><div class="calc">R = 7 V ÷ 0,020 A = 350 Ω</div><p class="mut">Der Schalter ändert an der Rechnung nichts – er ist nur offen oder zu.</p>'},
+ {gen:1,title:'Zwei LEDs in Reihe',good:17,
+  text:'Zwei rote LEDs hintereinander an <b>9 V</b>, mit nur einem Widerstand. In Reihe fließt durch alle Teile <b>derselbe Strom</b>, aber die <b>Spannungen addieren sich</b>. Ziel wieder etwa <b>20 mA</b>.',
+  base:{V:9,topo:'s',led:RED,n:2,R:null},
+  parts:[150,270,330,470].map(r=>rOpt(r,{V:9,topo:'s',led:RED,n:2})),
+  ok:'Sie leuchten, aber etwas schwach. Ein etwas kleinerer Widerstand passt besser.',
+  win:'Beide LEDs brauchen zusammen 4 V. Am Widerstand bleiben 5 V: 5 V ÷ 270 Ω ≈ 18,5 mA – sicher und hell.',
+  hint:'<b>So rechnest du:</b><p>Zwei LEDs: 2 V + 2 V = 4 V. Am Widerstand bleiben 9 V − 4 V = 5 V.</p><div class="calc">R = 5 V ÷ 0,020 A = 250 Ω</div><p class="mut">Nimm den nächstgrößeren Wert.</p>'},
+ {gen:1,title:'Wie viele LEDs passen?',good:15,
+  text:'Diesmal ist ein <b>47-Ω</b>-Widerstand fest eingebaut, die Batterie hat <b>9 V</b>. Wie viele rote LEDs (je 2 V) musst du in Reihe schalten, damit etwa <b>20 mA</b> fließen?',
+  base:{V:9,topo:'s',led:RED,n:0,R:47},
+  parts:[2,3,4,5].map(n=>({label:n+' LEDs',sub:'zusammen '+n*2+' V',spec:{V:9,topo:'s',led:RED,n,R:47},
+    why:n<4?'Zu wenige LEDs: Am Widerstand bleibt zu viel Spannung übrig, also fließt zu viel Strom.':'5 × 2 V = 10 V – mehr, als die 9-V-Batterie hat. Dann fließt gar kein Strom.'})),
+  win:'4 × 2 V = 8 V. Für den Widerstand bleibt genau 1 V: 1 V ÷ 47 Ω ≈ 21 mA. Mehr LEDs in Reihe heißt: weniger Spannung bleibt für den Widerstand übrig.',
+  hint:'<b>So denkst du:</b><p>Für 20 mA braucht der 47-Ω-Widerstand ungefähr:</p><div class="calc">U = 47 Ω × 0,020 A ≈ 1 V</div><p class="mut">Den Rest der 9 V müssen die LEDs übernehmen. Wie oft passen 2 V da rein?</p>'},
+ {gen:1,title:'Reihe oder parallel?',good:15,
+  text:'Du hast eine <b>5-V</b>-Batterie, zwei rote LEDs und nur <b>einen 47-Ω</b>-Widerstand. Wie schaltest du sie, damit beide sicher leuchten?',
+  base:null,
+  parts:[{label:'In Reihe',sub:'hintereinander',spec:{V:5,topo:'s',led:RED,n:2,R:47}},
+         {label:'Parallel',sub:'nebeneinander',spec:{V:5,topo:'p',led:RED,n:2,R:47},
+          why:'Parallel liegen beide LEDs nebeneinander, also bleiben am Widerstand 5 V − 2 V = 3 V: 3 V ÷ 47 Ω ≈ 64 mA. Geteilt auf zwei LEDs sind das 32 mA pro LED – zu viel!'}],
+  win:'In Reihe brauchen beide zusammen 4 V. Am Widerstand bleibt 1 V: 1 V ÷ 47 Ω ≈ 21 mA – und der fließt durch beide LEDs.',
+  hint:'<b>Tipp:</b><p>Rechne beide Varianten durch:</p><div class="calc">Reihe:    5 V − 4 V = 1 V am Widerstand\nParallel: 5 V − 2 V = 3 V am Widerstand</div><p class="mut">Parallel teilen sich die LEDs den Strom vom Widerstand.</p>'},
+ {gen:1,sw:1,title:'Baue eine Taschenlampe',good:15,
+  text:'Drei <b>weiße</b> LEDs (je <b>3 V</b>, etwa <b>20 mA</b>) an einer <b>9-V</b>-Batterie, mit Schalter. Welcher Bauplan ist richtig? Wähle einen und leg den Schalter um.',
+  base:null,
+  parts:[{label:'3 in Reihe',sub:'+ 47 Ω',spec:{V:9,sw:1,topo:'s',led:WHITE,n:3,R:47},
+          why:'3 × 3 V = 9 V – die LEDs brauchen schon die ganze Batteriespannung. Für den Widerstand bleibt nichts übrig, also fließt kein Strom.'},
+         {label:'Parallel',sub:'ein 47 Ω für alle',spec:{V:9,sw:1,topo:'p',led:WHITE,n:3,R:47},
+          why:'Am gemeinsamen Widerstand liegen 6 V: 6 V ÷ 47 Ω ≈ 128 mA. Geteilt durch drei sind das 43 mA pro LED – viel zu viel.'},
+         {label:'Parallel',sub:'je 330 Ω',spec:{V:9,sw:1,topo:'p',led:WHITE,n:3,Rb:330}},
+         {label:'Parallel',sub:'je 100 Ω',spec:{V:9,sw:1,topo:'p',led:WHITE,n:3,Rb:100},
+          why:'Jeder Zweig: 6 V ÷ 100 Ω = 60 mA. Das hält keine LED aus.'}],
+  win:'Jede LED hat ihren eigenen Zweig mit eigenem Widerstand: 6 V ÷ 330 Ω ≈ 18 mA pro LED. Und geht eine kaputt, leuchten die anderen weiter.',
+  hint:'<b>Tipp:</b><p>Weiße LEDs brauchen 3 V. Prüfe bei jedem Bauplan, wie viel Spannung für den Widerstand bleibt und wie viel Strom dann durch <i>jede</i> LED fließt.</p><div class="calc">Ziel: etwa 20 mA pro LED, höchstens 30 mA</div>'}
+];
+const SLOT_X={1:[160],2:[112,214]};
+const $=id=>document.getElementById(id);
+const fmtR=r=>r>=1000?(r/1000).toLocaleString('de-DE')+' kΩ':r+' Ω';
+let L=0,pick=[];
+let stats={};try{stats=JSON.parse(localStorage.getItem('elekStats')||'{}')||{}}catch(e){}
+const stat=(k,f)=>{const s=stats[L+1]||(stats[L+1]={v:0,t:0,w:0});f(s);try{localStorage.setItem('elekStats',JSON.stringify(stats))}catch(e){}};
+try{L=Math.min(+localStorage.getItem('elekLevel')||0,LEVELS.length-1)}catch(e){}
+
+// soft, drifting smoke puffs with random size, drift and timing
+const smokeHtml=(cx,cy,grad)=>Array.from({length:16},(_,i)=>{
+  const rnd=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);
+  return `<circle class="smoke" cx="${rnd(cx-12,cx+12)}" cy="${rnd(cy-2,cy+12)}" r="${rnd(9,15)}" fill="url(#${grad})" style="--d:${(i*0.12).toFixed(2)}s;--t:${rnd(2.4,3.6)}s;--x:${rnd(-45,45)}px;--s:${rnd(2.4,4.2)};--r:${rnd(-80,80)}deg;--o:${rnd(.55,.9)}"/>`;
+}).join('');
+$('smoke').innerHTML=smokeHtml(330,130,'sg');
+const sparkHtml=(cx,cy)=>[[0,-14,-6,-34],[12,-10,30,-24],[-12,-10,-30,-20],[14,2,34,4],[-14,4,-34,8]].map(([x,y,dx,dy])=>`<line class="spark" x1="${cx}" y1="${cy}" x2="${cx+x}" y2="${cy+y}" style="--dx:${dx}px;--dy:${dy}px"/>`).join('');
+const bandsV=(b,x,y0,w,step)=>b.map((c,i)=>`<rect x="${x}" y="${y0+i*step}" width="${w}" height="${step*.55}" fill="${COL[c]}"/>`).join('')+`<rect x="${x}" y="${y0+3.3*step}" width="${w}" height="${step*.4}" fill="#c9a227"/>`;
+const BX=[200,330];let act=0;
+function buildCirc2(){
+  const lv=LEVELS[L],d='M70 108V40H330M70 172V250H330'+BX.map(x=>`M${x} 40V60M${x} 140V160M${x} 226V250`).join('');
+  let h=`<defs>${lv.par.map((p,k)=>`<radialGradient id="g2_${k}"><stop offset="0" stop-color="${p.col}" stop-opacity=".9"/><stop offset="1" stop-color="${p.col}" stop-opacity="0"/></radialGradient>`).join('')}
+<radialGradient id="sg2"><stop offset="0" stop-color="#d8d4cf" stop-opacity=".85"/><stop offset=".55" stop-color="#9a958f" stop-opacity=".45"/><stop offset="1" stop-color="#6e6a65" stop-opacity="0"/></radialGradient>
+<filter id="smk2" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="18"/><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+<path d="${d}" fill="none" stroke="var(--cu)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="flow2" class="flow hide" d="${d}" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="108" width="60" height="64" rx="8" fill="#2b2b2b"/><rect x="40" y="108" width="60" height="20" rx="8" fill="var(--cu)"/>
+<text x="70" y="158" text-anchor="middle" fill="#fff" font-family="Sora" font-weight="800" font-size="18">${lv.V}V</text>
+<text x="70" y="122" text-anchor="middle" fill="#fff" font-family="Inter" font-weight="600" font-size="13">+</text>`;
+  BX.forEach((cx,k)=>{
+    const p=pick[k],led=lv.par[k],y=178,on=k===act;
+    h+=`<g class="slotHit" data-k="${k}"><rect x="${cx-22}" y="58" width="44" height="84" rx="14" fill="var(--board)" stroke="${on?'var(--cu)':'var(--mut)'}" stroke-width="${on?3:2}" ${on?'':'stroke-dasharray="6 5"'}/>`+
+      (p?`<rect x="${cx-14}" y="66" width="28" height="68" rx="12" fill="#e8d3a8"/>${bandsV(p.b,cx-14,74,28,11)}`:`<text x="${cx}" y="105" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="13">R?</text>`)+
+      `<text x="${cx-30}" y="104" text-anchor="end" fill="var(--ink)" font-family="Inter" font-weight="600" font-size="14">${p?fmtR(p.r):''}</text></g>`+
+      `<g id="led${k}"><circle class="glow" cx="${cx}" cy="${y}" r="50" fill="url(#g2_${k})" opacity="0" style="transition:opacity .4s"/>`+
+      `<path class="dome" d="M${cx-18} ${y+42}V${y}a18 18 0 0 1 36 0v42z" fill="${led.lite}" opacity=".75"/><rect x="${cx-24}" y="${y+40}" width="48" height="8" rx="2" fill="${led.lite}" opacity=".75"/>`+
+      `<ellipse class="scorch" cx="${cx}" cy="${y-8}" rx="10" ry="7" fill="#111" opacity="0"/>${sparkHtml(cx,y-8)}<g filter="url(#smk2)">${smokeHtml(cx,y-20,'sg2')}</g></g>`+
+      `<text x="${cx+26}" y="${y+30}" fill="var(--mut)" font-family="Inter" font-size="13">${led.name.toLowerCase()}</text>`;
+  });
+  $('circ2').innerHTML=h;
+}
+$('circ2').addEventListener('click',e=>{const g=e.target.closest('.slotHit');if(!g)return;act=+g.dataset.k;$('res-card').classList.add('hide');buildCirc2()});
+const status=(mA,lv)=>mA>MAX?'burn':lv.top&&mA>lv.top?'hot':mA>=lv.good?'win':mA>=15?'mid':'dim';
+
+const bandsSvg=(b,x0,y,h,step)=>b.map((c,i)=>`<rect x="${x0+i*step}" y="${y}" width="${step*.55}" height="${h}" fill="${COL[c]}"/>`).join('')+`<rect x="${x0+3.3*step}" y="${y}" width="${step*.4}" height="${h}" fill="#c9a227"/>`;
+const pct=mA=>Math.min(mA/50*100,100);
+function drawSlots(){
+  const lv=LEVELS[L],n=lv.n||1;
+  if(lv.par){buildCirc2();return}
+  if(lv.gen){buildGen(pick[0]?pick[0].spec:lv.base);return}
+  $('slots').innerHTML=SLOT_X[n].map((x,k)=>{
+    const p=pick[k];
+    return `<rect x="${x}" y="30" width="${n===2?76:90}" height="40" rx="14" fill="var(--board)" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5" opacity="${p?0:1}"/>`+
+    (p?`<rect x="${x+4}" y="36" width="${n===2?68:80}" height="28" rx="12" fill="#e8d3a8"/>${bandsSvg(p.b,x+(n===2?12:16),36,28,n===2?11:13)}`
+      :`<text x="${x+(n===2?38:45)}" y="55" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="13">${n===2?'R'+(k+1)+'?':'Widerstand?'}</text>`)+
+    `<text x="${x+(n===2?38:45)}" y="92" text-anchor="middle" fill="var(--ink)" font-family="Inter" font-weight="600" font-size="15">${p?fmtR(p.r):''}</text>`;
+  }).join('');
+}
+
+function reset(){
+  $('circ').classList.remove('burnt');
+  $('glow').setAttribute('opacity',0);$('dome').setAttribute('fill','#ff8a92');$('dome').setAttribute('opacity','.75');
+  $('flow').classList.add('hide');$('res-card').classList.add('hide');
+}
+function load(i){
+  L=i;const lv=LEVELS[L];pick=[];act=0;reset();$('batV').textContent=(lv.V||9)+'V';
+  const alt=!!(lv.par||lv.gen);$('circ').classList.toggle('hide',alt);$('circ2').classList.toggle('hide',!alt);
+  $('needle').style.background=lv.par?lv.par[0].col:'';
+  $('power').textContent=lv.sw?'Schalter umlegen':'Strom an ⚡';$('needle2').classList.toggle('hide',!lv.par);
+  try{localStorage.setItem('elekLevel',L)}catch(e){}
+  $('lTag').textContent=`Level ${L+1} von ${LEVELS.length}`;$('lTitle').textContent=lv.title;$('lText').innerHTML=lv.text;
+  $('dots').innerHTML=Array.from({length:LEVELS.length},(_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
+  const n=lv.parts.length;$('tray').style.gridTemplateColumns=`repeat(${n===4?2:n},minmax(0,1fr))`;
+  $('tray').innerHTML=lv.parts.map((p,k)=>p.r?`<button class="part" data-i="${k}" aria-pressed="false">
+<svg viewBox="0 0 100 30"><line x1="0" y1="15" x2="100" y2="15" stroke="#999" stroke-width="2"/><rect x="22" y="5" width="56" height="20" rx="9" fill="#e8d3a8"/>${bandsSvg(p.b,30,5,20,11)}</svg>${fmtR(p.r)}</button>`
+   :`<button class="part txt" data-i="${k}" aria-pressed="false"><b>${p.label}</b><span>${p.sub||''}</span></button>`).join('');
+  drawSlots();
+  $('power').disabled=true;
+  $('hint').innerHTML=lv.hint;$('hint').classList.add('hide');$('hintBtn').textContent='Tipp anzeigen';
+  const g=pct(lv.good),m=pct(MAX),t=pct(lv.top||MAX);
+  $('meter').style.background=`linear-gradient(90deg,var(--line) 0 ${pct(15)}%,${lv.ok?'#e0a23a':'var(--ok)'} ${pct(15)}% ${g}%,var(--ok) ${g}% ${t}%,#e0a23a ${t}% ${m}%,var(--bad) ${m}%)`;
+  window.scrollTo(0,0);
+}
+
+$('tray').addEventListener('click',e=>{
+  const b=e.target.closest('.part');if(!b)return;
+  reset();const lv=LEVELS[L],n=lv.n||1,p=lv.parts[+b.dataset.i];
+  if(lv.par){if(act<0)act=0;pick[act]=p;if(!pick[1-act])act=1-act}
+  else if(n===1)pick=[p];
+  else if(pick.includes(p))pick=pick.filter(x=>x!==p);
+  else{pick.push(p);if(pick.length>n)pick.shift()}
+  document.querySelectorAll('.part').forEach(x=>{const on=pick.includes(lv.parts[+x.dataset.i]);x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
+  drawSlots();
+  $('power').disabled=lv.par?!(pick[0]&&pick[1]):pick.length<n;
+});
+
+$('power').addEventListener('click',()=>{
+  stat(0,s=>s.v++);
+  const lv=LEVELS[L];
+  if(lv.par){powerPar(lv);return}
+  if(lv.gen){powerGen(lv);return}
+  if(pick.length<(lv.n||1))return;
+  const U=(lv.V||9)-2,R=pick.reduce((a,p)=>a+p.r,0),mA=U/R*1000;
+  const mAtxt=mA<1?mA.toFixed(1).replace('.',','):mA.toFixed(1).replace('.',',').replace(',0','');
+  $('flow').classList.remove('hide');
+  let title,cls,text;
+  if(mA>MAX){
+    title='Puff – die LED ist durchgebrannt';cls='bad';
+    text=`Der Widerstand ist zu klein. ${mAtxt} mA sind mehr als die 30 mA, die die LED aushält.`;
+    $('glow').setAttribute('opacity',1);$('dome').setAttribute('fill','#fff');$('dome').setAttribute('opacity','1');
+    setTimeout(()=>{$('glow').setAttribute('opacity',0);$('dome').setAttribute('fill','#3a3a3a');$('flow').classList.add('hide');$('circ').classList.add('burnt')},450);
+  }else if(mA>=lv.good){
+    title=L===1?'Geschafft! Maximal hell und sicher':'Geschafft! Die LED leuchtet sicher';cls='ok';text=typeof lv.win==='function'?lv.win(R):lv.win;
+  }else if(mA>=15){
+    title=L===1?'Gut – aber noch nicht extra hell':'Fast – noch etwas zu dunkel';cls='mid';text=lv.ok;
+  }else{
+    title='Kaum zu sehen – zu wenig Strom';cls='bad';
+    text='Der Widerstand ist viel zu groß. Er bremst den Strom so stark, dass die LED nur schwach glimmt.';
+  }
+  if(mA<=MAX){
+    const br=mA>=15?.3+.7*(mA/MAX):mA/MAX*.5;
+    $('glow').setAttribute('opacity',br.toFixed(2));$('dome').setAttribute('fill',mA>=15?'#ff2d3a':'#ff6b74');$('dome').setAttribute('opacity','1');
+  }
+  $('rTitle').textContent=title;$('rTitle').className=cls;
+  $('rText').textContent=text;
+  const sum=pick.length>1?`R = ${pick.map(p=>p.r).join(' Ω + ')} Ω = ${R} Ω\n`:'';
+  $('rCalc').textContent=`${sum}I = ${U} V ÷ ${R.toLocaleString('de-DE')} Ω = ${mAtxt} mA`;
+  $('needle').style.left=`calc(${pct(mA)}% - 2px)`;
+  finish(cls==='ok');
+});
+
+const fmtmA=mA=>mA.toFixed(1).replace('.',',').replace(',0','');
+const MSG={burn:'durchgebrannt – der Widerstand ist zu klein',hot:'leuchtet, aber zu hell – direkt an der 30-mA-Grenze, das hält sie nicht lange aus',win:'leuchtet perfekt und sicher',mid:'etwas zu dunkel',dim:'zu dunkel – der Widerstand ist zu groß'};
+function powerPar(lv){
+  if(!(pick[0]&&pick[1]))return;
+  act=-1;buildCirc2();
+  const res=lv.par.map((led,k)=>{const U=lv.V-led.Vf,R=pick[k].r,mA=U/R*1000;return{led,U,R,mA,st:status(mA,lv)}});
+  $('flow2').classList.remove('hide');
+  res.forEach((r,k)=>{
+    const g=$('led'+k),glow=g.querySelector('.glow'),dome=g.querySelector('.dome');
+    if(r.st==='burn'){
+      glow.setAttribute('opacity',1);dome.setAttribute('fill','#fff');dome.setAttribute('opacity',1);
+      setTimeout(()=>{glow.setAttribute('opacity',0);dome.setAttribute('fill','#3a3a3a');g.classList.add('burnt');if(res.every(r=>r.st==='burn'))$('flow2').classList.add('hide')},450);
+    }else{
+      const br=r.mA>=15?.3+.7*(r.mA/MAX):r.mA/MAX*.5;
+      glow.setAttribute('opacity',br.toFixed(2));dome.setAttribute('fill',r.mA>=15?r.led.col:r.led.lite);dome.setAttribute('opacity',1);
+    }
+  });
+  const won=res.every(r=>r.st==='win');
+  $('rTitle').textContent=won?'Geschafft! Beide LEDs leuchten richtig':'Noch nicht ganz';$('rTitle').className=won?'ok':'bad';
+  $('rText').textContent=res.map(r=>`${r.led.name}: ${MSG[r.st]}.`).join('\n')+(won?'\n\n'+lv.win:'');
+  $('rCalc').textContent=res.map(r=>`${r.led.name}: I = ${r.U} V ÷ ${r.R} Ω = ${fmtmA(r.mA)} mA`).join('\n');
+  $('needle').style.left=`calc(${pct(res[0].mA)}% - 2px)`;$('needle2').style.left=`calc(${pct(res[1].mA)}% - 2px)`;
+  finish(won);
+}
+function finish(won){
+  if(won)stat(0,s=>s.w=1);
+  if(won&&L===LEVELS.length-1)setTimeout(()=>{$('fbBtn').textContent='Fertig! Jetzt Feedback geben';$('fbBtn').className='btn pri'},300);
+  const last=L===LEVELS.length-1;
+  $('next').classList.toggle('hide',!won);
+  $('next').textContent=last?`Alle ${LEVELS.length} Level geschafft!`:`Weiter zu Level ${L+2}`;
+  $('again').textContent=won?'Nochmal spielen':'Nochmal versuchen';
+  $('res-card').classList.remove('hide');
+  $('res-card').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+// ---- generic circuits (levels 6+) ----
+function calcSp(sp){
+  const n=sp.n,Vf=sp.led.Vf;
+  if(sp.topo==='s'){const U=+(sp.V-n*Vf).toFixed(2),I=U<=0?0:U/sp.R*1000;return{U,It:I,each:Array(n).fill(I)}}
+  const U=sp.V-Vf;
+  if(sp.R){const It=U<=0?0:U/sp.R*1000;return{U,It,each:Array(n).fill(It/n)}}
+  const I=U<=0?0:U/sp.Rb*1000;return{U,It:I*n,each:Array(n).fill(I)};
+}
+function ledSvg(k,cx,by,led,s){
+  const r=18*s,hs=24*s,ap=by-hs-r;
+  return `<g id="led${k}"><circle class="glow" cx="${cx}" cy="${by-hs}" r="${50*s}" fill="url(#g3)" opacity="0" style="transition:opacity .4s"/>`+
+   `<path class="dome" d="M${cx-r} ${by}V${by-hs}a${r} ${r} 0 0 1 ${2*r} 0V${by}z" fill="${led.lite}" opacity=".8" stroke="rgba(0,0,0,.12)"/>`+
+   `<rect x="${cx-r-5*s}" y="${by-2}" width="${2*r+10*s}" height="${8*s}" rx="2" fill="${led.lite}" stroke="rgba(0,0,0,.12)"/>`+
+   `<ellipse class="scorch" cx="${cx}" cy="${ap+12*s}" rx="${10*s}" ry="${7*s}" fill="#111" opacity="0"/>${sparkHtml(cx,ap+12*s)}<g filter="url(#smk3)">${smokeHtml(cx,ap,'sg3')}</g></g>`;
+}
+const resH=(x,r)=>r?`<rect x="${x}" y="26" width="76" height="28" rx="12" fill="#e8d3a8"/>${bandsSvg(bandsOf(r),x+10,26,28,11)}<text x="${x+38}" y="80" text-anchor="middle" fill="var(--ink)" font-family="Inter" font-weight="600" font-size="15">${fmtR(r)}</text>`
+  :`<rect x="${x-4}" y="20" width="84" height="40" rx="14" fill="var(--board)" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/><text x="${x+38}" y="45" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="13">Widerstand?</text>`;
+function buildGen(sp){
+  const lv=LEVELS[L],led=sp?sp.led:RED,V=sp?sp.V:(lv.parts[0].spec.V);
+  let h=`<defs><radialGradient id="g3"><stop offset="0" stop-color="${led.col}" stop-opacity=".9"/><stop offset="1" stop-color="${led.col}" stop-opacity="0"/></radialGradient>
+<radialGradient id="sg3"><stop offset="0" stop-color="#d8d4cf" stop-opacity=".85"/><stop offset=".55" stop-color="#9a958f" stop-opacity=".45"/><stop offset="1" stop-color="#6e6a65" stop-opacity="0"/></radialGradient>
+<filter id="smk3" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="18"/><feGaussianBlur stdDeviation="2.2"/></filter></defs>`;
+  const bat=`<rect x="40" y="108" width="60" height="64" rx="8" fill="#2b2b2b"/><rect x="40" y="108" width="60" height="20" rx="8" fill="var(--cu)"/>
+<text x="70" y="158" text-anchor="middle" fill="#fff" font-family="Sora" font-weight="800" font-size="18">${V}V</text><text x="70" y="122" text-anchor="middle" fill="#fff" font-family="Inter" font-weight="600" font-size="13">+</text>`;
+  const sw=sp?sp.sw:lv.sw;
+  if(!sp){
+    $('circ2').innerHTML=h+`<path d="M70 108V40H300M70 172V250H300" fill="none" stroke="var(--cu)" stroke-width="6" stroke-linecap="round" opacity=".5"/>${bat}<text x="240" y="150" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="15">Wähle unten einen Bauplan</text>`;
+    return;
+  }
+  const bx0=sw?140:70;let d='',parts='';
+  if(sp.topo==='s'){
+    d=`M70 108V40H360V250H${bx0}M70 172V250${sw?'H105':''}`;
+    parts+=resH(162,sp.R);
+    if(sp.n===0)parts+=`<text x="260" y="228" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="15">? LEDs</text>`;
+    const s=sp.n>=4?.8:1,a=sw?185:150,b=330,xs=sp.n===1?[260]:Array.from({length:sp.n},(_,i)=>a+(b-a)*i/(sp.n-1));
+    xs.forEach((x,k)=>parts+=ledSvg(k,x,244,sp.led,s));
+  }else{
+    const xs=sp.n===2?(sp.R?[260,350]:[230,330]):(sp.R?[240,300,360]:[190,275,360]),last=xs[xs.length-1];
+    d=`M70 108V40H${last}M70 172V250${sw?'H105':''}M${bx0} 250H${last}`;
+    if(sp.R)parts+=resH(128,sp.R);
+    xs.forEach((x,k)=>{
+      if(sp.Rb){d+=`M${x} 40V66M${x} 134V178`;parts+=`<rect x="${x-14}" y="66" width="28" height="68" rx="12" fill="#e8d3a8"/>${bandsV(bandsOf(sp.Rb),x-14,74,28,11)}`;}
+      else d+=`M${x} 40V178`;
+      d+=`M${x} 226V250`;
+      parts+=ledSvg(k,x,220,sp.led,sp.n===3?.85:1);
+    });
+  }
+  h+=`<path d="${d}" fill="none" stroke="var(--cu)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="flow3" class="flow hide" d="${d}" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/>${bat}`;
+  if(sw)h+=`<g class="swHit" style="cursor:pointer"><rect x="92" y="215" width="62" height="50" fill="transparent"/><circle cx="105" cy="250" r="5" fill="var(--ink)"/><circle cx="140" cy="250" r="5" fill="var(--ink)"/>
+<line id="lever" x1="105" y1="250" x2="141" y2="250" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" style="transform-box:view-box;transform-origin:105px 250px;transform:rotate(-35deg);transition:transform .25s"/>
+<text x="122" y="276" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="12">Schalter</text></g>`;
+  $('circ2').innerHTML=h+parts;
+}
+$('circ2').addEventListener('click',e=>{if(e.target.closest('.swHit')&&!$('power').disabled)$('power').click()});
+const TITLE={burn:'Puff – durchgebrannt',hot:'Zu hell – das hält nicht lange',mid:'Fast – noch etwas zu dunkel',dim:'Kaum zu sehen – zu wenig Strom',none:'Bleibt dunkel'};
+MSG.none='leuchten nicht – die Spannung reicht nicht für LEDs und Widerstand';
+function powerGen(lv){
+  const o=pick[0];if(!o)return;
+  const sp=o.spec,c=calcSp(sp),lever=$('lever');
+  if(lever)lever.style.transform='rotate(0deg)';
+  $('power').disabled=true;
+  setTimeout(()=>{
+    $('power').disabled=false;
+    const st=c.each.map(mA=>mA===0?'none':status(mA,lv));
+    if(st.some(x=>x!=='none'))$('flow3').classList.remove('hide');
+    c.each.forEach((mA,k)=>{
+      const g=$('led'+k),glow=g.querySelector('.glow'),dome=g.querySelector('.dome');
+      if(st[k]==='burn'){
+        glow.setAttribute('opacity',1);dome.setAttribute('fill','#fff');dome.setAttribute('opacity',1);
+        setTimeout(()=>{glow.setAttribute('opacity',0);dome.setAttribute('fill','#3a3a3a');g.classList.add('burnt');$('flow3').classList.add('hide')},450);
+      }else if(mA>0){
+        const br=mA>=15?.3+.7*(mA/MAX):mA/MAX*.5;
+        glow.setAttribute('opacity',br.toFixed(2));dome.setAttribute('fill',mA>=15?sp.led.on:sp.led.lite);dome.setAttribute('opacity',1);
+      }
+    });
+    const s0=st[0],won=s0==='win',n=sp.n;
+    $('rTitle').textContent=won?'Geschafft!':TITLE[s0];$('rTitle').className=won?'ok':s0==='mid'?'mid':'bad';
+    const who=n>1?`Alle ${n} LEDs`:'Die LED',msg=n>1?MSG[s0].replace(/^leuchtet/,'leuchten'):MSG[s0].replace(/^leuchten/,'leuchtet');
+    $('rText').textContent=`${who}: ${msg}.`+(won?'\n\n'+lv.win:s0==='mid'&&lv.ok?'\n\n'+lv.ok:o.why?'\n\n'+o.why:'');
+    const f=fmtmA,R=sp.R||sp.Rb;
+    let calc;
+    if(sp.topo==='s'&&c.U<0)calc=`LEDs brauchen ${n} × ${sp.led.Vf} V = ${n*sp.led.Vf} V\nDie Batterie hat nur ${sp.V} V → kein Strom`;
+    else if(sp.topo==='s')calc=`U am Widerstand = ${sp.V} V − ${n>1?n+' × ':''}${sp.led.Vf} V = ${Math.max(c.U,0)} V\n`+(c.U>0?`I = ${c.U} V ÷ ${R} Ω = ${f(c.each[0])} mA`:'Kein Spannungsrest → kein Strom');
+    else if(sp.R)calc=`I gesamt = ${c.U} V ÷ ${R} Ω = ${f(c.It)} mA\nPro LED: ${f(c.It)} mA ÷ ${n} = ${f(c.each[0])} mA`;
+    else calc=`Pro LED: I = ${c.U} V ÷ ${R} Ω = ${f(c.each[0])} mA`;
+    $('rCalc').textContent=calc;
+    $('needle').style.left=`calc(${pct(c.each[0])}% - 2px)`;
+    finish(won);
+  },lever?280:0);
+}
+$('next').addEventListener('click',()=>{if(L<LEVELS.length-1)load(L+1)});
+$('again').addEventListener('click',()=>load(L));
+$('hintBtn').addEventListener('click',()=>{const h=$('hint');stat(0,s=>s.t=1);h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?'Tipp anzeigen':'Tipp ausblenden'});
+$('dots').addEventListener('click',e=>{const s=[...$('dots').children].indexOf(e.target);if(s>=0&&s<LEVELS.length)load(s)});
+// ---- feedback ----
+const ans={};
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  g.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));ans[g.dataset.q]=b.textContent}));
+const statLines=()=>Object.keys(stats).sort((a,b)=>a-b).map(k=>{const s=stats[k];return `Level ${k}: ${s.v} Versuch${s.v===1?'':'e'}${s.t?', Tipp benutzt':''}${s.w?'':', nicht geschafft'}`});
+$('fbBtn').addEventListener('click',()=>{$('level').classList.add('hide');$('fb').classList.remove('hide');window.scrollTo(0,0)});
+$('fbBack').addEventListener('click',()=>{$('fb').classList.add('hide');$('level').classList.remove('hide');window.scrollTo(0,0)});
+$('fbSend').addEventListener('click',()=>{
+  const name=$('fbName').value.trim().slice(0,60),text=$('fbText').value.trim().slice(0,2000);
+  const txt=`Feedback Elektronik-Demo${name?' von '+name:''}\nSchwierigkeit: ${ans.diff||'-'}\nSpaß: ${ans.fun||'-'}\n${text?'Kommentar: '+text+'\n':''}${statLines().join('\n')}`;
+  $('fbCopyTxt').textContent=txt;
+  $('fbWa').href='https://wa.me/?text='+encodeURIComponent(txt);
+  $('fbCopy').textContent='Text kopieren';
+  $('fbDone').classList.remove('hide');
+  $('fbDone').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('fbCopy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('fbCopyTxt').textContent);$('fbCopy').textContent='Kopiert!'}
+  catch(e){$('fbCopy').textContent='Bitte Text markieren und kopieren'}
+});
+$('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');load(L)});
+}
+</script>
+</body>
+</html>
