@@ -32,7 +32,14 @@ p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
 .dots{display:flex;gap:6px;margin-bottom:12px}.dots span{flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots .done{background:var(--ok)}.dots .now{background:var(--cu)}
 .fig{margin-top:12px;background:var(--table);border-radius:18px;padding:10px;touch-action:manipulation}
 .fig svg{display:block;width:100%;height:auto}
-.inv{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:600}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.tool{appearance:none;display:grid;grid-template-columns:28px 1fr;align-items:center;gap:8px;min-height:52px;padding:6px 10px;border-radius:14px;border:2px solid var(--line);background:var(--board);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;text-align:left}
+.tool.sel{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(in srgb,var(--cu) 22%,transparent)}
+.tool.empty{opacity:.45}.tool svg{width:28px;height:28px}.tool small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.tool:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.neu{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:color-mix(in srgb,var(--cu) 10%,var(--board));border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;font-size:15px}
+.neu svg{width:44px;height:44px;background:#16181d;border-radius:10px}.neu b{font-family:Sora,sans-serif;display:block}
+#warn{color:light-dark(#a8680a,#f0b44c);font-weight:600;min-height:0;margin:8px 0 0}#warn:empty{display:none}
 .pips{display:flex;gap:6px}.pips i{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center}
 .pips i.used{background:var(--line)}
 .pips i::after{content:"";width:12px;height:3px;background:#c9d3de;transform:rotate(-45deg);border-radius:2px}
@@ -67,7 +74,7 @@ p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
     </div>
     <div class="row">
       <svg viewBox="0 0 56 44"><circle cx="28" cy="22" r="12" fill="none" stroke="#ffd166" stroke-width="3"/><circle cx="28" cy="22" r="5" fill="#ffd166"/></svg>
-      <div><b>Ziel</b>Triff das Ziel mit dem Strahl. Tippe auf ein Feld, um einen Spiegel zu setzen. Nochmal tippen dreht ihn, ein drittes Mal nimmt ihn weg.</div>
+      <div><b>Ziel</b>Triff das Ziel mit dem Strahl. Wähle unten ein Teil und tippe auf ein Feld, um es zu setzen. Nochmal tippen dreht es, ein drittes Mal nimmt es weg.</div>
     </div>
   </div>
   <button class="btn pri" id="go">Los geht's</button>
@@ -78,11 +85,13 @@ p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
   <p class="tag" id="lTag"></p>
   <h1 id="lTitle"></h1>
   <p id="lText"></p>
+  <div class="neu hide" id="neu"></div>
   <div class="fig"><svg id="grid" aria-label="Spielfeld mit Laser, Spiegeln und Ziel"></svg></div>
-  <div class="inv"><span>Spiegel übrig</span><span class="pips" id="pips"></span></div>
-  <button class="btn sec" id="reset">Alle Spiegel entfernen</button>
+  <p id="warn"></p>
+  <div class="tools" id="tools"></div>
+  <button class="btn sec" id="reset">Alles entfernen</button>
   <div class="card res hide" id="res">
-    <h2>Getroffen!</h2>
+    <h2 id="rTitle">Getroffen!</h2>
     <p id="rText"></p>
     <button class="btn pri" id="next">Weiter</button>
   </div>
@@ -93,82 +102,151 @@ p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
 
 <script>
 {
-// grid coords: x right, y down. dirs: [dx,dy]
+// grid coords: x right, y down. dir [dx,dy]. colors: w white, r red, g green, b blue
+const COLS={w:'#ffffff',r:'#ff3344',g:'#33dd66',b:'#3d8bff'};
+const CNAME={r:'rotes',g:'grünes',b:'blaues'};
+const ICON={
+ m:'<path d="M7 21L21 7" stroke="#c9d3de" stroke-width="4" stroke-linecap="round"/>',
+ s:'<path d="M7 21L21 7" stroke="#8fd3ff" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 3"/>',
+ p:'<path d="M14 5L23 22H5z" fill="#cfe8ff" fill-opacity=".55" stroke="#e8f4ff" stroke-width="1.5"/>'};
+const TNAME={m:'Spiegel',s:'Strahlteiler',p:'Prisma'};
 const LEVELS=[
- {title:'Um die Ecke',w:5,h:5,laser:[0,4],dir:[1,0],target:[3,0],walls:[],mirrors:1,
+ {title:'Um die Ecke',w:5,h:5,laser:[0,4],dir:[1,0],col:'r',targets:[[3,0]],walls:[],inv:{m:1},
   text:'Der Laser strahlt nach rechts, das Ziel liegt oben. Setz einen Spiegel so, dass der Strahl nach oben abbiegt.',
   win:'Der Spiegel steht schräg im 45°-Winkel. Der Strahl kommt waagerecht an und geht senkrecht weiter – Einfallswinkel = Ausfallswinkel.',
   hint:'Der Strahl muss genau in der Spalte des Ziels abbiegen. Probier die Spiegel-Richtung „/“ aus.'},
- {title:'Zweimal abbiegen',w:6,h:6,laser:[0,1],dir:[1,0],target:[5,4],walls:[[4,2],[4,3]],mirrors:2,
+ {title:'Zweimal abbiegen',w:6,h:6,laser:[0,1],dir:[1,0],col:'r',targets:[[5,4]],walls:[[4,2],[4,3]],inv:{m:2},
   text:'Jetzt brauchst du zwei Spiegel. Der Strahl muss erst nach unten und dann wieder nach rechts.',
   win:'Zwei Spiegel, zweimal 90° – der Strahl fliegt am Ende wieder in seine Anfangsrichtung. So funktioniert auch ein Periskop im U-Boot.',
   hint:'Lenk den Strahl in Spalte 3 nach unten („\\“). In der Zeile des Ziels lenkst du ihn wieder nach rechts.'},
- {title:'Mauer im Weg',w:6,h:6,laser:[0,5],dir:[0,-1],target:[5,0],walls:[[3,0],[0,1],[2,4]],mirrors:3,
+ {title:'Mauer im Weg',w:6,h:6,laser:[0,5],dir:[0,-1],col:'r',targets:[[5,0]],walls:[[3,0],[0,1],[2,4]],inv:{m:3},
   text:'Der Laser zeigt nach oben. Der direkte Weg zum Ziel ist von einer Mauer versperrt. Finde einen Umweg mit höchstens drei Spiegeln.',
   win:'Mit drei Spiegeln hast du einen Umweg gebaut. Du hast gerade geplant wie ein Optik-Ingenieur: Strahlengang zuerst im Kopf, dann Spiegel setzen.',
-  hint:'Bieg schon weiter unten nach rechts ab, fahr unter der Mauer durch und geh in der vorletzten Spalte wieder nach oben.'}
+  hint:'Bieg schon weiter unten nach rechts ab, fahr unter der Mauer durch und geh in der vorletzten Spalte wieder nach oben.'},
+ {title:'Ein Strahl, zwei Ziele',w:6,h:5,laser:[0,2],dir:[1,0],col:'r',targets:[[5,2],[3,0]],walls:[],inv:{s:1},
+  neu:['s','Neu: Strahlteiler','Ein halbdurchlässiger Spiegel. Ein Teil des Lichts geht geradeaus durch, der andere Teil wird abgelenkt – aus einem Strahl werden zwei.'],
+  text:'Zwei Ziele, aber nur ein Laser. Setz den Strahlteiler so, dass beide Ziele leuchten.',
+  win:'Der Strahlteiler hat das Licht aufgeteilt: Ein Teil ging durch, ein Teil wurde nach oben gespiegelt. So etwas steckt z. B. in Kameras und Laser-Messgeräten.',
+  hint:'Der Teiler muss in der Spalte des oberen Ziels stehen – genau auf dem Weg zum rechten Ziel.'},
+ {title:'Teilen und umlenken',w:6,h:6,laser:[0,3],dir:[1,0],col:'r',targets:[[2,0],[5,5]],walls:[[4,3],[2,5]],inv:{s:1,m:2},
+  text:'Ein Ziel oben, eins unten rechts, und eine Mauer im Weg. Du hast einen Strahlteiler und zwei Spiegel.',
+  win:'Erst geteilt, dann zweimal umgelenkt. Ein Teil des Lichts nimmt den kurzen Weg, der andere einen Umweg um die Mauer.',
+  hint:'Teile den Strahl in der Spalte des oberen Ziels. Den geraden Teil lenkst du vor der Mauer nach unten und unten wieder nach rechts.'},
+ {title:'Das Prisma',w:5,h:5,laser:[0,2],dir:[1,0],col:'w',targets:[[4,2,'g'],[4,0,'r'],[4,4,'b']],walls:[],fixed:[[2,2,'p']],inv:{m:2},
+  neu:['p','Neu: Prisma','Weißes Licht besteht aus allen Farben. Ein Glasprisma bricht jede Farbe unterschiedlich stark – Blau stärker als Rot. So entsteht ein Regenbogen. Im Spiel vereinfacht: Grün geht geradeaus, Rot und Blau biegen zu den Seiten ab.'],
+  text:'Der Laser ist jetzt weiß. Das Prisma steht schon da. Jedes Ziel braucht seine eigene Farbe – lenk Rot und Blau mit Spiegeln ins richtige Ziel.',
+  win:'Aus einem weißen Strahl wurden drei Farben. Genau das passiert, wenn Sonnenlicht durch Regentropfen fällt – nur dass jeder Tropfen ein winziges Prisma ist.',
+  hint:'Folge erst dem roten und dem blauen Strahl. Ganz am Rand brauchst du je einen Spiegel, der die Farbe nach rechts lenkt.'},
+ {title:'Nur Blau, bitte',w:6,h:5,laser:[0,0],dir:[1,0],col:'w',targets:[[5,3,'b']],walls:[[4,0]],inv:{p:1,m:1},
+  text:'Das Ziel reagiert nur auf blaues Licht. Weißes Licht zählt nicht. Diesmal stellst du das Prisma selbst auf.',
+  win:'Ein Spiegel allein hätte nur weißes Licht geliefert. Erst das Prisma trennt das Blau heraus – so arbeiten auch Geräte, die Licht nach Farben zerlegen (Spektrometer).',
+  hint:'Der blaue Strahl biegt im Prisma nach rechts ab – vom Laser aus gesehen also nach unten. Danach lenkst du ihn mit dem Spiegel zum Ziel.'},
+ {title:'Regenbogen-Finale',w:6,h:6,laser:[0,5],dir:[1,0],col:'w',targets:[[2,0,'g'],[0,2,'r'],[5,0,'b']],walls:[[3,5],[4,4]],inv:{m:2,p:1},
+  text:'Drei Farben, drei Ziele, und der Laser liegt ganz unten. Du hast zwei Spiegel und ein Prisma.',
+  win:'Du hast Spiegel und Prisma kombiniert und jede Farbe an ihren Platz gebracht. Das ist echte Strahlengang-Planung, wie in Projektoren und Laser-Shows.',
+  hint:'Lenk den weißen Strahl zuerst nach oben. Das Prisma muss in der Zeile des roten Ziels stehen. Blau fliegt dann nach rechts und braucht noch einen Spiegel.'}
 ];
 const $=id=>document.getElementById(id);
-const C=60;let L=0,M={};
+const C=60;let L=0,M={},tool=null;
 try{L=Math.min(+localStorage.getItem('lichtLevel')||0,LEVELS.length-1)}catch(e){}
 const key=(x,y)=>x+','+y;
+const left=([dx,dy])=>[dy,-dx],right=([dx,dy])=>[-dy,dx];
+const refl=(o,[dx,dy])=>o==='/'?[-dy,-dx]:[dy,dx];
 
+function pieceAt(lv,x,y){
+  const f=(lv.fixed||[]).find(p=>p[0]===x&&p[1]===y);
+  if(f)return{t:f[2],o:f[3]||'/',fixed:true};
+  return M[key(x,y)]||null;
+}
 function trace(lv){
-  let [x,y]=lv.laser,[dx,dy]=lv.dir;const pts=[[x,y]];let hit=false,steps=0;
-  const wall=new Set(lv.walls.map(w=>key(...w)));
-  while(steps++<200){
-    const nx=x+dx,ny=y+dy;
-    if(nx<0||ny<0||nx>=lv.w||ny>=lv.h){pts.push([x+dx*.5,y+dy*.5]);break}
-    x=nx;y=ny;
-    if(wall.has(key(x,y))){pts.push([x-dx*.5,y-dy*.5]);break}
-    if(x===lv.target[0]&&y===lv.target[1]){pts.push([x,y]);hit=true;break}
-    const m=M[key(x,y)];
-    if(m==='/'){pts.push([x,y]);[dx,dy]=[-dy,-dx]}
-    else if(m==='\\'){pts.push([x,y]);[dx,dy]=[dy,dx]}
+  const wall=new Set(lv.walls.map(w=>key(w[0],w[1])));
+  const tgt={};lv.targets.forEach((t,i)=>tgt[key(t[0],t[1])]=i);
+  const lit=lv.targets.map(()=>false),wrong=lv.targets.map(()=>null);
+  const segs=[],seen=new Set();
+  const queue=[{x:lv.laser[0],y:lv.laser[1],d:lv.dir,c:lv.col}];
+  let guard=0;
+  while(queue.length&&guard++<60){
+    let {x,y,d,c}=queue.shift();const pts=[[x,y]];
+    let steps=0;
+    while(steps++<120){
+      const nx=x+d[0],ny=y+d[1];
+      if(nx<0||ny<0||nx>=lv.w||ny>=lv.h){pts.push([x+d[0]*.5,y+d[1]*.5]);break}
+      x=nx;y=ny;
+      if(wall.has(key(x,y))){pts.push([x-d[0]*.5,y-d[1]*.5]);break}
+      const ti=tgt[key(x,y)];
+      if(ti!==undefined){pts.push([x,y]);const need=lv.targets[ti][2];if(!need||need===c)lit[ti]=true;else if(!lit[ti])wrong[ti]=c;break}
+      const sk=`${x},${y},${d},${c}`;if(seen.has(sk)){pts.push([x,y]);break}seen.add(sk);
+      const p=pieceAt(lv,x,y);if(!p)continue;
+      pts.push([x,y]);
+      if(p.t==='m'){d=refl(p.o,d)}
+      else if(p.t==='s'){queue.push({x,y,d:refl(p.o,d),c})}
+      else if(p.t==='p'){
+        segs.push({pts:pts.splice(0),c});pts.push([x,y]);
+        if(c==='w'){queue.push({x,y,d:left(d),c:'r'},{x,y,d:right(d),c:'b'});c='g'}
+      }
+    }
+    if(pts.length>1)segs.push({pts,c});
   }
-  if(!hit&&pts.length<2)pts.push([x,y]);
-  return{pts,hit};
+  return{segs,lit,wrong,all:lit.every(Boolean)};
+}
+
+function pieceSvg(p,x,y,cx){
+  const a=C*.32,X=cx(x),Y=cx(y);
+  const d=p.o==='/'?`M${X-a} ${Y+a}L${X+a} ${Y-a}`:`M${X-a} ${Y-a}L${X+a} ${Y+a}`;
+  let h='';
+  if(p.t==='m')h=`<path class="mir" d="${d}" stroke="#c9d3de" stroke-width="7" stroke-linecap="round"/><path d="${d}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+  else if(p.t==='s')h=`<path class="mir" d="${d}" stroke="#8fd3ff" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="${d}" stroke="#e6f6ff" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>`;
+  else h=`<path class="mir" d="M${X} ${Y-a*1.1}L${X+a*1.1} ${Y+a*.8}H${X-a*1.1}z" fill="url(#glass)" stroke="#e8f4ff" stroke-width="2" stroke-linejoin="round"/>`;
+  if(p.fixed)h+=`<circle cx="${X+C*.36}" cy="${Y-C*.36}" r="4" fill="#7a8494"/>`;
+  return `<g pointer-events="none">${h}</g>`;
 }
 
 function draw(){
   const lv=LEVELS[L],W=lv.w*C,H=lv.h*C,cx=v=>v*C+C/2;
   const t=trace(lv);
-  let h=`<defs><filter id="bglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<radialGradient id="tg"><stop offset="0" stop-color="#ffd166" stop-opacity=".9"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs>`;
+  let h=`<defs><filter id="bglow" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity=".75"/><stop offset=".5" stop-color="#a9d4ff" stop-opacity=".35"/><stop offset="1" stop-color="#ffd1f0" stop-opacity=".5"/></linearGradient>
+${['r','g','b','y'].map(k=>`<radialGradient id="tg${k}"><stop offset="0" stop-color="${k==='y'?'#ffd166':COLS[k]}" stop-opacity=".9"/><stop offset="1" stop-color="${k==='y'?'#ffd166':COLS[k]}" stop-opacity="0"/></radialGradient>`).join('')}</defs>`;
   for(let y=0;y<lv.h;y++)for(let x=0;x<lv.w;x++)
     h+=`<rect class="cellHit" data-x="${x}" data-y="${y}" x="${x*C+2}" y="${y*C+2}" width="${C-4}" height="${C-4}" rx="8" fill="var(--cell)"/>`;
-  lv.walls.forEach(([x,y])=>h+=`<rect x="${x*C+4}" y="${y*C+4}" width="${C-8}" height="${C-8}" rx="6" fill="#5b4a3a"/><path d="M${x*C+4} ${y*C+C/2}H${x*C+C-4}M${x*C+C/2} ${y*C+4}V${y*C+C/2}M${x*C+C/3} ${y*C+C/2}V${y*C+C-4}" stroke="#3e3226" stroke-width="2"/>`);
-  // beam
-  h+=`<polyline class="beam" points="${t.pts.map(([x,y])=>cx(x)+','+cx(y)).join(' ')}"/>`;
-  // mirrors
-  Object.entries(M).forEach(([k,m])=>{const [x,y]=k.split(',').map(Number),a=C*.32;
-    const d=m==='/'?`M${cx(x)-a} ${cx(y)+a}L${cx(x)+a} ${cx(y)-a}`:`M${cx(x)-a} ${cx(y)-a}L${cx(x)+a} ${cx(y)+a}`;
-    h+=`<path class="mir" d="${d}" stroke="#c9d3de" stroke-width="7" stroke-linecap="round" pointer-events="none"/><path d="${d}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7" pointer-events="none"/>`});
-  // target
-  const [tx,ty]=lv.target;
-  h+=`<circle cx="${cx(tx)}" cy="${cx(ty)}" r="${C*.6}" fill="url(#tg)" opacity="${t.hit?1:0}" pointer-events="none"/>
-<circle cx="${cx(tx)}" cy="${cx(ty)}" r="${C*.3}" fill="none" stroke="#ffd166" stroke-width="4" pointer-events="none"/><circle cx="${cx(tx)}" cy="${cx(ty)}" r="${C*.12}" fill="#ffd166" pointer-events="none"/>`;
-  // laser
+  lv.walls.forEach(([x,y])=>h+=`<g pointer-events="none"><rect x="${x*C+4}" y="${y*C+4}" width="${C-8}" height="${C-8}" rx="6" fill="#5b4a3a"/><path d="M${x*C+4} ${y*C+C/2}H${x*C+C-4}M${x*C+C/2} ${y*C+4}V${y*C+C/2}M${x*C+C/3} ${y*C+C/2}V${y*C+C-4}" stroke="#3e3226" stroke-width="2"/></g>`);
+  t.segs.forEach(sg=>h+=`<polyline class="beam" style="stroke:${COLS[sg.c]}" points="${sg.pts.map(([x,y])=>cx(x)+','+cx(y)).join(' ')}"/>`);
+  (lv.fixed||[]).forEach(f=>h+=pieceSvg({t:f[2],o:f[3]||'/',fixed:true},f[0],f[1],cx));
+  Object.entries(M).forEach(([k,p])=>{const [x,y]=k.split(',').map(Number);h+=pieceSvg(p,x,y,cx)});
+  lv.targets.forEach(([tx,ty,need],i)=>{const col=need?COLS[need]:'#ffd166',g=need||'y';
+    h+=`<g pointer-events="none"><circle cx="${cx(tx)}" cy="${cx(ty)}" r="${C*.6}" fill="url(#tg${g})" opacity="${t.lit[i]?1:0}"/>
+<circle cx="${cx(tx)}" cy="${cx(ty)}" r="${C*.3}" fill="none" stroke="${col}" stroke-width="4" opacity="${t.lit[i]?1:.75}"/><circle cx="${cx(tx)}" cy="${cx(ty)}" r="${C*.12}" fill="${col}"/></g>`});
   const [lx,ly]=lv.laser,[dx,dy]=lv.dir,ang=Math.atan2(dy,dx)*180/Math.PI;
-  h+=`<g transform="translate(${cx(lx)} ${cx(ly)}) rotate(${ang})" pointer-events="none"><rect x="-22" y="-13" width="34" height="26" rx="6" fill="#3a3f4a"/><rect x="10" y="-6" width="10" height="12" rx="2" fill="#ff3344"/></g>`;
+  h+=`<g transform="translate(${cx(lx)} ${cx(ly)}) rotate(${ang})" pointer-events="none"><rect x="-22" y="-13" width="34" height="26" rx="6" fill="#3a3f4a"/><rect x="10" y="-6" width="10" height="12" rx="2" fill="${lv.col==='w'?'#f4f4f4':COLS[lv.col]}"/></g>`;
   $('grid').setAttribute('viewBox',`0 0 ${W} ${H}`);
   $('grid').innerHTML=h;
-  const used=Object.keys(M).length;
-  $('pips').innerHTML=Array.from({length:lv.mirrors},(_,i)=>`<i class="${i<used?'used':''}"></i>`).join('');
-  $('res').classList.toggle('hide',!t.hit);
-  if(t.hit){
+  drawTools();
+  $('res').classList.toggle('hide',!t.all);
+  if(t.all){
+    $('rTitle').textContent=lv.targets.length>1?'Alle Ziele getroffen!':'Getroffen!';
     $('rText').textContent=lv.win;
     const last=L===LEVELS.length-1;
-    $('next').textContent=last?'Mehr Level kommen bald':`Weiter zu Level ${L+2}`;
+    $('next').textContent=last?'Alle Level geschafft!':`Weiter zu Level ${L+2}`;
     $('res').scrollIntoView({behavior:'smooth',block:'nearest'});
   }
+  const w=t.wrong.findIndex((c,i)=>c&&!t.lit[i]);
+  $('warn').textContent=w>=0?`Dieses Ziel braucht ${CNAME[lv.targets[w][2]]} Licht – ${t.wrong[w]==='w'?'weißes':CNAME[t.wrong[w]]} Licht zählt nicht.`:'';
+}
+const used=tp=>Object.values(M).filter(p=>p.t===tp).length;
+function drawTools(){
+  const lv=LEVELS[L],types=Object.keys(lv.inv);
+  $('tools').innerHTML=types.map(tp=>{const left=lv.inv[tp]-used(tp);
+    return `<button class="tool${tp===tool?' sel':''}${left?'':' empty'}" data-t="${tp}" aria-pressed="${tp===tool}"><svg viewBox="0 0 28 28" style="background:#16181d;border-radius:7px">${ICON[tp]}</svg><span>${TNAME[tp]}<small>noch ${left}</small></span></button>`}).join('');
 }
 
 function load(i){
-  L=i;M={};const lv=LEVELS[L];
+  L=i;M={};const lv=LEVELS[L];tool=Object.keys(lv.inv)[0];
   try{localStorage.setItem('lichtLevel',L)}catch(e){}
   $('lTag').textContent=`Level ${L+1} von ${LEVELS.length}`;$('lTitle').textContent=lv.title;$('lText').textContent=lv.text;
   $('dots').innerHTML=LEVELS.map((_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
+  const n=$('neu');
+  if(lv.neu){n.innerHTML=`<svg viewBox="0 0 28 28">${ICON[lv.neu[0]]}</svg><div><b></b><div></div></div>`;n.querySelector('b').textContent=lv.neu[1];n.querySelector('div div').textContent=lv.neu[2];n.classList.remove('hide')}
+  else n.classList.add('hide');
   $('hint').textContent=lv.hint;$('hint').classList.add('hide');$('hintBtn').textContent='Tipp anzeigen';
   draw();window.scrollTo(0,0);
 }
@@ -177,14 +255,19 @@ $('grid').addEventListener('click',e=>{
   const c=e.target.closest('.cellHit');if(!c)return;
   const lv=LEVELS[L],x=+c.dataset.x,y=+c.dataset.y,k=key(x,y);
   if(x===lv.laser[0]&&y===lv.laser[1])return;
-  if(x===lv.target[0]&&y===lv.target[1])return;
-  const cur=M[k],used=Object.keys(M).length;
-  if(!cur){if(used>=lv.mirrors){flash();return}M[k]='/'}
-  else if(cur==='/')M[k]='\\';
+  if(lv.targets.some(t=>t[0]===x&&t[1]===y))return;
+  if(lv.walls.some(w=>w[0]===x&&w[1]===y))return;
+  if((lv.fixed||[]).some(f=>f[0]===x&&f[1]===y))return;
+  const cur=M[k];
+  if(!cur){
+    if(!tool||used(tool)>=lv.inv[tool]){shake();return}
+    M[k]={t:tool,o:'/'};
+  }else if(cur.t!=='p'&&cur.o==='/')cur.o='\\';
   else delete M[k];
   draw();
 });
-function flash(){const p=$('pips');p.animate?.([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:200})}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;tool=b.dataset.t;drawTools()});
+function shake(){$('tools').animate?.([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:200})}
 $('reset').addEventListener('click',()=>{M={};draw()});
 $('next').addEventListener('click',()=>{if(L<LEVELS.length-1)load(L+1)});
 $('hintBtn').addEventListener('click',()=>{const h=$('hint');h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?'Tipp anzeigen':'Tipp ausblenden'});
