@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fahrrad und Auto</title>
+<script src="../lang.js?v=11"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm roadside helper – what to do, in which order
+   IDEA: a toolbox card per job – picture of the thing, then the steps
+   PICTURE: a banner drawing of the object you are fixing
+   COLOUR: warm board, steel greys, copper for actions, red only for safety
+   TYPE: Sora titles, Inter body. LAYOUT: one column: banner, task, answers, result */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#14110d);--board:light-dark(#fffaf2,#201b15);--ink:light-dark(#1d1813,#f3ece2);
+--mut:light-dark(#6b5f52,#b3a594);--cu:#c8742c;--cu2:light-dark(#a35a1c,#e39552);
+--ok:light-dark(#1f8a4c,#4fd189);--bad:light-dark(#c62828,#ff6b6b);--line:light-dark(#e3d8c8,#3a3127);
+--steel:light-dark(#8c96a3,#7d8794);--steel2:light-dark(#6c7683,#a3adb9);--hub:light-dark(#3b4250,#232831)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:30px;font-weight:800}h2{font-size:21px;font-weight:600}
+.tag{color:var(--cu2);font-weight:600;font-size:14px;margin:0 0 4px}
+p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.back{color:var(--mut);font-size:14px;text-decoration:none;padding:8px 0}
+.lang{display:flex;gap:4px}.lang button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13px Inter,sans-serif;border-radius:9px;min-width:42px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+.card{background:var(--board);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:50px;padding:0 20px;font:600 17px Inter,sans-serif;cursor:pointer;width:100%;margin-top:12px}
+.btn.pri{background:var(--cu);color:#fff}.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.lang button:focus-visible,.modes button:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--board);border:1px solid var(--line);border-radius:14px;padding:4px}
+.modes button{appearance:none;border:0;border-radius:10px;min-height:42px;font:600 15px Inter,sans-serif;background:transparent;color:var(--mut);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--cu);color:#fff}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots span{flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots .done{background:var(--ok)}.dots .now{background:var(--cu)}
+.info{display:grid;gap:10px;margin-top:12px}
+.info .row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:var(--board);border:1px solid var(--line);border-radius:16px;padding:12px}
+.info svg{width:56px;height:48px}.info b{display:block;font-family:Sora,sans-serif}
+.neu{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:color-mix(in srgb,var(--cu) 10%,var(--board));border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;font-size:15px}
+.neu svg{width:44px;height:44px}.neu b{font-family:Sora,sans-serif;display:block}
+.fig{margin-top:12px;background:var(--board);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.opt{appearance:none;background:var(--board);border:2px solid var(--line);border-radius:16px;padding:10px 8px;cursor:pointer;color:var(--ink);font:600 17px Inter,sans-serif;min-height:64px;display:grid;place-content:center;gap:2px;text-align:center}
+.opt small{font:400 13px Inter,sans-serif;color:var(--mut)}
+.opt .ic{font-size:26px;line-height:1}
+.opt.sel{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(in srgb,var(--cu) 25%,transparent)}
+.opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad);opacity:.7}
+.res h2.ok{color:var(--ok)}.res h2.bad{color:var(--bad)}
+#rText{white-space:pre-line}
+.calc{white-space:pre-wrap;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
+.hide{display:none!important}
+.beam{transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){.beam{transition:none}}
+.banner{margin-top:12px;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--cu) 14%,var(--board));border:1px solid var(--line)}
+.banner svg{display:block;width:100%;height:auto}
+.safety{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;margin-top:12px;padding:12px;border-radius:14px;border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--board));font-size:15px}
+.safety b{display:block;color:var(--bad)}
+.slots{display:grid;gap:8px;margin-top:14px;counter-reset:n}
+.slot{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;min-height:52px;padding:8px 12px;border-radius:14px;border:2px dashed var(--line);background:transparent;color:var(--mut);font:600 15px/1.35 Inter,sans-serif;text-align:left;appearance:none;width:100%}
+.slot .no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-size:14px}
+.slot.full{border-style:solid;border-color:var(--cu);background:var(--board);color:var(--ink);cursor:pointer}
+.slot.full .no{background:var(--cu);color:#fff}
+.slot.right{border-color:var(--ok)}.slot.right .no{background:var(--ok)}
+.slot.wrong{border-color:var(--bad)}.slot.wrong .no{background:var(--bad)}
+.pool{display:grid;gap:8px;margin-top:14px}
+.pool .lbl{font-size:14px;color:var(--mut);font-weight:600}
+.step{appearance:none;text-align:left;min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--board);color:var(--ink);font:400 15px/1.4 Inter,sans-serif;cursor:pointer}
+.step:focus-visible,.slot:focus-visible,.tfb:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.opts.list{grid-template-columns:1fr!important}
+.opt.txt{place-content:initial;text-align:left;font:600 16px/1.35 Inter,sans-serif;padding:14px;min-height:56px}
+.tf{display:grid;gap:10px;margin-top:14px}
+.tfc{background:var(--board);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.tfc p{margin:0 0 10px}
+.tfc .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tfb{appearance:none;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tfb.sel{border-color:var(--cu);background:color-mix(in srgb,var(--cu) 16%,var(--bg))}
+.tfc.right{border-color:var(--ok)}.tfc.wrong{border-color:var(--bad)}
+.tfc .why{margin:10px 0 0;font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="../?v=11" data-t="back">← Alle Themen</a><div class="lang" id="lang"></div></div>
+
+<section id="intro">
+  <p class="tag" data-t="introTag">Kleine Reparaturen · Kurz-Info</p>
+  <h1 data-t="introH">Selbst machen statt warten</h1>
+  <p class="mut" data-t="introSub"></p>
+  <div class="info">
+    <div class="row"><svg viewBox="0 0 56 48" id="ic1"></svg><div data-t="i1"></div></div>
+    <div class="row"><svg viewBox="0 0 56 48" id="ic2"></svg><div data-t="i2"></div></div>
+    <div class="row"><svg viewBox="0 0 56 48" id="ic3"></svg><div data-t="i3"></div></div>
+  </div>
+  <button class="btn pri" id="go" data-t="go">Los geht's</button>
+</section>
+
+<section id="level" class="hide">
+  <div class="modes"><button type="button" id="mLv" aria-pressed="true" data-t="mLv">Level</button><button type="button" id="mEn" aria-pressed="false" data-t="mEn">∞ Endlos</button></div>
+  <div class="dots" id="dots"></div>
+  <div class="banner"><svg id="banner" viewBox="0 0 400 130" aria-hidden="true"></svg></div>
+  <p class="tag" id="lTag" style="margin-top:14px"></p>
+  <h1 id="lTitle"></h1>
+  <p id="lText"></p>
+  <div class="safety hide" id="safety"><svg viewBox="0 0 28 28" width="28" height="28"><path d="M14 3L26 24H2z" fill="var(--bad)"/><rect x="12.5" y="10" width="3" height="8" rx="1.5" fill="#fff"/><circle cx="14" cy="21" r="1.7" fill="#fff"/></svg><div><b data-t="safeH">Sicherheit</b><span id="safeT"></span></div></div>
+  <div id="play"></div>
+  <button class="btn pri hide" id="check" data-t="check">Prüfen</button>
+  <div class="card res hide" id="res">
+    <h2 id="rTitle"></h2>
+    <p id="rText"></p>
+    <button class="btn pri hide" id="next"></button>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const t3=(de,pl,en)=>({de,pl,en});
+const UI={
+ pageTitle:t3('Fahrrad und Auto','Rower i samochód','Bike and car'),
+ back:t3('← Alle Themen','← Wszystkie tematy','← All topics'),
+ introTag:t3('Fahrrad und Auto · Kurz-Info','Rower i samochód · Krótko na start','Bike and car · Quick intro'),
+ introH:t3('Unterwegs nicht hilflos sein','Nie bądź bezradny w drodze','Don’t be helpless on the road'),
+ introSub:t3('Platten flicken, Kette pflegen, Ölstand prüfen, Starthilfe, Panne auf der Autobahn. Verkehrsregeln gelten hier für Deutschland.','Łatanie dętki, łańcuch, poziom oleju, uruchamianie z kabli, awaria na autostradzie. Przepisy dotyczą tu Niemiec.','Fixing flats, chain care, checking oil, jump-starting, breaking down on the motorway. Traffic rules here are for Germany.'),
+ i1:t3('<b>Schritte sortieren</b>Tippe die Arbeitsschritte in der richtigen Reihenfolge an. Tippst du einen gesetzten Schritt nochmal an, wandert er zurück.','<b>Ułóż kroki</b>Dotykaj kroków we właściwej kolejności. Ponowne dotknięcie ustawionego kroku odkłada go z powrotem.','<b>Sort the steps</b>Tap the steps in the right order. Tap a placed step again to send it back.'),
+ i2:t3('<b>Richtig wählen</b>Wie viel Luft, welches Öl, was tun bei der roten Warnleuchte? Bei jeder Antwort erfährst du, warum.','<b>Wybierz dobrze</b>Ile powietrza, jaki olej, co robić przy czerwonej kontrolce? Przy każdej odpowiedzi dowiesz się dlaczego.','<b>Choose right</b>How much air, which oil, what to do when the red warning light comes on? Every answer tells you why.'),
+ i3:t3('<b>Stimmt oder stimmt nicht?</b>Regeln und Sicherheit: Was ist Pflicht, was ist gefährlich, und wann gehört das Auto in die Werkstatt?','<b>Prawda czy nie?</b>Przepisy i bezpieczeństwo: co jest obowiązkowe, co groźne i kiedy auto musi do warsztatu?','<b>True or false?</b>Rules and safety: what’s required, what’s dangerous, and when does the car belong in a garage?'),
+ go:t3("Los geht's",'Zaczynamy',"Let's go"),
+ mLv:t3('Level','Poziomy','Levels'),mEn:t3('∞ Endlos','∞ Bez końca','∞ Endless'),
+ lvlOf:t3('Level {a} von {b}','Poziom {a} z {b}','Level {a} of {b}'),
+ enTag:t3('Endlos-Modus · Aufgabe {n}','Tryb bez końca · zadanie {n}','Endless mode · task {n}'),
+ safeH:t3('Sicherheit','Bezpieczeństwo','Safety'),
+ check:t3('Prüfen','Sprawdź','Check'),
+ left:t3('Noch übrig – tippe den nächsten Schritt an:','Zostało – dotknij następnego kroku:','Still to place – tap the next step:'),
+ yes:t3('✓ Stimmt','✓ Prawda','✓ True'),no:t3('✗ Stimmt nicht','✗ Nieprawda','✗ False'),
+ ok:t3('Richtig!','Dobrze!','Correct!'),bad:t3('Nicht ganz','Nie całkiem','Not quite'),
+ orderBad:t3('{k} von {n} Schritten stehen richtig. Tippe die roten an, um sie zurückzulegen, und versuch es nochmal.','{k} z {n} kroków jest na dobrym miejscu. Dotknij czerwonych, żeby je odłożyć, i spróbuj jeszcze raz.','{k} of {n} steps are in the right place. Tap the red ones to send them back and try again.'),
+ tfBad:t3('{k} von {n} richtig. Lies die Erklärungen bei den roten Karten und ändere deine Antwort.','{k} z {n} dobrze. Przeczytaj wyjaśnienia przy czerwonych kartach i zmień odpowiedź.','{k} of {n} right. Read the explanations on the red cards and change your answer.'),
+ tfOk:t3('Alles richtig erkannt.','Wszystko dobrze rozpoznane.','You got them all right.'),
+ tryAgain:t3('Wähle eine andere Antwort.','Wybierz inną odpowiedź.','Pick another answer.'),
+ next:t3('Weiter zu Level {n}','Dalej do poziomu {n}','On to level {n}'),
+ allDone:t3('Alle Level geschafft! Weiter im Endlos-Modus','Wszystkie poziomy zaliczone! Dalej w trybie bez końca','All levels done! Carry on in endless mode'),
+ enNext:t3('Nächste Aufgabe','Następne zadanie','Next task')
+};
+const T=(k,v={})=>tr(UI[k]).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+// Inhalte: Level und Fragen-Pool. Typen: order (Schritte sortieren), pick (eine Antwort wählen), tf (Stimmt / Stimmt nicht)
+const LEVELS=[
+ {type:'order',icon:'wheel',title:t3('Fahrradschlauch flicken','Łatanie dętki rowerowej','Patching a bike tube'),
+  q:t3('Platten! Bring die Schritte zum Flicken in die richtige Reihenfolge.','Kapeć! Ułóż kroki łatania we właściwej kolejności.','Flat tyre! Put the patching steps in the right order.'),
+  steps:[t3('Rad ausbauen (bei Felgenbremse vorher die Bremse öffnen)','Wymontuj koło (przy hamulcu szczękowym najpierw go poluzuj)','Take the wheel off (with rim brakes, open the brake first)'),
+   t3('Reifen mit Reifenhebern von der Felge lösen und Schlauch herausnehmen','Zdejmij oponę łyżkami i wyjmij dętkę','Lever the tyre off the rim and take out the tube'),
+   t3('Schlauch aufpumpen und das Loch suchen – im Wasser steigen Bläschen auf','Napompuj dętkę i znajdź dziurę – w wodzie pojawią się bąbelki','Pump up the tube and find the hole – in water you’ll see bubbles'),
+   t3('Stelle anrauen, Vulkanisierflüssigkeit auftragen und kurz antrocknen lassen','Przetrzyj miejsce papierem, nałóż klej (wulkanizator) i chwilę odczekaj','Roughen the spot, apply vulcanising solution and let it dry briefly'),
+   t3('Flicken fest aufdrücken','Mocno dociśnij łatkę','Press the patch on firmly'),
+   t3('Reifen innen nach Scherben abtasten, Schlauch einlegen, Reifen aufziehen, aufpumpen','Sprawdź oponę od środka, czy nie ma szkła, włóż dętkę, załóż oponę, napompuj','Feel inside the tyre for glass, put the tube in, fit the tyre, pump it up')],
+  win:t3('Wichtig ist der letzte Schritt: Steckt die Scherbe noch im Reifen, ist der nächste Platten nur eine Frage von Minuten.','Najważniejszy jest ostatni krok: jeśli szkło zostanie w oponie, następny kapeć to kwestia minut.','The last step matters most: if the glass is still in the tyre, the next flat is only minutes away.')},
+ {type:'pick',icon:'wheel',title:t3('Wie viel Luft?','Ile powietrza?','How much air?'),
+  q:t3('Wie viel Luft gehört in deinen Fahrradreifen?','Ile powietrza powinno być w oponie rowerowej?','How much air belongs in your bike tyre?'),
+  opts:[{ok:1,t:t3('So viel, wie auf der Reifenflanke steht (z. B. 3,5–5 bar)','Tyle, ile jest napisane na boku opony (np. 3,5–5 bar)','As much as it says on the side of the tyre (e.g. 3.5–5 bar)'),why:t3('Der Hersteller druckt den erlaubten Bereich auf den Reifen. Zu wenig Luft macht das Fahren schwer und führt schneller zu Platten.','Producent drukuje dozwolony zakres na oponie. Za mało powietrza utrudnia jazdę i szybciej prowadzi do kapcia.','The maker prints the allowed range on the tyre. Too little air makes riding hard and leads to flats sooner.')},
+   {ok:0,t:t3('So viel, wie reingeht','Tyle, ile wejdzie','As much as will go in'),why:t3('Über dem Maximum kann der Reifen von der Felge springen oder platzen.','Powyżej maksimum opona może zeskoczyć z obręczy albo pęknąć.','Above the maximum the tyre can come off the rim or burst.')},
+   {ok:0,t:t3('Immer genau 1 bar','Zawsze dokładnie 1 bar','Always exactly 1 bar'),why:t3('Viel zu wenig für fast alle Fahrräder – der Schlauch wird an der Felge eingeklemmt.','O wiele za mało dla prawie wszystkich rowerów – dętka zostanie przycięta na obręczy.','Far too little for almost every bike – the tube gets pinched against the rim.')}]},
+ {type:'pick',icon:'chain',title:t3('Kettenpflege','Pielęgnacja łańcucha','Chain care'),
+  q:t3('Die Fahrradkette ist trocken und quietscht. Womit pflegst du sie?','Łańcuch rowerowy jest suchy i skrzypi. Czym go pielęgnować?','The bike chain is dry and squeaks. What do you look after it with?'),
+  opts:[{ok:1,t:t3('Kettenöl auftragen, kurz einziehen lassen, Überschuss abwischen','Nałóż olej do łańcucha, odczekaj chwilę, wytrzyj nadmiar','Apply chain oil, let it soak in, wipe off the excess'),why:t3('Das Öl gehört in die Kettenglieder, nicht außen drauf. Zu viel Öl sammelt Dreck.','Olej ma być w ogniwach, nie na zewnątrz. Za dużo oleju zbiera brud.','The oil belongs inside the links, not on the outside. Too much oil collects dirt.')},
+   {ok:0,t:t3('Speiseöl aus der Küche','Olej spożywczy z kuchni','Cooking oil from the kitchen'),why:t3('Wird klebrig und zieht Schmutz an – nach kurzer Zeit ist es schlimmer als vorher.','Robi się lepki i przyciąga brud – po krótkim czasie jest gorzej niż przedtem.','Gets sticky and attracts dirt – soon it’s worse than before.')},
+   {ok:0,t:t3('Gar nichts – ein bisschen Rost schützt','Nic – trochę rdzy chroni','Nothing – a bit of rust protects it'),why:t3('Rost frisst die Kette auf, sie wird steif und kann reißen.','Rdza zjada łańcuch, staje się sztywny i może pęknąć.','Rust eats the chain, it gets stiff and can snap.')}]},
+ {type:'tf',icon:'bike',title:t3('Verkehrssicheres Fahrrad','Rower zgodny z przepisami','A road-legal bike'),
+  q:t3('Was stimmt für Fahrräder in Deutschland?','Co jest prawdą dla rowerów w Niemczech?','What’s true for bikes in Germany?'),
+  stmts:[{ok:1,t:t3('Vorne braucht es ein weißes Licht, hinten ein rotes.','Z przodu potrzebne jest białe światło, z tyłu czerwone.','You need a white light at the front and a red one at the back.'),why:t3('Richtig – Akku-Lichter sind dabei genauso erlaubt wie ein Dynamo.','Dobrze – lampki na baterie są tak samo dozwolone jak dynamo.','Right – battery lights are allowed just like a dynamo.')},
+   {ok:1,t:t3('Eine Klingel ist Pflicht.','Dzwonek jest obowiązkowy.','A bell is required.'),why:t3('Richtig – eine helle Klingel, keine Hupe oder Pfeife.','Dobrze – jasny dzwonek, nie klakson ani gwizdek.','Right – a clear bell, not a horn or whistle.')},
+   {ok:1,t:t3('Das Fahrrad braucht zwei Bremsen, die unabhängig voneinander funktionieren.','Rower musi mieć dwa niezależne hamulce.','The bike needs two brakes that work independently.'),why:t3('Richtig – fällt eine aus, hält dich die andere noch.','Dobrze – gdy jeden zawiedzie, drugi cię zatrzyma.','Right – if one fails, the other still stops you.')},
+   {ok:0,t:t3('Ein Fahrradhelm ist in Deutschland Pflicht.','Kask rowerowy jest w Niemczech obowiązkowy.','A bike helmet is required by law in Germany.'),why:t3('Falsch – es gibt keine Helmpflicht. Trotzdem schützt ein Helm bei einem Sturz den Kopf und ist sehr zu empfehlen.','Nieprawda – nie ma obowiązku kasku. Mimo to kask chroni głowę przy upadku i jest bardzo zalecany.','False – there’s no helmet law. Still, a helmet protects your head in a fall and is strongly recommended.')}]},
+ {type:'order',icon:'oil',title:t3('Ölstand prüfen','Sprawdzanie poziomu oleju','Checking the oil level'),
+  q:t3('Du willst beim Auto den Ölstand prüfen. Bring die Schritte in die richtige Reihenfolge.','Chcesz sprawdzić poziom oleju w aucie. Ułóż kroki we właściwej kolejności.','You want to check the car’s oil level. Put the steps in the right order.'),
+  steps:[t3('Auto auf ebenem Boden abstellen, Motor aus, ein paar Minuten warten','Postaw auto na równym terenie, wyłącz silnik, odczekaj kilka minut','Park on level ground, engine off, wait a few minutes'),
+   t3('Motorhaube öffnen und den Ölmessstab herausziehen','Otwórz maskę i wyciągnij bagnet','Open the bonnet and pull out the dipstick'),
+   t3('Messstab mit einem Tuch sauber abwischen','Wytrzyj bagnet do czysta szmatką','Wipe the dipstick clean with a cloth'),
+   t3('Messstab wieder ganz hineinstecken und erneut herausziehen','Włóż bagnet z powrotem do końca i wyciągnij ponownie','Push the dipstick fully back in and pull it out again'),
+   t3('Ölstand zwischen Min und Max ablesen, bei Bedarf passendes Öl laut Handbuch nachfüllen','Odczytaj poziom między min i max, w razie potrzeby dolej olej zgodny z instrukcją','Read the level between min and max; top up with the oil from the handbook if needed')],
+  win:t3('Abwischen ist der Trick: Beim ersten Herausziehen ist der Stab voller Öl-Spritzer und zeigt nichts Genaues.','Wytarcie to cały trik: przy pierwszym wyciągnięciu bagnet jest cały w oleju i nic dokładnie nie pokazuje.','Wiping is the trick: the first time you pull it out it’s covered in splashes and shows nothing accurate.')},
+ {type:'pick',icon:'tyre',title:t3('Reifendruck beim Auto','Ciśnienie w oponach auta','Car tyre pressure'),
+  q:t3('Wo findest du den richtigen Reifendruck für dein Auto?','Gdzie znajdziesz właściwe ciśnienie w oponach twojego auta?','Where do you find the right tyre pressure for your car?'),
+  opts:[{ok:1,t:t3('Auf dem Aufkleber im Türrahmen oder Tankdeckel bzw. im Handbuch','Na naklejce w ramie drzwi lub w klapce wlewu paliwa albo w instrukcji','On the sticker in the door frame or fuel flap, or in the handbook'),why:t3('Dort steht der Druck für dein Auto – oft getrennt für vorne, hinten und voll beladen. Am besten bei kalten Reifen prüfen.','Tam jest ciśnienie dla twojego auta – często osobno dla przodu, tyłu i pełnego obciążenia. Najlepiej sprawdzać na zimnych oponach.','That’s where the pressure for your car is – often separate for front, rear and fully loaded. Best checked with cold tyres.')},
+   {ok:0,t:t3('Den Höchstwert auf der Reifenflanke nehmen','Wziąć maksymalną wartość z boku opony','Use the maximum value on the tyre sidewall'),why:t3('Das ist nur die Obergrenze des Reifens, nicht der passende Druck für dein Auto.','To tylko górna granica opony, a nie właściwe ciśnienie dla twojego auta.','That’s just the tyre’s upper limit, not the right pressure for your car.')},
+   {ok:0,t:t3('Nach Gefühl – Reifen drücken reicht','Na wyczucie – wystarczy nacisnąć oponę','By feel – pressing the tyre is enough'),why:t3('Autoreifen sehen auch mit viel zu wenig Druck fast normal aus. Nur ein Messgerät zeigt es zuverlässig.','Opony auta nawet przy dużo za niskim ciśnieniu wyglądają prawie normalnie. Tylko manometr pokaże to pewnie.','Car tyres look almost normal even with far too little pressure. Only a gauge shows it reliably.')}]},
+ {type:'pick',icon:'tyre',title:t3('Profiltiefe','Głębokość bieżnika','Tread depth'),
+  q:t3('Wie tief muss das Reifenprofil beim Auto in Deutschland mindestens sein?','Jaka musi być minimalna głębokość bieżnika opon auta w Niemczech?','What is the minimum tread depth for car tyres in Germany?'),
+  opts:[{ok:1,t:t3('1,6 mm','1,6 mm','1.6 mm'),why:t3('Das ist das gesetzliche Minimum. Empfohlen sind mehr: etwa 3 mm im Sommer und 4 mm bei Winterreifen. Trick: Der goldene Rand einer 1-Euro-Münze ist etwa 3 mm breit.','To minimum prawne. Zalecane jest więcej: około 3 mm latem i 4 mm w oponach zimowych. Trik: złoty brzeg monety 1 euro ma około 3 mm.','That’s the legal minimum. More is recommended: about 3 mm in summer and 4 mm for winter tyres. Trick: the gold rim of a 1-euro coin is about 3 mm wide.')},
+   {ok:0,t:t3('0,5 mm','0,5 mm','0.5 mm'),why:t3('Viel zu wenig – bei Nässe rutscht das Auto dann schnell auf dem Wasser (Aquaplaning).','O wiele za mało – na mokrej drodze auto łatwo wpada w poślizg (aquaplaning).','Far too little – in the wet the car easily slides on the water (aquaplaning).')},
+   {ok:0,t:t3('8 mm','8 mm','8 mm'),why:t3('So tief ist ein neuer Reifen ungefähr – das ist kein Minimum.','Tyle mniej więcej ma nowa opona – to nie jest minimum.','That’s roughly what a new tyre has – it’s not a minimum.')}]},
+ {type:'order',icon:'battery',title:t3('Starthilfe geben','Uruchamianie z kabli','Jump-starting a car'),
+  q:t3('Die Autobatterie ist leer, ein Freund hilft mit seinem Auto. Bring die Schritte in die richtige Reihenfolge.','Akumulator w aucie jest rozładowany, kolega pomaga swoim autem. Ułóż kroki we właściwej kolejności.','The car battery is flat and a friend helps with their car. Put the steps in the right order.'),
+  steps:[t3('Beide Motoren und alle Verbraucher aus','Wyłącz oba silniki i wszystkie odbiorniki','Both engines and everything electrical off'),
+   t3('Rotes Kabel an den Pluspol der leeren Batterie','Czerwony kabel do plusa rozładowanego akumulatora','Red lead to the plus terminal of the flat battery'),
+   t3('Anderes Ende des roten Kabels an den Pluspol der vollen Batterie','Drugi koniec czerwonego kabla do plusa naładowanego akumulatora','Other end of the red lead to the plus terminal of the good battery'),
+   t3('Schwarzes Kabel an den Minuspol der vollen Batterie','Czarny kabel do minusa naładowanego akumulatora','Black lead to the minus terminal of the good battery'),
+   t3('Anderes Ende an blankes Metall im Motorraum des Pannenautos (Masse)','Drugi koniec do gołego metalu w komorze silnika auta z awarią (masa)','Other end to bare metal in the broken-down car’s engine bay (earth)'),
+   t3('Spenderauto starten, dann das Pannenauto starten','Uruchom auto pomagające, potem auto z awarią','Start the helper car, then the broken-down car')],
+  safety:t3('Halte dich zusätzlich an die Anleitung im Handbuch – viele moderne Autos haben eigene Starthilfe-Punkte. Abklemmen in umgekehrter Reihenfolge.','Dodatkowo trzymaj się instrukcji w książce auta – wiele nowych aut ma specjalne punkty do uruchamiania. Odłączaj w odwrotnej kolejności.','Also follow the handbook – many modern cars have dedicated jump-start points. Disconnect in reverse order.'),
+  win:t3('Das schwarze Kabel kommt nicht an den Minuspol der leeren Batterie, sondern an Masse. So entsteht der letzte Funke weit weg von der Batterie, aus der Gas austreten kann.','Czarny kabel nie idzie do minusa rozładowanego akumulatora, tylko do masy. Dzięki temu ostatnia iskra powstaje z dala od akumulatora, z którego może ulatniać się gaz.','The black lead doesn’t go on the flat battery’s minus terminal but on earth. That way the last spark happens away from the battery, which can give off gas.')},
+ {type:'tf',icon:'triangle',title:t3('Panne auf der Autobahn','Awaria na autostradzie','Breakdown on the motorway'),
+  q:t3('Dein Auto bleibt auf der Autobahn liegen. Was stimmt?','Twoje auto staje na autostradzie. Co jest prawdą?','Your car breaks down on the motorway. What’s true?'),
+  stmts:[{ok:1,t:t3('Sofort den Warnblinker einschalten.','Od razu włącz światła awaryjne.','Switch on the hazard lights straight away.'),why:t3('Richtig – andere sehen dich so früher.','Dobrze – inni wcześniej cię zobaczą.','Right – others see you sooner.')},
+   {ok:1,t:t3('Vor dem Aussteigen die Warnweste anziehen.','Przed wyjściem załóż kamizelkę odblaskową.','Put on the hi-vis vest before getting out.'),why:t3('Richtig – deshalb gehört sie in die Fahrertür, nicht in den Kofferraum.','Dobrze – dlatego powinna leżeć w drzwiach kierowcy, a nie w bagażniku.','Right – that’s why it belongs in the driver’s door, not the boot.')},
+   {ok:1,t:t3('Das Warndreieck stellt man auf der Autobahn etwa 200 m hinter dem Auto auf.','Trójkąt ostrzegawczy na autostradzie stawia się około 200 m za autem.','On the motorway the warning triangle goes about 200 m behind the car.'),why:t3('Richtig – auf der Landstraße etwa 100 m. Beim Aufstellen hinter der Leitplanke gehen.','Dobrze – na zwykłej drodze około 100 m. Idąc, trzymaj się za barierką.','Right – on country roads about 100 m. Walk behind the crash barrier while doing it.')},
+   {ok:0,t:t3('Am sichersten ist es, im Auto sitzen zu bleiben.','Najbezpieczniej jest zostać w aucie.','The safest thing is to stay in the car.'),why:t3('Falsch – auf der Autobahn alle raus und hinter die Leitplanke. Im Auto bist du bei einem Auffahrunfall in Gefahr.','Nieprawda – na autostradzie wszyscy wychodzą za barierkę. W aucie grozi ci niebezpieczeństwo przy najechaniu.','False – on the motorway everyone gets out and behind the barrier. In the car you’re in danger if someone crashes into it.')}]},
+ {type:'pick',icon:'dash',title:t3('Rote Warnleuchte','Czerwona kontrolka','Red warning light'),
+  q:t3('Während der Fahrt leuchtet die rote Öldruck-Warnleuchte (Ölkanne). Was tust du?','W czasie jazdy zapala się czerwona kontrolka ciśnienia oleju (oliwiarka). Co robisz?','While driving, the red oil-pressure warning light (oil can) comes on. What do you do?'),
+  opts:[{ok:1,t:t3('Sobald es sicher geht anhalten, Motor aus, Ölstand prüfen','Gdy tylko to bezpieczne, zatrzymaj się, wyłącz silnik, sprawdź olej','Stop as soon as it’s safe, engine off, check the oil'),why:t3('Rot heißt: sofort handeln. Ohne Öldruck kann der Motor in kurzer Zeit kaputtgehen. Ist genug Öl drin, Pannendienst rufen.','Czerwony znaczy: działaj od razu. Bez ciśnienia oleju silnik może się szybko zepsuć. Jeśli oleju jest dość, wezwij pomoc drogową.','Red means act now. Without oil pressure the engine can be ruined quickly. If there’s enough oil, call breakdown assistance.')},
+   {ok:0,t:t3('Bis zur nächsten Werkstatt weiterfahren','Jechać dalej do najbliższego warsztatu','Drive on to the nearest garage'),why:t3('Auf dem Weg kann der Motor schon kaputtgehen – eine sehr teure Reparatur.','Po drodze silnik może się już zepsuć – bardzo droga naprawa.','The engine can break on the way – a very expensive repair.')},
+   {ok:0,t:t3('Ignorieren, das ist oft ein Fehlalarm','Zignorować, to często fałszywy alarm','Ignore it, it’s often a false alarm'),why:t3('Rote Warnleuchten nie ignorieren. Gelbe heißen meist „bald prüfen“, rote „jetzt anhalten“.','Czerwonych kontrolek nigdy nie ignoruj. Żółte zwykle znaczą „sprawdź wkrótce”, czerwone „zatrzymaj się teraz”.','Never ignore red warning lights. Yellow usually means “check soon”, red means “stop now”.')}]},
+ {type:'pick',icon:'wiper',title:t3('Scheibenwasser im Winter','Płyn do spryskiwaczy zimą','Washer fluid in winter'),
+  q:t3('Es wird Winter. Was gehört in den Tank für das Scheibenwischwasser?','Nadchodzi zima. Co wlać do zbiornika płynu do spryskiwaczy?','Winter is coming. What goes in the windscreen washer tank?'),
+  opts:[{ok:1,t:t3('Scheibenreiniger mit Frostschutz','Płyn do spryskiwaczy z ochroną przed mrozem','Screen wash with antifreeze'),why:t3('Friert nicht ein und löst Salz und Schmutz. Auf der Flasche steht, bis wie viel Grad er schützt.','Nie zamarza i rozpuszcza sól i brud. Na butelce jest napisane, do ilu stopni chroni.','Doesn’t freeze and dissolves salt and dirt. The bottle says down to which temperature it protects.')},
+   {ok:0,t:t3('Nur Leitungswasser','Sama woda z kranu','Just tap water'),why:t3('Friert bei Minusgraden ein – Pumpe und Schläuche können kaputtgehen, und du siehst nichts mehr.','Zamarza przy mrozie – pompa i węże mogą się uszkodzić, a ty nic nie widzisz.','Freezes below zero – the pump and hoses can be damaged and you can’t see.')},
+   {ok:0,t:t3('Wasser mit Spülmittel','Woda z płynem do naczyń','Water with washing-up liquid'),why:t3('Schäumt, schmiert auf der Scheibe und friert trotzdem ein.','Pieni się, smuży na szybie i i tak zamarza.','Foams, smears on the glass and still freezes.')}]},
+ {type:'order',icon:'jack',title:t3('Rad wechseln','Wymiana koła','Changing a wheel'),
+  q:t3('Reifen platt am Straßenrand. Bring die Schritte zum Radwechsel in die richtige Reihenfolge.','Kapeć na poboczu. Ułóż kroki wymiany koła we właściwej kolejności.','A flat tyre at the roadside. Put the wheel-changing steps in the right order.'),
+  steps:[t3('Sicher abstellen, Warnblinker, Warndreieck, Handbremse anziehen','Bezpiecznie się zatrzymaj, światła awaryjne, trójkąt, zaciągnij hamulec ręczny','Park safely, hazards on, warning triangle, handbrake on'),
+   t3('Radmuttern leicht lösen, solange das Rad noch auf dem Boden steht','Lekko poluzuj śruby koła, póki koło stoi na ziemi','Loosen the wheel nuts slightly while the wheel is still on the ground'),
+   t3('Wagenheber am vorgesehenen Punkt ansetzen und Auto anheben','Przyłóż podnośnik w wyznaczonym punkcie i podnieś auto','Place the jack at the marked point and lift the car'),
+   t3('Muttern ganz abschrauben, Rad abnehmen, Ersatzrad aufsetzen','Odkręć śruby do końca, zdejmij koło, załóż zapasowe','Remove the nuts, take the wheel off, fit the spare'),
+   t3('Muttern über Kreuz anziehen, Auto ablassen, Muttern fest nachziehen','Dokręć śruby na krzyż, opuść auto, mocno dokręć','Tighten the nuts in a cross pattern, lower the car, tighten them fully'),
+   t3('Nach etwa 50 km die Muttern nachziehen und den Reifendruck prüfen','Po około 50 km dokręć śruby i sprawdź ciśnienie','After about 50 km retighten the nuts and check the pressure')],
+  win:t3('Lösen am Boden ist der wichtigste Trick: Hängt das Rad in der Luft, dreht es sich mit, und die Muttern gehen nicht auf.','Luzowanie na ziemi to najważniejszy trik: gdy koło wisi w powietrzu, obraca się i śruby nie puszczają.','Loosening on the ground is the key trick: once the wheel is in the air it just spins and the nuts won’t come undone.')}
+];
+// Zusätzliche Aufgaben nur für den Endlos-Modus
+const POOL_EXTRA=[
+ {type:'tf',icon:'bike',title:t3('Licht am Fahrrad','Oświetlenie roweru','Bike lights'),
+  q:t3('Was stimmt über Fahrradlicht in Deutschland?','Co jest prawdą o oświetleniu roweru w Niemczech?','What’s true about bike lights in Germany?'),
+  stmts:[{ok:1,t:t3('Akku-Lichter zum Anklemmen sind erlaubt.','Dozwolone są lampki na baterie.','Clip-on battery lights are allowed.'),why:t3('Richtig, wenn sie ein Prüfzeichen haben.','Dobrze, jeśli mają znak dopuszczenia.','Right, as long as they carry an approval mark.')},
+   {ok:0,t:t3('Ein blinkendes Rücklicht ist erlaubt.','Migające tylne światło jest dozwolone.','A flashing rear light is allowed.'),why:t3('Falsch – Fahrradlichter dürfen in Deutschland nicht blinken.','Nieprawda – w Niemczech światła rowerowe nie mogą migać.','False – bike lights mustn’t flash in Germany.')},
+   {ok:1,t:t3('Reflektoren: vorne weiß, hinten rot, an den Pedalen gelb.','Odblaski: z przodu białe, z tyłu czerwone, na pedałach żółte.','Reflectors: white at the front, red at the back, yellow on the pedals.'),why:t3('Richtig – dazu seitlich Speichenreflektoren oder reflektierende Reifen.','Dobrze – do tego z boku odblaski na szprychach lub odblaskowe opony.','Right – plus side reflectors on the spokes or reflective tyres.')},
+   {ok:0,t:t3('Bei Nebel am Tag braucht man kein Licht.','We mgle w dzień światło nie jest potrzebne.','You don’t need lights in daytime fog.'),why:t3('Falsch – Licht ist bei schlechter Sicht immer nötig, auch tagsüber.','Nieprawda – przy złej widoczności światło jest zawsze potrzebne, także w dzień.','False – lights are needed whenever visibility is poor, even in daytime.')}]},
+ {type:'pick',icon:'fuel',title:t3('Falsch getankt','Złe paliwo','Wrong fuel'),
+  q:t3('Du hast aus Versehen Benzin in ein Dieselauto getankt. Was tust du?','Przez pomyłkę zatankowałeś benzynę do auta z dieslem. Co robisz?','You accidentally put petrol into a diesel car. What do you do?'),
+  opts:[{ok:1,t:t3('Motor nicht starten, Pannendienst rufen','Nie uruchamiaj silnika, wezwij pomoc drogową','Don’t start the engine, call breakdown assistance'),why:t3('Solange der Motor nicht lief, wird nur der Tank abgepumpt. Läuft er erst, kann es sehr teuer werden.','Dopóki silnik nie pracował, wystarczy odpompować bak. Jeśli zostanie uruchomiony, może być bardzo drogo.','As long as the engine hasn’t run, only the tank needs pumping out. Once it runs, it can get very expensive.')},
+   {ok:0,t:t3('Mit Diesel volltanken, dann verdünnt es sich','Dolać do pełna diesla, wtedy się rozcieńczy','Fill up with diesel to dilute it'),why:t3('Auch wenig Benzin kann Pumpe und Einspritzung im Diesel schädigen.','Nawet trochę benzyny może uszkodzić pompę i wtryski w dieslu.','Even a little petrol can damage a diesel’s pump and injectors.')},
+   {ok:0,t:t3('Schnell losfahren, bevor es sich absetzt','Szybko ruszyć, zanim się osadzi','Drive off quickly before it settles'),why:t3('Genau das richtet den Schaden an.','Właśnie to powoduje szkodę.','That’s exactly what causes the damage.')}]},
+ {type:'pick',icon:'tyre',title:t3('Winterreifen','Opony zimowe','Winter tyres'),
+  q:t3('Wann brauchst du in Deutschland Winterreifen?','Kiedy w Niemczech potrzebujesz opon zimowych?','When do you need winter tyres in Germany?'),
+  opts:[{ok:1,t:t3('Bei Glätte, Schnee oder Matsch – Faustregel: von O bis O (Oktober bis Ostern)','Przy gołoledzi, śniegu lub błocie – reguła: od października do Wielkanocy','In ice, snow or slush – rule of thumb: October to Easter'),why:t3('Die Pflicht gilt bei winterlichem Wetter, nicht nach Datum. Ganzjahresreifen mit Schneeflocken-Symbol zählen auch.','Obowiązek dotyczy zimowej pogody, a nie daty. Opony całoroczne z symbolem płatka śniegu też się liczą.','The rule depends on wintry conditions, not the date. All-season tyres with the snowflake symbol count too.')},
+   {ok:0,t:t3('Erst ab −10 °C','Dopiero od −10 °C','Only from −10 °C'),why:t3('Sommerreifen werden schon unter etwa 7 °C hart und greifen schlechter.','Opony letnie twardnieją już poniżej około 7 °C i gorzej trzymają.','Summer tyres already harden below about 7 °C and grip worse.')},
+   {ok:0,t:t3('Nur auf der Autobahn','Tylko na autostradzie','Only on the motorway'),why:t3('Die Regel gilt auf allen Straßen.','Zasada obowiązuje na wszystkich drogach.','The rule applies on all roads.')}]},
+ {type:'order',icon:'chain',title:t3('Kette abgesprungen','Spadł łańcuch','Chain came off'),
+  q:t3('Die Fahrradkette ist abgesprungen. Bring die Schritte in die richtige Reihenfolge.','Spadł łańcuch rowerowy. Ułóż kroki we właściwej kolejności.','The bike chain has come off. Put the steps in the right order.'),
+  steps:[t3('Fahrrad sicher abstellen oder umdrehen','Postaw rower bezpiecznie albo go odwróć','Stand the bike securely or turn it upside down'),
+   t3('Kette hinten auf das kleinste Ritzel legen','Załóż łańcuch z tyłu na najmniejszą zębatkę','Put the chain on the smallest rear sprocket'),
+   t3('Kette vorne auf die Zähne des Kettenblatts legen','Załóż łańcuch z przodu na zęby tarczy','Lay the chain on the teeth of the front chainring'),
+   t3('Pedal langsam vorwärts drehen, bis die Kette ganz drauf ist','Powoli kręć pedałem do przodu, aż łańcuch cały wskoczy','Turn the pedal slowly forwards until the chain is fully on')],
+  win:t3('Hinten auf das kleinste Ritzel ist die Kette am lockersten – so geht das Auflegen fast von allein.','Na najmniejszej tylnej zębatce łańcuch jest najluźniejszy – wtedy zakłada się prawie sam.','On the smallest rear sprocket the chain is slackest – then it almost goes on by itself.')}
+];
+// ---------- Bilder ----------
+const ST='var(--steel)',ST2='var(--steel2)',HB='var(--hub)',CU='var(--cu)',W='#5aa9e6';
+const ICONS={
+ wheel:`<circle cx="65" cy="50" r="44" fill="none" stroke="${HB}" stroke-width="9"/><circle cx="65" cy="50" r="36" fill="none" stroke="${ST2}" stroke-width="3"/>${[0,30,60,90,120,150].map(a=>`<line x1="${65+36*Math.cos(a*Math.PI/180)}" y1="${50+36*Math.sin(a*Math.PI/180)}" x2="${65-36*Math.cos(a*Math.PI/180)}" y2="${50-36*Math.sin(a*Math.PI/180)}" stroke="${ST}" stroke-width="1.5"/>`).join('')}<circle cx="65" cy="50" r="6" fill="${CU}"/><path d="M100 22l8-6M104 28l10-2" stroke="${CU}" stroke-width="3" stroke-linecap="round"/>`,
+ chain:`<rect x="10" y="30" width="110" height="40" rx="20" fill="none" stroke="${HB}" stroke-width="7" stroke-dasharray="7 4"/><circle cx="34" cy="50" r="22" fill="${ST2}"/><circle cx="34" cy="50" r="6" fill="${HB}"/><circle cx="100" cy="50" r="13" fill="${CU}"/><circle cx="100" cy="50" r="4" fill="${HB}"/>`,
+ bike:`<circle cx="30" cy="66" r="24" fill="none" stroke="${HB}" stroke-width="5"/><circle cx="100" cy="66" r="24" fill="none" stroke="${HB}" stroke-width="5"/><path d="M30 66L52 32H88L100 66M52 32L64 66H30M64 66L88 32M84 22h12" fill="none" stroke="${CU}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M48 26h12" stroke="${HB}" stroke-width="5" stroke-linecap="round"/><circle cx="118" cy="40" r="5" fill="#ffd23f"/>`,
+ oil:`<path d="M20 40h50l20-14h14l-6 10-18 10v34H20z" fill="${ST2}"/><path d="M104 26q8 18 0 22q-8-4 0-22z" fill="#d9a21b"/><rect x="30" y="30" width="20" height="10" rx="2" fill="${HB}"/><rect x="28" y="54" width="34" height="14" rx="3" fill="${CU}"/>`,
+ tyre:`<circle cx="65" cy="50" r="44" fill="${HB}"/><circle cx="65" cy="50" r="26" fill="${ST2}"/><circle cx="65" cy="50" r="8" fill="${ST}"/>${[...Array(16)].map((_,i)=>{const a=i*22.5*Math.PI/180;return `<line x1="${65+38*Math.cos(a)}" y1="${50+38*Math.sin(a)}" x2="${65+44*Math.cos(a)}" y2="${50+44*Math.sin(a)}" stroke="#000" stroke-opacity=".35" stroke-width="4"/>`}).join('')}`,
+ battery:`<rect x="14" y="28" width="100" height="58" rx="6" fill="${HB}"/><rect x="26" y="18" width="16" height="10" rx="2" fill="var(--bad)"/><rect x="86" y="18" width="16" height="10" rx="2" fill="${ST2}"/><path d="M26 57h16M34 49v16" stroke="#fff" stroke-width="4"/><path d="M86 57h16" stroke="#fff" stroke-width="4"/><path d="M34 18q0-16 30-16" fill="none" stroke="var(--bad)" stroke-width="5"/>`,
+ triangle:`<path d="M65 8L120 92H10z" fill="none" stroke="var(--bad)" stroke-width="12" stroke-linejoin="round"/><path d="M65 34L96 84H34z" fill="#fff" opacity=".5"/>`,
+ dash:`<rect x="8" y="14" width="114" height="70" rx="14" fill="${HB}"/><g transform="translate(36 48)"><path d="M-16 6h22l10-8h8l-4 6-10 6v6h-26z" fill="var(--bad)"/><path d="M22 0q4 8 0 10q-4-2 0-10z" fill="var(--bad)"/></g><circle cx="94" cy="49" r="16" fill="none" stroke="${ST2}" stroke-width="4"/><path d="M94 49l8-8" stroke="${CU}" stroke-width="3"/>`,
+ wiper:`<path d="M6 84Q65 0 124 84z" fill="#cfe7f7"/><path d="M65 84L28 40" stroke="${HB}" stroke-width="5" stroke-linecap="round"/><circle cx="65" cy="84" r="6" fill="${HB}"/><path d="M90 30q4 6 0 9q-4-3 0-9zM104 46q4 6 0 9q-4-3 0-9z" fill="#5aa9e6"/>`,
+ jack:`<path d="M20 88h90" stroke="${HB}" stroke-width="6" stroke-linecap="round"/><path d="M40 86L65 50L90 86M40 56L65 50L90 56" fill="none" stroke="${CU}" stroke-width="6" stroke-linejoin="round"/><rect x="50" y="40" width="30" height="10" rx="2" fill="${ST2}"/><path d="M90 70h28" stroke="${ST2}" stroke-width="4"/>`,
+ fuel:`<rect x="22" y="14" width="56" height="76" rx="6" fill="${CU}"/><rect x="30" y="22" width="40" height="22" rx="3" fill="#f4f1ea"/><path d="M78 30h14v40q0 8 8 8t8-8V40l-8-8" fill="none" stroke="${HB}" stroke-width="5"/><rect x="18" y="88" width="64" height="6" rx="2" fill="${HB}"/>`
+};
+
+function banner(icon){
+  return `<rect width="400" height="130" fill="transparent"/><circle cx="330" cy="20" r="70" fill="var(--cu)" opacity=".08"/><circle cx="40" cy="120" r="50" fill="var(--cu)" opacity=".06"/><g transform="translate(123 6) scale(1.2)">${ICONS[icon]}</g>`;
+}
+// ---------- Spiellogik ----------
+const $=id=>document.getElementById(id);
+const ALL=[...LEVELS,...POOL_EXTRA];
+let L=0,E=1,endless=false,CUR=null,R=null,st={};
+try{L=Math.min(+localStorage.getItem('radLevel')||0,LEVELS.length-1);E=Math.max(1,+localStorage.getItem('radEndless')||1)}catch(e){}
+applyT(UI);langSwitch($('lang'));
+['wheel','tyre','triangle'].forEach((k,i)=>$('ic'+(i+1)).innerHTML=`<g transform="scale(.42) translate(4 6)">${ICONS[k]}</g>`);
+const shuf=(a,rnd)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function show(item,seed){
+  CUR=item;const rnd=rng(seed);
+  $('banner').innerHTML=banner(item.icon);
+  $('lTitle').textContent=tr(item.title);$('lText').textContent=tr(item.q);
+  $('safety').classList.toggle('hide',!item.safety);if(item.safety)$('safeT').textContent=tr(item.safety);
+  $('res').classList.add('hide');$('check').classList.add('hide');
+  st={done:false};
+  if(item.type==='order'){
+    // gemischt, aber nie schon in richtiger Reihenfolge
+    let mix;do{mix=shuf(item.steps.map((_,i)=>i),rnd)}while(mix.every((v,i)=>v===i));
+    st.mix=mix;st.placed=[];st.mk={};renderOrder();
+  }else if(item.type==='pick'){
+    st.opts=shuf(item.opts.map((_,i)=>i),rnd);renderPick();
+  }else{
+    st.stmts=shuf(item.stmts.map((_,i)=>i),rnd);st.ans={};st.marks=null;renderTf();
+  }
+  window.scrollTo(0,0);
+}
+function renderOrder(){
+  const it=CUR,n=it.steps.length;
+  let h='<div class="slots">';
+  for(let i=0;i<n;i++){const p=st.placed[i];const mk=p===undefined?'':(st.mk[p]||'');
+    h+=p===undefined?`<div class="slot"><span class="no">${i+1}</span><span></span></div>`
+      :`<button class="slot full ${mk}" data-slot="${i}"><span class="no">${i+1}</span><span></span></button>`}
+  h+='</div>';
+  const rest=st.mix.filter(i=>!st.placed.includes(i));
+  if(rest.length)h+=`<div class="pool"><span class="lbl">${T('left')}</span>${rest.map(i=>`<button class="step" data-step="${i}"></button>`).join('')}</div>`;
+  $('play').innerHTML=h;
+  // Texte sicher einsetzen
+  $('play').querySelectorAll('[data-slot]').forEach(b=>b.lastElementChild.textContent=tr(it.steps[st.placed[+b.dataset.slot]]));
+  $('play').querySelectorAll('[data-step]').forEach(b=>b.textContent=tr(it.steps[+b.dataset.step]));
+  $('check').classList.toggle('hide',st.placed.length!==n||st.done);
+}
+function renderPick(){
+  const it=CUR;
+  $('play').innerHTML=`<div class="opts list">${st.opts.map(i=>`<button class="opt txt${st.right===i?' right':''}${(st.wrong||[]).includes(i)?' wrong':''}" data-opt="${i}"></button>`).join('')}</div>`;
+  $('play').querySelectorAll('[data-opt]').forEach(b=>b.textContent=tr(it.opts[+b.dataset.opt].t));
+}
+function renderTf(){
+  const it=CUR;
+  $('play').innerHTML=`<div class="tf">${st.stmts.map(i=>{const a=st.ans[i];const mk=st.marks?st.marks[i]:'';
+    return `<div class="tfc ${mk}" data-st="${i}"><p></p><div class="row"><button class="tfb${a===1?' sel':''}" data-a="1" aria-pressed="${a===1}">${T('yes')}</button><button class="tfb${a===0?' sel':''}" data-a="0" aria-pressed="${a===0}">${T('no')}</button></div>${mk?'<p class="why"></p>':''}</div>`}).join('')}</div>`;
+  $('play').querySelectorAll('.tfc').forEach(c=>{const s=it.stmts[+c.dataset.st];c.querySelector('p').textContent=tr(s.t);const w=c.querySelector('.why');if(w)w.textContent=tr(s.why)});
+  $('check').classList.toggle('hide',Object.keys(st.ans).length!==it.stmts.length||st.done);
+}
+$('play').addEventListener('click',e=>{
+  if(st.done)return;
+  const it=CUR;
+  const sb=e.target.closest('[data-step]');
+  if(sb){const k=+sb.dataset.step;st.placed.push(k);delete st.mk[k];$('res').classList.add('hide');renderOrder();return}
+  const sl=e.target.closest('[data-slot]');
+  if(sl){const i=+sl.dataset.slot;st.placed.splice(i,1);renderOrder();$('res').classList.add('hide');return}
+  const ob=e.target.closest('[data-opt]');
+  if(ob){const i=+ob.dataset.opt,o=it.opts[i];
+    if(o.ok){st.right=i;st.done=true;renderPick();result(true,tr(o.why)+(it.win?'\n\n'+tr(it.win):''))}
+    else{st.wrong=[...(st.wrong||[]),i];renderPick();result(false,tr(o.why)+'\n\n'+T('tryAgain'))}
+    return}
+  const tb=e.target.closest('.tfb');
+  if(tb){const c=tb.closest('.tfc');st.ans[+c.dataset.st]=+tb.dataset.a;if(st.marks)st.marks[+c.dataset.st]='';$('res').classList.add('hide');renderTf();return}
+});
+$('check').addEventListener('click',()=>{
+  const it=CUR;
+  if(it.type==='order'){
+    st.placed.forEach((p,i)=>st.mk[p]=p===i?'right':'wrong');
+    const k=st.placed.filter((p,i)=>p===i).length,n=it.steps.length;
+    if(k===n){st.done=true;renderOrder();result(true,tr(it.win||''))}
+    else{renderOrder();result(false,T('orderBad',{k,n}))}
+  }else{
+    st.marks={};let k=0;it.stmts.forEach((s,i)=>{const r=st.ans[i]===s.ok;st.marks[i]=r?'right':'wrong';if(r)k++});
+    const n=it.stmts.length;
+    if(k===n){st.done=true;renderTf();result(true,T('tfOk')+(it.win?'\n\n'+tr(it.win):''))}
+    else{renderTf();result(false,T('tfBad',{k,n}))}
+  }
+});
+function result(ok,text){
+  $('rTitle').textContent=ok?T('ok'):T('bad');$('rTitle').className=ok?'ok':'bad';
+  $('rText').textContent=text;$('rText').classList.toggle('hide',!text);
+  const last=!endless&&L===LEVELS.length-1;
+  $('next').classList.toggle('hide',!ok);
+  $('next').textContent=endless?T('enNext'):last?T('allDone'):T('next',{n:L+2});
+  if(ok)$('check').classList.add('hide');
+  $('res').classList.remove('hide');$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+// ---------- Endlos: aus allen Aufgaben neu gemischt ----------
+function genRep(n){
+  const rnd=rng(n*2654435761+17);
+  // nicht zweimal hintereinander dieselbe Aufgabe
+  const prev=n>1?Math.floor(rng((n-1)*2654435761+17)()*ALL.length):-1;
+  let idx=Math.floor(rnd()*ALL.length);if(idx===prev)idx=(idx+1)%ALL.length;
+  return{item:ALL[idx],seed:n*7+idx};
+}
+function load(i){L=i;try{localStorage.setItem('radLevel',L)}catch(e){}
+  $('lTag').textContent=T('lvlOf',{a:L+1,b:LEVELS.length});
+  $('dots').innerHTML=LEVELS.map((_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
+  show(LEVELS[L],L+1)}
+function loadEndless(n){E=n;try{localStorage.setItem('radEndless',E)}catch(e){}
+  $('lTag').textContent=T('enTag',{n});const g=genRep(n);show(g.item,g.seed)}
+function setMode(en){endless=en;$('mLv').setAttribute('aria-pressed',!en);$('mEn').setAttribute('aria-pressed',en);$('dots').classList.toggle('hide',en);en?loadEndless(E):load(L)}
+$('next').addEventListener('click',()=>{if(endless)loadEndless(E+1);else if(L<LEVELS.length-1)load(L+1);else setMode(true)});
+$('mLv').addEventListener('click',()=>setMode(false));$('mEn').addEventListener('click',()=>setMode(true));
+$('dots').addEventListener('click',e=>{const s=[...$('dots').children].indexOf(e.target);if(s>=0)load(s)});
+$('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');setMode(endless)});
+window.__rad={get CUR(){return CUR},get st(){return st},ALL,genRep};
+}
+</script>
+</body>
+</html>
