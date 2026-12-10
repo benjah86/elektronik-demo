@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erste Hilfe</title>
+<script src="../lang.js?v=12"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and clear like a good first-aid trainer – no drama, no gore
+   IDEA: a toolbox card per job – picture of the thing, then the steps
+   PICTURE: a banner drawing of the object you are fixing
+   COLOUR: warm board, steel greys, copper for actions, red only for safety
+   TYPE: Sora titles, Inter body. LAYOUT: one column: banner, task, answers, result */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#14110d);--board:light-dark(#fffaf2,#201b15);--ink:light-dark(#1d1813,#f3ece2);
+--mut:light-dark(#6b5f52,#b3a594);--cu:#c8742c;--cu2:light-dark(#a35a1c,#e39552);
+--ok:light-dark(#1f8a4c,#4fd189);--bad:light-dark(#c62828,#ff6b6b);--line:light-dark(#e3d8c8,#3a3127);
+--steel:light-dark(#8c96a3,#7d8794);--steel2:light-dark(#6c7683,#a3adb9);--hub:light-dark(#3b4250,#232831)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:30px;font-weight:800}h2{font-size:21px;font-weight:600}
+.tag{color:var(--cu2);font-weight:600;font-size:14px;margin:0 0 4px}
+p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.back{color:var(--mut);font-size:14px;text-decoration:none;padding:8px 0}
+.lang{display:flex;gap:4px}.lang button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13px Inter,sans-serif;border-radius:9px;min-width:42px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+.card{background:var(--board);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:50px;padding:0 20px;font:600 17px Inter,sans-serif;cursor:pointer;width:100%;margin-top:12px}
+.btn.pri{background:var(--cu);color:#fff}.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.lang button:focus-visible,.modes button:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--board);border:1px solid var(--line);border-radius:14px;padding:4px}
+.modes button{appearance:none;border:0;border-radius:10px;min-height:42px;font:600 15px Inter,sans-serif;background:transparent;color:var(--mut);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--cu);color:#fff}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots span{flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots .done{background:var(--ok)}.dots .now{background:var(--cu)}
+.info{display:grid;gap:10px;margin-top:12px}
+.info .row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:var(--board);border:1px solid var(--line);border-radius:16px;padding:12px}
+.info svg{width:56px;height:48px}.info b{display:block;font-family:Sora,sans-serif}
+.neu{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:color-mix(in srgb,var(--cu) 10%,var(--board));border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;font-size:15px}
+.neu svg{width:44px;height:44px}.neu b{font-family:Sora,sans-serif;display:block}
+.fig{margin-top:12px;background:var(--board);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.opt{appearance:none;background:var(--board);border:2px solid var(--line);border-radius:16px;padding:10px 8px;cursor:pointer;color:var(--ink);font:600 17px Inter,sans-serif;min-height:64px;display:grid;place-content:center;gap:2px;text-align:center}
+.opt small{font:400 13px Inter,sans-serif;color:var(--mut)}
+.opt .ic{font-size:26px;line-height:1}
+.opt.sel{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(in srgb,var(--cu) 25%,transparent)}
+.opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad);opacity:.7}
+.res h2.ok{color:var(--ok)}.res h2.bad{color:var(--bad)}
+#rText{white-space:pre-line}
+.calc{white-space:pre-wrap;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
+.hide{display:none!important}
+.beam{transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){.beam{transition:none}}
+.banner{margin-top:12px;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--cu) 14%,var(--board));border:1px solid var(--line)}
+.banner svg{display:block;width:100%;height:auto}
+.safety{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;margin-top:12px;padding:12px;border-radius:14px;border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--board));font-size:15px}
+.safety b{display:block;color:var(--bad)}
+.slots{display:grid;gap:8px;margin-top:14px;counter-reset:n}
+.slot{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;min-height:52px;padding:8px 12px;border-radius:14px;border:2px dashed var(--line);background:transparent;color:var(--mut);font:600 15px/1.35 Inter,sans-serif;text-align:left;appearance:none;width:100%}
+.slot .no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-size:14px}
+.slot.full{border-style:solid;border-color:var(--cu);background:var(--board);color:var(--ink);cursor:pointer}
+.slot.full .no{background:var(--cu);color:#fff}
+.slot.right{border-color:var(--ok)}.slot.right .no{background:var(--ok)}
+.slot.wrong{border-color:var(--bad)}.slot.wrong .no{background:var(--bad)}
+.pool{display:grid;gap:8px;margin-top:14px}
+.pool .lbl{font-size:14px;color:var(--mut);font-weight:600}
+.step{appearance:none;text-align:left;min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--board);color:var(--ink);font:400 15px/1.4 Inter,sans-serif;cursor:pointer}
+.step:focus-visible,.slot:focus-visible,.tfb:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.opts.list{grid-template-columns:1fr!important}
+.opt.txt{place-content:initial;text-align:left;font:600 16px/1.35 Inter,sans-serif;padding:14px;min-height:56px}
+.tf{display:grid;gap:10px;margin-top:14px}
+.tfc{background:var(--board);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.tfc p{margin:0 0 10px}
+.tfc .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tfb{appearance:none;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tfb.sel{border-color:var(--cu);background:color-mix(in srgb,var(--cu) 16%,var(--bg))}
+.tfc.right{border-color:var(--ok)}.tfc.wrong{border-color:var(--bad)}
+.tfc .why{margin:10px 0 0;font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="../?v=12" data-t="back">← Alle Themen</a><div class="lang" id="lang"></div></div>
+
+<section id="intro">
+  <p class="tag" data-t="introTag">Kleine Reparaturen · Kurz-Info</p>
+  <h1 data-t="introH">Selbst machen statt warten</h1>
+  <p class="mut" data-t="introSub"></p>
+  <div class="info">
+    <div class="row"><svg viewBox="0 0 56 48" id="ic1"></svg><div data-t="i1"></div></div>
+    <div class="row"><svg viewBox="0 0 56 48" id="ic2"></svg><div data-t="i2"></div></div>
+    <div class="row"><svg viewBox="0 0 56 48" id="ic3"></svg><div data-t="i3"></div></div>
+  </div>
+  <button class="btn pri" id="go" data-t="go">Los geht's</button>
+</section>
+
+<section id="level" class="hide">
+  <div class="modes"><button type="button" id="mLv" aria-pressed="true" data-t="mLv">Level</button><button type="button" id="mEn" aria-pressed="false" data-t="mEn">∞ Endlos</button></div>
+  <div class="dots" id="dots"></div>
+  <div class="banner"><svg id="banner" viewBox="0 0 400 130" aria-hidden="true"></svg></div>
+  <p class="tag" id="lTag" style="margin-top:14px"></p>
+  <h1 id="lTitle"></h1>
+  <p id="lText"></p>
+  <div class="safety hide" id="safety"><svg viewBox="0 0 28 28" width="28" height="28"><path d="M14 3L26 24H2z" fill="var(--bad)"/><rect x="12.5" y="10" width="3" height="8" rx="1.5" fill="#fff"/><circle cx="14" cy="21" r="1.7" fill="#fff"/></svg><div><b data-t="safeH">Sicherheit</b><span id="safeT"></span></div></div>
+  <div id="play"></div>
+  <button class="btn pri hide" id="check" data-t="check">Prüfen</button>
+  <div class="card res hide" id="res">
+    <h2 id="rTitle"></h2>
+    <p id="rText"></p>
+    <button class="btn pri hide" id="next"></button>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const t3=(de,pl,en)=>({de,pl,en});
+const UI={
+ pageTitle:t3('Erste Hilfe','Pierwsza pomoc','First aid'),
+ back:t3('← Alle Themen','← Wszystkie tematy','← All topics'),
+ introTag:t3('Erste Hilfe · Kurz-Info','Pierwsza pomoc · Krótko na start','First aid · Quick intro'),
+ introH:t3('Das einzig Falsche ist, nichts zu tun','Jedynym błędem jest nic nie robić','The only wrong thing is doing nothing'),
+ introSub:t3('Grundwissen zum Auffrischen, nach den Empfehlungen deutscher Hilfsorganisationen. Ersetzt keinen Erste-Hilfe-Kurs – üben an der Puppe ist durch nichts zu ersetzen. Im Notfall: 112.','Podstawy do odświeżenia, według zaleceń niemieckich organizacji ratowniczych. Nie zastępuje kursu pierwszej pomocy – ćwiczeń na fantomie nic nie zastąpi. W nagłym wypadku: 112.','Basics to refresh, following the recommendations of German aid organisations. It doesn’t replace a first-aid course – nothing beats practising on a manikin. In an emergency: 112.'),
+ i1:t3('<b>Schritte sortieren</b>Im Notfall zählt die Reihenfolge. Tippe die Schritte der Reihe nach an – nochmal antippen legt einen Schritt zurück.','<b>Ułóż kroki</b>W nagłym wypadku liczy się kolejność. Dotykaj kroków po kolei – ponowne dotknięcie odkłada krok.','<b>Sort the steps</b>In an emergency the order matters. Tap the steps in turn – tap again to send one back.'),
+ i2:t3('<b>Richtig wählen</b>Nasenbluten, Verbrennung, Verschlucken: Was hilft wirklich, und welche alten Tipps schaden eher?','<b>Wybierz dobrze</b>Krwawienie z nosa, oparzenie, zadławienie: co naprawdę pomaga, a które stare rady raczej szkodzą?','<b>Choose right</b>Nosebleeds, burns, choking: what really helps, and which old tips do more harm?'),
+ i3:t3('<b>Stimmt oder stimmt nicht?</b>Seitenlage, Defibrillator, deine Rechte als Helfer: Mythen und Fakten.','<b>Prawda czy nie?</b>Pozycja boczna, defibrylator, twoje prawa jako ratownika: mity i fakty.','<b>True or false?</b>Recovery position, defibrillator, your rights as a helper: myths and facts.'),
+ go:t3("Los geht's",'Zaczynamy',"Let's go"),
+ mLv:t3('Level','Poziomy','Levels'),mEn:t3('∞ Endlos','∞ Bez końca','∞ Endless'),
+ lvlOf:t3('Level {a} von {b}','Poziom {a} z {b}','Level {a} of {b}'),
+ enTag:t3('Endlos-Modus · Aufgabe {n}','Tryb bez końca · zadanie {n}','Endless mode · task {n}'),
+ safeH:t3('Sicherheit','Bezpieczeństwo','Safety'),
+ check:t3('Prüfen','Sprawdź','Check'),
+ left:t3('Noch übrig – tippe den nächsten Schritt an:','Zostało – dotknij następnego kroku:','Still to place – tap the next step:'),
+ yes:t3('✓ Stimmt','✓ Prawda','✓ True'),no:t3('✗ Stimmt nicht','✗ Nieprawda','✗ False'),
+ ok:t3('Richtig!','Dobrze!','Correct!'),bad:t3('Nicht ganz','Nie całkiem','Not quite'),
+ orderBad:t3('{k} von {n} Schritten stehen richtig. Tippe die roten an, um sie zurückzulegen, und versuch es nochmal.','{k} z {n} kroków jest na dobrym miejscu. Dotknij czerwonych, żeby je odłożyć, i spróbuj jeszcze raz.','{k} of {n} steps are in the right place. Tap the red ones to send them back and try again.'),
+ tfBad:t3('{k} von {n} richtig. Lies die Erklärungen bei den roten Karten und ändere deine Antwort.','{k} z {n} dobrze. Przeczytaj wyjaśnienia przy czerwonych kartach i zmień odpowiedź.','{k} of {n} right. Read the explanations on the red cards and change your answer.'),
+ tfOk:t3('Alles richtig erkannt.','Wszystko dobrze rozpoznane.','You got them all right.'),
+ tryAgain:t3('Wähle eine andere Antwort.','Wybierz inną odpowiedź.','Pick another answer.'),
+ next:t3('Weiter zu Level {n}','Dalej do poziomu {n}','On to level {n}'),
+ allDone:t3('Alle Level geschafft! Weiter im Endlos-Modus','Wszystkie poziomy zaliczone! Dalej w trybie bez końca','All levels done! Carry on in endless mode'),
+ enNext:t3('Nächste Aufgabe','Następne zadanie','Next task')
+};
+const T=(k,v={})=>tr(UI[k]).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+// Inhalte: Level und Fragen-Pool. Typen: order (Schritte sortieren), pick (eine Antwort wählen), tf (Stimmt / Stimmt nicht)
+const LEVELS=[
+ {type:'order',icon:'person',title:t3('Jemand liegt am Boden','Ktoś leży na ziemi','Someone is lying on the ground'),
+  q:t3('Eine Person liegt reglos am Boden. Bring die ersten Schritte in die richtige Reihenfolge.','Osoba leży bez ruchu na ziemi. Ułóż pierwsze kroki we właściwej kolejności.','A person is lying motionless on the ground. Put the first steps in the right order.'),
+  steps:[t3('Auf eigene Sicherheit achten – droht Gefahr (Verkehr, Strom, Feuer)?','Zadbaj o własne bezpieczeństwo – czy jest zagrożenie (ruch, prąd, ogień)?','Check your own safety – is there danger (traffic, electricity, fire)?'),
+   t3('Laut ansprechen und an den Schultern rütteln','Głośno zawołaj i potrząśnij za ramiona','Speak loudly and shake them by the shoulders'),
+   t3('Keine Reaktion: laut um Hilfe rufen','Brak reakcji: głośno wołaj o pomoc','No response: shout loudly for help'),
+   t3('Kopf nach hinten neigen, Kinn anheben, Atmung prüfen (höchstens 10 Sekunden)','Odchyl głowę do tyłu, unieś brodę, sprawdź oddech (najwyżej 10 sekund)','Tilt the head back, lift the chin, check breathing (no more than 10 seconds)'),
+   t3('Atmet normal: stabile Seitenlage und Notruf 112','Oddycha normalnie: pozycja boczna bezpieczna i telefon pod 112','Breathing normally: recovery position and call 112')],
+  safety:t3('Atmet die Person nicht normal: sofort 112 und mit der Herzdruckmassage beginnen.','Jeśli osoba nie oddycha normalnie: od razu 112 i zacznij uciskanie klatki piersiowej.','If the person isn’t breathing normally: call 112 straight away and start chest compressions.'),
+  win:t3('Erst die eigene Sicherheit – ein zweiter Verletzter hilft niemandem. Dann Bewusstsein, dann Atmung.','Najpierw własne bezpieczeństwo – drugi poszkodowany nikomu nie pomoże. Potem przytomność, potem oddech.','Your own safety first – a second casualty helps no one. Then consciousness, then breathing.')},
+ {type:'pick',icon:'phone',title:t3('Die richtige Nummer','Właściwy numer','The right number'),
+  q:t3('Welche Nummer rufst du in Deutschland für Rettungsdienst und Feuerwehr?','Pod jaki numer dzwonisz w Niemczech po pogotowie i straż pożarną?','Which number do you call in Germany for an ambulance and the fire brigade?'),
+  opts:[{ok:1,t:t3('112','112','112'),why:t3('Richtig – die 112 gilt in ganz Europa, kostenlos, auch ohne Guthaben.','Dobrze – 112 działa w całej Europie, za darmo, także bez środków na koncie.','Right – 112 works across Europe, free of charge, even without credit.')},
+   {ok:0,t:t3('110','110','110'),why:t3('110 ist in Deutschland die Polizei. Die schickt im Notfall zwar auch Hilfe, aber für Rettungsdienst ist 112 schneller.','110 to w Niemczech policja. W nagłym wypadku też wyśle pomoc, ale po pogotowie szybciej jest dzwonić na 112.','110 is the police in Germany. They’d send help too, but for an ambulance 112 is faster.')},
+   {ok:0,t:t3('911','911','911'),why:t3('Das ist die Nummer in den USA. In Europa gilt die 112.','To numer w USA. W Europie obowiązuje 112.','That’s the number in the USA. In Europe it’s 112.')}]},
+ {type:'order',icon:'phone',title:t3('Der Notruf','Zgłoszenie alarmowe','The emergency call'),
+  q:t3('Du rufst die 112 an. In welcher Reihenfolge sagst du was?','Dzwonisz na 112. W jakiej kolejności co mówisz?','You call 112. In what order do you say what?'),
+  steps:[t3('Wo ist es passiert?','Gdzie to się stało?','Where did it happen?'),
+   t3('Was ist passiert?','Co się stało?','What happened?'),
+   t3('Wie viele Verletzte gibt es?','Ilu jest poszkodowanych?','How many people are hurt?'),
+   t3('Welche Verletzungen haben sie?','Jakie mają obrażenia?','What injuries do they have?'),
+   t3('Warten auf Rückfragen – nicht selbst auflegen','Czekaj na pytania – nie rozłączaj się sam','Wait for questions – don’t hang up yourself')],
+  win:t3('„Wo“ kommt zuerst: Bricht die Verbindung ab, weiß die Leitstelle wenigstens, wohin sie fahren muss. Die Leitstelle führt dich dann durch das Gespräch.','„Gdzie” jest pierwsze: jeśli połączenie się urwie, dyspozytor przynajmniej wie, dokąd jechać. Potem dyspozytor sam poprowadzi rozmowę.','“Where” comes first: if the call drops, the control centre at least knows where to go. Then they’ll guide you through the call.')},
+ {type:'tf',icon:'recovery',title:t3('Stabile Seitenlage','Pozycja boczna bezpieczna','Recovery position'),
+  q:t3('Welche Aussagen zur stabilen Seitenlage stimmen?','Które zdania o pozycji bocznej bezpiecznej są prawdziwe?','Which statements about the recovery position are true?'),
+  stmts:[{ok:1,t:t3('Sie ist für Menschen, die bewusstlos sind, aber normal atmen.','Jest dla osób nieprzytomnych, które oddychają normalnie.','It’s for people who are unconscious but breathing normally.'),why:t3('Richtig – so ersticken sie nicht an der Zunge oder an Erbrochenem.','Dobrze – dzięki temu nie zadławią się językiem ani wymiocinami.','Right – that way they don’t choke on their tongue or on vomit.')},
+   {ok:1,t:t3('Der Mund ist der tiefste Punkt, damit Blut oder Erbrochenes abfließen kann.','Usta są najniższym punktem, żeby krew lub wymiociny mogły wypłynąć.','The mouth is the lowest point so blood or vomit can drain out.'),why:t3('Richtig – den Mund dabei leicht öffnen.','Dobrze – lekko otwórz przy tym usta.','Right – open the mouth slightly too.')},
+   {ok:0,t:t3('Liegt die Person in der Seitenlage, kann man sie allein lassen.','Gdy osoba leży w pozycji bocznej, można ją zostawić samą.','Once the person is in the recovery position you can leave them alone.'),why:t3('Falsch – bleib bei ihr und prüfe die Atmung immer wieder, bis der Rettungsdienst da ist.','Nieprawda – zostań przy niej i ciągle sprawdzaj oddech, aż przyjedzie pogotowie.','False – stay with them and keep checking their breathing until the ambulance arrives.')},
+   {ok:0,t:t3('Wer nicht mehr atmet, kommt ebenfalls in die Seitenlage.','Kto nie oddycha, też trafia do pozycji bocznej.','Someone who isn’t breathing also goes into the recovery position.'),why:t3('Falsch – wer nicht normal atmet, braucht sofort eine Herzdruckmassage.','Nieprawda – kto nie oddycha normalnie, potrzebuje od razu uciskania klatki piersiowej.','False – anyone not breathing normally needs chest compressions straight away.')}]},
+ {type:'order',icon:'heart',title:t3('Wiederbelebung','Resuscytacja','Resuscitation'),
+  q:t3('Ein Mensch bricht zusammen, reagiert nicht und atmet nicht normal. Bring die Schritte in die richtige Reihenfolge.','Ktoś upada, nie reaguje i nie oddycha normalnie. Ułóż kroki we właściwej kolejności.','Someone collapses, doesn’t respond and isn’t breathing normally. Put the steps in the right order.'),
+  steps:[t3('Prüfen: ansprechen, rütteln, Atmung prüfen','Sprawdź: zawołaj, potrząśnij, sprawdź oddech','Check: speak, shake, check breathing'),
+   t3('Rufen: Notruf 112 und, wenn möglich, einen Defibrillator (AED) holen lassen','Wezwij: 112 i jeśli się da, niech ktoś przyniesie defibrylator (AED)','Call: 112 and, if possible, have someone fetch a defibrillator (AED)'),
+   t3('Beide Hände übereinander auf die Mitte des Brustkorbs legen','Połóż obie dłonie jedna na drugiej na środku klatki piersiowej','Put both hands on top of each other in the centre of the chest'),
+   t3('Kräftig drücken: 5–6 cm tief, 100- bis 120-mal pro Minute','Uciskaj mocno: 5–6 cm głęboko, 100–120 razy na minutę','Push hard: 5–6 cm deep, 100 to 120 times a minute'),
+   t3('Weitermachen, bis der Rettungsdienst übernimmt oder die Person wieder normal atmet','Kontynuuj, aż przejmie pogotowie albo osoba zacznie normalnie oddychać','Keep going until the ambulance crew takes over or the person breathes normally again')],
+  win:t3('Prüfen, Rufen, Drücken. Wer sich die Beatmung zutraut, macht 30-mal Drücken und 2-mal Beatmen im Wechsel – sonst einfach durchgehend drücken. Das einzig Falsche ist, nichts zu tun.','Sprawdź, wezwij, uciskaj. Kto umie, robi na zmianę 30 uciśnięć i 2 oddechy – jeśli nie, po prostu uciska bez przerwy. Jedynym błędem jest nic nie robić.','Check, call, push. If you’re confident with rescue breaths, do 30 compressions and 2 breaths in turn – otherwise just keep pushing. The only wrong thing is doing nothing.')},
+ {type:'pick',icon:'heart',title:t3('Das richtige Tempo','Właściwe tempo','The right pace'),
+  q:t3('Wie schnell drückst du bei der Herzdruckmassage?','Jak szybko uciskasz przy masażu serca?','How fast do you push during chest compressions?'),
+  opts:[{ok:1,t:t3('100- bis 120-mal pro Minute','100–120 razy na minutę','100 to 120 times a minute'),why:t3('Also etwas schneller als einmal pro Sekunde. Viele Kurse üben im Takt bekannter Popsongs mit diesem Tempo.','Czyli trochę szybciej niż raz na sekundę. Na wielu kursach ćwiczy się w rytm znanych piosenek o tym tempie.','So a bit faster than once a second. Many courses practise to the beat of well-known pop songs at this tempo.')},
+   {ok:0,t:t3('30-mal pro Minute','30 razy na minutę','30 times a minute'),why:t3('Viel zu langsam – das Blut fließt dann kaum.','O wiele za wolno – krew wtedy prawie nie płynie.','Far too slow – blood hardly moves then.')},
+   {ok:0,t:t3('So schnell wie möglich, über 200-mal pro Minute','Jak najszybciej, ponad 200 razy na minutę','As fast as possible, over 200 times a minute'),why:t3('Zu schnell: Das Herz hat zwischen den Stößen keine Zeit, sich mit Blut zu füllen.','Za szybko: serce między uciśnięciami nie zdąży wypełnić się krwią.','Too fast: the heart has no time to fill with blood between pushes.')}]},
+ {type:'pick',icon:'heart',title:t3('Wie tief drücken?','Jak głęboko uciskać?','How deep to push?'),
+  q:t3('Wie tief drückst du den Brustkorb bei einem Erwachsenen ein?','Jak głęboko uciskasz klatkę piersiową dorosłego?','How deep do you press the chest of an adult?'),
+  opts:[{ok:1,t:t3('5–6 cm','5–6 cm','5–6 cm'),why:t3('Das braucht Kraft – mit gestreckten Armen und dem Oberkörper drücken. Danach den Brustkorb ganz entlasten.','To wymaga siły – uciskaj wyprostowanymi rękami, całym ciałem. Potem całkowicie odciąż klatkę.','That takes strength – push with straight arms and your upper body. Then let the chest come all the way back up.')},
+   {ok:0,t:t3('1–2 cm','1–2 cm','1–2 cm'),why:t3('Zu flach – so wird kaum Blut bewegt. Keine Angst vor dem kräftigen Drücken.','Za płytko – tak prawie nie przepychasz krwi. Nie bój się mocno uciskać.','Too shallow – that hardly moves any blood. Don’t be afraid to push hard.')},
+   {ok:0,t:t3('10–12 cm','10–12 cm','10–12 cm'),why:t3('Zu tief – das ist mehr, als nötig ist.','Za głęboko – to więcej, niż trzeba.','Too deep – that’s more than needed.')}]},
+ {type:'tf',icon:'aed',title:t3('Der Defibrillator','Defibrylator','The defibrillator'),
+  q:t3('Welche Aussagen über den AED (Defibrillator) stimmen?','Które zdania o AED (defibrylatorze) są prawdziwe?','Which statements about the AED (defibrillator) are true?'),
+  stmts:[{ok:1,t:t3('Jeder darf einen AED benutzen, auch ohne Ausbildung.','Każdy może użyć AED, także bez szkolenia.','Anyone may use an AED, even without training.'),why:t3('Richtig – er hängt deshalb öffentlich, z. B. in Bahnhöfen und Einkaufszentren.','Dobrze – dlatego wisi w miejscach publicznych, np. na dworcach i w centrach handlowych.','Right – that’s why they hang in public places like stations and shopping centres.')},
+   {ok:1,t:t3('Das Gerät sagt dir mit Sprache an, was du tun sollst.','Urządzenie mówi głosem, co masz robić.','The device tells you by voice what to do.'),why:t3('Richtig – einschalten und den Anweisungen folgen.','Dobrze – włącz i postępuj według poleceń.','Right – switch it on and follow the instructions.')},
+   {ok:0,t:t3('Der AED gibt immer einen Schock, auch wenn er nicht nötig ist.','AED zawsze daje wstrząs, nawet gdy nie jest potrzebny.','The AED always gives a shock, even when it isn’t needed.'),why:t3('Falsch – er misst zuerst den Herzrhythmus und schockt nur, wenn es nötig ist.','Nieprawda – najpierw mierzy rytm serca i daje wstrząs tylko wtedy, gdy trzeba.','False – it first measures the heart rhythm and only shocks if needed.')},
+   {ok:1,t:t3('Während das Gerät misst oder schockt, berührt niemand die Person.','Gdy urządzenie mierzy lub daje wstrząs, nikt nie dotyka osoby.','While the device measures or shocks, nobody touches the person.'),why:t3('Richtig – danach sofort weiterdrücken.','Dobrze – potem od razu dalej uciskaj.','Right – then carry on pushing straight away.')}]},
+ {type:'pick',icon:'nose',title:t3('Nasenbluten','Krwawienie z nosa','Nosebleed'),
+  q:t3('Deine Nase blutet plötzlich. Was hilft?','Nagle leci ci krew z nosa. Co pomaga?','Your nose suddenly starts bleeding. What helps?'),
+  opts:[{ok:1,t:t3('Aufrecht sitzen, Kopf leicht nach vorne, Nasenflügel etwa 10 Minuten zusammendrücken','Usiądź prosto, głowa lekko do przodu, ściśnij skrzydełka nosa na około 10 minut','Sit upright, head slightly forward, pinch the soft part of the nose for about 10 minutes'),why:t3('So läuft das Blut nach vorne ab. Ein kalter Lappen im Nacken kann helfen. Hört es nicht auf, zum Arzt.','Krew wypływa wtedy do przodu. Zimny okład na kark może pomóc. Jeśli nie przestaje, idź do lekarza.','That way the blood runs out the front. A cold cloth on the neck can help. If it won’t stop, see a doctor.')},
+   {ok:0,t:t3('Kopf in den Nacken legen','Odchylić głowę do tyłu','Tip your head back'),why:t3('Falsch – das Blut läuft dann in den Rachen und Magen, und dir wird schlecht.','Nieprawda – krew spływa wtedy do gardła i żołądka, i robi się niedobrze.','Wrong – the blood then runs into your throat and stomach and makes you feel sick.')},
+   {ok:0,t:t3('Taschentuch tief in die Nase stopfen','Wepchnąć chusteczkę głęboko do nosa','Stuff a tissue deep into your nose'),why:t3('Das Blut soll ablaufen können; beim Herausziehen reißt die Stelle oft wieder auf.','Krew powinna móc wypływać; przy wyciąganiu ranka często znów się otwiera.','The blood should be able to drain; pulling it out often reopens the spot.')}]},
+ {type:'pick',icon:'burn',title:t3('Verbrannt!','Oparzenie!','Burnt!'),
+  q:t3('Du hast dir am Backblech die Hand verbrannt, eine kleine Stelle. Was tust du?','Oparzyłeś rękę o blachę do pieczenia, małe miejsce. Co robisz?','You’ve burnt your hand on a baking tray – a small spot. What do you do?'),
+  opts:[{ok:1,t:t3('Unter kühles, nicht eiskaltes Wasser halten, bis der Schmerz nachlässt, dann sauber abdecken','Trzymaj pod chłodną, nie lodowatą wodą, aż ból zelżeje, potem czysto osłoń','Hold it under cool, not ice-cold water until the pain eases, then cover it cleanly'),why:t3('Kühles Wasser lindert den Schmerz. Blasen nicht aufstechen.','Chłodna woda łagodzi ból. Nie przekłuwaj pęcherzy.','Cool water eases the pain. Don’t pop any blisters.')},
+   {ok:0,t:t3('Eiswürfel direkt drauflegen','Położyć bezpośrednio kostki lodu','Put ice cubes straight on it'),why:t3('Zu kalt – das kann die Haut zusätzlich schädigen.','Za zimno – może dodatkowo uszkodzić skórę.','Too cold – that can damage the skin further.')},
+   {ok:0,t:t3('Butter oder Zahnpasta draufschmieren','Posmarować masłem albo pastą do zębów','Rub on butter or toothpaste'),why:t3('Alte Hausmittel – sie helfen nicht und können die Wunde verunreinigen.','Stare domowe sposoby – nie pomagają i mogą zanieczyścić ranę.','Old home remedies – they don’t help and can contaminate the wound.')}]},
+  // safety for burns added below
+ {type:'order',icon:'choke',title:t3('Verschluckt!','Zadławienie!','Choking!'),
+  q:t3('Ein Erwachsener hat sich beim Essen verschluckt und bekommt kaum noch Luft. Bring die Schritte in die richtige Reihenfolge.','Dorosły zadławił się przy jedzeniu i prawie nie może oddychać. Ułóż kroki we właściwej kolejności.','An adult has choked while eating and can hardly breathe. Put the steps in the right order.'),
+  steps:[t3('Zum kräftigen Husten auffordern','Zachęć do mocnego kaszlu','Encourage them to cough hard'),
+   t3('Hilft das nicht: Oberkörper nach vorne beugen, bis zu 5 kräftige Schläge zwischen die Schulterblätter','Jeśli nie pomaga: pochyl tułów do przodu, do 5 mocnych uderzeń między łopatki','If that doesn’t work: lean them forward, up to 5 firm blows between the shoulder blades'),
+   t3('Hilft das nicht: bis zu 5 Oberbauchkompressionen (Heimlich-Griff)','Jeśli nie pomaga: do 5 uciśnięć nadbrzusza (chwyt Heimlicha)','If that doesn’t work: up to 5 abdominal thrusts (Heimlich manoeuvre)'),
+   t3('Im Wechsel wiederholen und den Notruf 112 rufen (lassen)','Powtarzaj na zmianę i wezwij (lub niech ktoś wezwie) 112','Repeat in turn and call 112 (or have someone call)'),
+   t3('Wird die Person bewusstlos: Wiederbelebung beginnen','Gdy osoba straci przytomność: zacznij resuscytację','If the person becomes unconscious: start resuscitation')],
+  safety:t3('Bei Babys unter einem Jahr keinen Heimlich-Griff anwenden. Nach einem Heimlich-Griff muss die Person immer ärztlich untersucht werden.','U niemowląt poniżej roku nie stosuj chwytu Heimlicha. Po chwycie Heimlicha osoba zawsze musi zostać zbadana przez lekarza.','Don’t use the Heimlich manoeuvre on babies under one year. After a Heimlich manoeuvre the person must always be checked by a doctor.'),
+  win:t3('Erst Husten, dann Rückenschläge, dann Heimlich-Griff. Rückenschläge sind oft schon erfolgreich und weniger riskant.','Najpierw kaszel, potem uderzenia w plecy, potem chwyt Heimlicha. Uderzenia w plecy często już pomagają i są mniej ryzykowne.','Cough first, then back blows, then the Heimlich manoeuvre. Back blows often work already and carry less risk.')},
+ {type:'tf',icon:'person',title:t3('Darf ich helfen?','Czy wolno mi pomóc?','Am I allowed to help?'),
+  q:t3('Was stimmt über Erste Hilfe in Deutschland?','Co jest prawdą o pierwszej pomocy w Niemczech?','What’s true about first aid in Germany?'),
+  stmts:[{ok:1,t:t3('Jeder ist verpflichtet, im Rahmen seiner Möglichkeiten zu helfen.','Każdy ma obowiązek pomóc w miarę swoich możliwości.','Everyone is obliged to help as far as they can.'),why:t3('Richtig – und sei es nur, den Notruf zu wählen.','Dobrze – choćby tylko dzwoniąc na numer alarmowy.','Right – even if it’s just calling the emergency number.')},
+   {ok:0,t:t3('Wer in der Aufregung etwas falsch macht, wird dafür bestraft.','Kto w nerwach zrobi coś źle, zostanie za to ukarany.','If you get something wrong in the stress of the moment, you’ll be punished for it.'),why:t3('Falsch – wer nach bestem Wissen hilft, muss keine Angst haben.','Nieprawda – kto pomaga najlepiej, jak umie, nie musi się bać.','False – if you help as best you can, you have nothing to fear.')},
+   {ok:1,t:t3('Die eigene Sicherheit geht vor.','Własne bezpieczeństwo jest najważniejsze.','Your own safety comes first.'),why:t3('Richtig – niemand muss sich selbst in Lebensgefahr bringen.','Dobrze – nikt nie musi narażać własnego życia.','Right – nobody has to put their own life at risk.')},
+   {ok:1,t:t3('Das einzig Falsche ist, gar nichts zu tun.','Jedynym błędem jest nic nie robić.','The only wrong thing is to do nothing at all.'),why:t3('Richtig. Und: Ein Erste-Hilfe-Kurs frischt alles auf – er ist auch für den Führerschein Pflicht.','Dobrze. A kurs pierwszej pomocy wszystko odświeża – w Niemczech jest obowiązkowy do prawa jazdy.','Right. And a first-aid course refreshes everything – in Germany it’s required for a driving licence.')}]}
+];
+LEVELS[9].safety=t3('Große Verbrennungen nicht kühlen – sonst droht Unterkühlung. Dann sofort 112 und die Person warm halten.','Dużych oparzeń nie chłodź – grozi wychłodzenie. Wtedy od razu 112 i utrzymuj ciepło poszkodowanego.','Don’t cool large burns – that risks hypothermia. Call 112 straight away and keep the person warm.');
+// Zusätzliche Aufgaben nur für den Endlos-Modus
+const POOL_EXTRA=[
+ {type:'pick',icon:'bleed',title:t3('Starke Blutung','Silne krwawienie','Heavy bleeding'),
+  q:t3('Jemand hat sich tief in den Arm geschnitten, es blutet stark. Was zuerst?','Ktoś głęboko rozciął sobie rękę, mocno krwawi. Co najpierw?','Someone has cut their arm deeply and it’s bleeding heavily. What first?'),
+  opts:[{ok:1,t:t3('Fest auf die Wunde drücken (am besten mit Verband), Arm hochhalten, 112','Mocno uciskaj ranę (najlepiej opatrunkiem), unieś rękę, 112','Press firmly on the wound (ideally with a dressing), raise the arm, call 112'),why:t3('Druck stoppt die meisten Blutungen. Handschuhe aus dem Verbandkasten schützen dich.','Ucisk zatrzymuje większość krwawień. Rękawiczki z apteczki cię chronią.','Pressure stops most bleeding. Gloves from the first-aid kit protect you.')},
+   {ok:0,t:t3('Die Wunde zuerst gründlich auswaschen','Najpierw dokładnie przemyć ranę','Wash the wound thoroughly first'),why:t3('Bei starker Blutung zählt jede Sekunde – erst die Blutung stoppen.','Przy silnym krwawieniu liczy się każda sekunda – najpierw zatrzymaj krew.','With heavy bleeding every second counts – stop the bleeding first.')},
+   {ok:0,t:t3('Sofort den Arm fest abbinden','Od razu mocno podwiązać rękę','Tie off the arm tightly straight away'),why:t3('Abbinden ist nur die letzte Lösung, wenn Druck nicht hilft.','Podwiązanie to ostateczność, gdy ucisk nie pomaga.','A tourniquet is only the last resort if pressure doesn’t work.')}]},
+ {type:'pick',icon:'heart',title:t3('Schmerzen in der Brust','Ból w klatce piersiowej','Chest pain'),
+  q:t3('Ein Mann klagt über starken Druck in der Brust, der in den linken Arm zieht. Er schwitzt. Was tust du?','Mężczyzna skarży się na silny ucisk w klatce, który promieniuje do lewej ręki. Poci się. Co robisz?','A man complains of strong pressure in his chest spreading into his left arm. He’s sweating. What do you do?'),
+  opts:[{ok:1,t:t3('Sofort 112 anrufen, ihn beruhigen und mit erhöhtem Oberkörper hinsetzen','Od razu dzwoń na 112, uspokój go i posadź z uniesionym tułowiem','Call 112 at once, calm him and sit him with his upper body raised'),why:t3('Das können Anzeichen eines Herzinfarkts sein – da zählt jede Minute.','To mogą być objawy zawału serca – liczy się każda minuta.','These can be signs of a heart attack – every minute counts.')},
+   {ok:0,t:t3('Erst mal abwarten, ob es besser wird','Najpierw poczekać, czy przejdzie','Wait and see if it gets better'),why:t3('Abwarten kostet wertvolle Zeit.','Czekanie kosztuje cenny czas.','Waiting costs valuable time.')},
+   {ok:0,t:t3('Ihn selbst ins Krankenhaus fahren lassen','Pozwolić mu samemu pojechać do szpitala','Let him drive himself to hospital'),why:t3('Er kann unterwegs zusammenbrechen. Der Rettungsdienst kann sofort helfen.','Może zasłabnąć po drodze. Pogotowie może pomóc od razu.','He could collapse on the way. The ambulance crew can help immediately.')}]}
+];
+// ---------- Bilder ----------
+const ST='var(--steel)',ST2='var(--steel2)',HB='var(--hub)',CU='var(--cu)',W='#5aa9e6';
+const ICONS={
+ person:`<circle cx="30" cy="62" r="12" fill="${CU}"/><rect x="40" y="54" width="70" height="18" rx="9" fill="${ST2}"/><path d="M8 88h114" stroke="${HB}" stroke-width="4" stroke-linecap="round"/><path d="M84 24q10-14 22 0M90 32q4-6 10 0" fill="none" stroke="${HB}" stroke-width="4" stroke-linecap="round"/>`,
+ phone:`<rect x="40" y="6" width="50" height="88" rx="10" fill="${HB}"/><rect x="45" y="14" width="40" height="66" rx="3" fill="#f4f1ea"/><text x="65" y="56" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="22" fill="var(--bad)">112</text>`,
+ recovery:`<circle cx="26" cy="58" r="12" fill="${CU}"/><path d="M38 60h44l20 14M60 60l-8-18M82 60l16-10" fill="none" stroke="${ST2}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 84h114" stroke="${HB}" stroke-width="4" stroke-linecap="round"/>`,
+ heart:`<path d="M65 90C20 60 10 36 26 20c12-12 30-8 39 6 9-14 27-18 39-6 16 16 6 40-39 70z" fill="var(--bad)"/><path d="M20 52h22l8-14 10 28 8-14h42" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`,
+ aed:`<rect x="14" y="10" width="102" height="80" rx="12" fill="#2fa86b"/><path d="M65 26C42 46 40 58 48 66c6 6 14 4 17-2 3 6 11 8 17 2 8-8 6-20-17-40z" fill="#fff"/><path d="M68 34l-10 18h10l-6 16 14-22h-10z" fill="#2fa86b"/>`,
+ nose:`<circle cx="65" cy="46" r="38" fill="#f2c7a5"/><path d="M65 30q-4 18-10 24q10 6 20 0q-6-6-10-24" fill="none" stroke="#c98d68" stroke-width="4" stroke-linecap="round"/><path d="M60 62q-2 12 0 20" stroke="var(--bad)" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="38" r="3" fill="${HB}"/><circle cx="80" cy="38" r="3" fill="${HB}"/>`,
+ burn:`<rect x="10" y="40" width="80" height="10" rx="3" fill="${ST2}"/><path d="M96 26q10 14 0 28q-10-14 0-28z" fill="#ff7a1a"/><path d="M108 36q6 8 0 16q-6-8 0-16z" fill="#ffb01a"/><path d="M40 60q0 20 20 20t20-20" fill="none" stroke="#5aa9e6" stroke-width="5" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M20 20v20M30 14v26M40 20v20" stroke="#5aa9e6" stroke-width="4" stroke-linecap="round"/>`,
+ choke:`<circle cx="65" cy="30" r="20" fill="#f2c7a5"/><path d="M45 54h40l6 40H39z" fill="${CU}"/><path d="M50 60q15 12 30 0" fill="none" stroke="${HB}" stroke-width="6" stroke-linecap="round"/><path d="M92 20l10-6M94 30h12M92 40l10 6" stroke="var(--bad)" stroke-width="4" stroke-linecap="round"/>`,
+ bleed:`<path d="M20 50h90" stroke="#f2c7a5" stroke-width="28" stroke-linecap="round"/><rect x="50" y="34" width="34" height="32" rx="4" fill="#fff" stroke="${ST2}" stroke-width="2"/><path d="M67 40v20M57 50h20" stroke="var(--bad)" stroke-width="5"/><path d="M96 72q4 8 0 12q-4-4 0-12z" fill="var(--bad)"/>`
+};
+
+function banner(icon){
+  return `<rect width="400" height="130" fill="transparent"/><circle cx="330" cy="20" r="70" fill="var(--cu)" opacity=".08"/><circle cx="40" cy="120" r="50" fill="var(--cu)" opacity=".06"/><g transform="translate(123 6) scale(1.2)">${ICONS[icon]}</g>`;
+}
+// ---------- Spiellogik ----------
+const $=id=>document.getElementById(id);
+const ALL=[...LEVELS,...POOL_EXTRA];
+let L=0,E=1,endless=false,CUR=null,R=null,st={};
+try{L=Math.min(+localStorage.getItem('ehLevel')||0,LEVELS.length-1);E=Math.max(1,+localStorage.getItem('ehEndless')||1)}catch(e){}
+applyT(UI);langSwitch($('lang'));
+['phone','heart','aed'].forEach((k,i)=>$('ic'+(i+1)).innerHTML=`<g transform="scale(.42) translate(4 6)">${ICONS[k]}</g>`);
+const shuf=(a,rnd)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function show(item,seed){
+  CUR=item;const rnd=rng(seed);
+  $('banner').innerHTML=banner(item.icon);
+  $('lTitle').textContent=tr(item.title);$('lText').textContent=tr(item.q);
+  $('safety').classList.toggle('hide',!item.safety);if(item.safety)$('safeT').textContent=tr(item.safety);
+  $('res').classList.add('hide');$('check').classList.add('hide');
+  st={done:false};
+  if(item.type==='order'){
+    // gemischt, aber nie schon in richtiger Reihenfolge
+    let mix;do{mix=shuf(item.steps.map((_,i)=>i),rnd)}while(mix.every((v,i)=>v===i));
+    st.mix=mix;st.placed=[];st.mk={};renderOrder();
+  }else if(item.type==='pick'){
+    st.opts=shuf(item.opts.map((_,i)=>i),rnd);renderPick();
+  }else{
+    st.stmts=shuf(item.stmts.map((_,i)=>i),rnd);st.ans={};st.marks=null;renderTf();
+  }
+  window.scrollTo(0,0);
+}
+function renderOrder(){
+  const it=CUR,n=it.steps.length;
+  let h='<div class="slots">';
+  for(let i=0;i<n;i++){const p=st.placed[i];const mk=p===undefined?'':(st.mk[p]||'');
+    h+=p===undefined?`<div class="slot"><span class="no">${i+1}</span><span></span></div>`
+      :`<button class="slot full ${mk}" data-slot="${i}"><span class="no">${i+1}</span><span></span></button>`}
+  h+='</div>';
+  const rest=st.mix.filter(i=>!st.placed.includes(i));
+  if(rest.length)h+=`<div class="pool"><span class="lbl">${T('left')}</span>${rest.map(i=>`<button class="step" data-step="${i}"></button>`).join('')}</div>`;
+  $('play').innerHTML=h;
+  // Texte sicher einsetzen
+  $('play').querySelectorAll('[data-slot]').forEach(b=>b.lastElementChild.textContent=tr(it.steps[st.placed[+b.dataset.slot]]));
+  $('play').querySelectorAll('[data-step]').forEach(b=>b.textContent=tr(it.steps[+b.dataset.step]));
+  $('check').classList.toggle('hide',st.placed.length!==n||st.done);
+}
+function renderPick(){
+  const it=CUR;
+  $('play').innerHTML=`<div class="opts list">${st.opts.map(i=>`<button class="opt txt${st.right===i?' right':''}${(st.wrong||[]).includes(i)?' wrong':''}" data-opt="${i}"></button>`).join('')}</div>`;
+  $('play').querySelectorAll('[data-opt]').forEach(b=>b.textContent=tr(it.opts[+b.dataset.opt].t));
+}
+function renderTf(){
+  const it=CUR;
+  $('play').innerHTML=`<div class="tf">${st.stmts.map(i=>{const a=st.ans[i];const mk=st.marks?st.marks[i]:'';
+    return `<div class="tfc ${mk}" data-st="${i}"><p></p><div class="row"><button class="tfb${a===1?' sel':''}" data-a="1" aria-pressed="${a===1}">${T('yes')}</button><button class="tfb${a===0?' sel':''}" data-a="0" aria-pressed="${a===0}">${T('no')}</button></div>${mk?'<p class="why"></p>':''}</div>`}).join('')}</div>`;
+  $('play').querySelectorAll('.tfc').forEach(c=>{const s=it.stmts[+c.dataset.st];c.querySelector('p').textContent=tr(s.t);const w=c.querySelector('.why');if(w)w.textContent=tr(s.why)});
+  $('check').classList.toggle('hide',Object.keys(st.ans).length!==it.stmts.length||st.done);
+}
+$('play').addEventListener('click',e=>{
+  if(st.done)return;
+  const it=CUR;
+  const sb=e.target.closest('[data-step]');
+  if(sb){const k=+sb.dataset.step;st.placed.push(k);delete st.mk[k];$('res').classList.add('hide');renderOrder();return}
+  const sl=e.target.closest('[data-slot]');
+  if(sl){const i=+sl.dataset.slot;st.placed.splice(i,1);renderOrder();$('res').classList.add('hide');return}
+  const ob=e.target.closest('[data-opt]');
+  if(ob){const i=+ob.dataset.opt,o=it.opts[i];
+    if(o.ok){st.right=i;st.done=true;renderPick();result(true,tr(o.why)+(it.win?'\n\n'+tr(it.win):''))}
+    else{st.wrong=[...(st.wrong||[]),i];renderPick();result(false,tr(o.why)+'\n\n'+T('tryAgain'))}
+    return}
+  const tb=e.target.closest('.tfb');
+  if(tb){const c=tb.closest('.tfc');st.ans[+c.dataset.st]=+tb.dataset.a;if(st.marks)st.marks[+c.dataset.st]='';$('res').classList.add('hide');renderTf();return}
+});
+$('check').addEventListener('click',()=>{
+  const it=CUR;
+  if(it.type==='order'){
+    st.placed.forEach((p,i)=>st.mk[p]=p===i?'right':'wrong');
+    const k=st.placed.filter((p,i)=>p===i).length,n=it.steps.length;
+    if(k===n){st.done=true;renderOrder();result(true,tr(it.win||''))}
+    else{renderOrder();result(false,T('orderBad',{k,n}))}
+  }else{
+    st.marks={};let k=0;it.stmts.forEach((s,i)=>{const r=st.ans[i]===s.ok;st.marks[i]=r?'right':'wrong';if(r)k++});
+    const n=it.stmts.length;
+    if(k===n){st.done=true;renderTf();result(true,T('tfOk')+(it.win?'\n\n'+tr(it.win):''))}
+    else{renderTf();result(false,T('tfBad',{k,n}))}
+  }
+});
+function result(ok,text){
+  $('rTitle').textContent=ok?T('ok'):T('bad');$('rTitle').className=ok?'ok':'bad';
+  $('rText').textContent=text;$('rText').classList.toggle('hide',!text);
+  const last=!endless&&L===LEVELS.length-1;
+  $('next').classList.toggle('hide',!ok);
+  $('next').textContent=endless?T('enNext'):last?T('allDone'):T('next',{n:L+2});
+  if(ok)$('check').classList.add('hide');
+  $('res').classList.remove('hide');$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+// ---------- Endlos: aus allen Aufgaben neu gemischt ----------
+function genRep(n){
+  const rnd=rng(n*2654435761+17);
+  // nicht zweimal hintereinander dieselbe Aufgabe
+  const prev=n>1?Math.floor(rng((n-1)*2654435761+17)()*ALL.length):-1;
+  let idx=Math.floor(rnd()*ALL.length);if(idx===prev)idx=(idx+1)%ALL.length;
+  return{item:ALL[idx],seed:n*7+idx};
+}
+function load(i){L=i;try{localStorage.setItem('ehLevel',L)}catch(e){}
+  $('lTag').textContent=T('lvlOf',{a:L+1,b:LEVELS.length});
+  $('dots').innerHTML=LEVELS.map((_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
+  show(LEVELS[L],L+1)}
+function loadEndless(n){E=n;try{localStorage.setItem('ehEndless',E)}catch(e){}
+  $('lTag').textContent=T('enTag',{n});const g=genRep(n);show(g.item,g.seed)}
+function setMode(en){endless=en;$('mLv').setAttribute('aria-pressed',!en);$('mEn').setAttribute('aria-pressed',en);$('dots').classList.toggle('hide',en);en?loadEndless(E):load(L)}
+$('next').addEventListener('click',()=>{if(endless)loadEndless(E+1);else if(L<LEVELS.length-1)load(L+1);else setMode(true)});
+$('mLv').addEventListener('click',()=>setMode(false));$('mEn').addEventListener('click',()=>setMode(true));
+$('dots').addEventListener('click',e=>{const s=[...$('dots').children].indexOf(e.target);if(s>=0)load(s)});
+$('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');setMode(endless)});
+window.__eh={get CUR(){return CUR},get st(){return st},ALL,genRep};
+}
+</script>
+</body>
+</html>
