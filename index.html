@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skills – Lernen durch Ausprobieren</title>
-<script src="lang.js?v=5"></script>
+<script src="lang.js?v=6"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +46,7 @@ h1{font-size:clamp(32px,7vw,46px);font-weight:800}h2{font-size:22px;font-weight:
   <p class="lead" data-t="lead">Kurze Rätsel, bei denen du wirklich verstehst, wie Dinge funktionieren. Fehler sind erlaubt: Hier brennt höchstens eine virtuelle LED durch.</p>
 
   <div class="grid">
-    <a class="topic" href="elektronik/?v=5">
+    <a class="topic" href="elektronik/?v=6">
       <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="320" height="150" fill="#f6e7d2"/>
         <path d="M60 95V40H260V95M60 110V125H260V110" fill="none" stroke="#c8742c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -58,7 +58,7 @@ h1{font-size:clamp(32px,7vw,46px);font-weight:800}h2{font-size:22px;font-weight:
       <div class="body"><h2 data-t="eH">Elektronik</h2><p data-t="eP">Batterie, Widerstand, LED, Schalter. Berechne den Strom, bevor etwas durchbrennt.</p><span class="badge" data-t="eB">10 Level</span></div>
     </a>
 
-    <a class="topic" href="licht/?v=5">
+    <a class="topic" href="licht/?v=6">
       <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="320" height="150" fill="#16181d"/>
         <g fill="#1f222a">
@@ -100,14 +100,14 @@ const UI={
   'Short puzzles that help you really understand how things work. Mistakes are allowed: the worst that happens here is a virtual LED burning out.'),
  eH:t3('Elektronik','Elektronika','Electronics'),
  eP:t3('Batterie, Widerstand, LED, Schalter. Berechne den Strom, bevor etwas durchbrennt.','Bateria, rezystor, dioda LED, włącznik. Policz prąd, zanim coś się przepali.','Battery, resistor, LED, switch. Work out the current before something burns out.'),
- eB:t3('10 Level','10 poziomów','10 levels'),
+ eB:t3('10 Level + ∞ Endlos','10 poziomów + ∞ bez końca','10 levels + ∞ endless'),
  lH:t3('Licht und Spiegel','Światło i lustra','Light and mirrors'),
  lP:t3('Spiegel, Prisma und Farbfilter: Lenke Laserstrahlen ins Ziel, zerlege weißes Licht und mische neue Farben.','Lustra, pryzmat i filtry: kieruj promienie lasera do celu, rozkładaj białe światło i mieszaj nowe kolory.','Mirrors, prisms and colour filters: steer laser beams to the target, split white light and mix new colours.'),
- lB:t3('Neu · 14 Level','Nowość · 14 poziomów','New · 14 levels'),
+ lB:t3('14 Level + ∞ Endlos','14 poziomów + ∞ bez końca','14 levels + ∞ endless'),
  rH:t3('Kleine Reparaturen','Drobne naprawy','Small repairs'),
  rP:t3('Was man in der ersten eigenen Wohnung wissen sollte.','Co warto wiedzieć w pierwszym własnym mieszkaniu.','What you should know in your first own flat.'),
  rB:t3('Kommt später','Wkrótce','Coming later'),
- foot:t3('Testversion 5. Dein Feedback hilft – im Elektronik-Teil unten auf „Feedback geben“ tippen.','Wersja testowa 5. Twoja opinia pomaga – w części Elektronika dotknij na dole „Daj opinię”.','Test version 5. Your feedback helps – tap “Give feedback” at the bottom of the electronics section.')
+ foot:t3('Testversion 6. Dein Feedback hilft – im Elektronik-Teil unten auf „Feedback geben“ tippen.','Wersja testowa 6. Twoja opinia pomaga – w części Elektronika dotknij na dole „Daj opinię”.','Test version 6. Your feedback helps – tap “Give feedback” at the bottom of the electronics section.')
 };
 applyT(UI);langSwitch(document.getElementById('lang'));
 }

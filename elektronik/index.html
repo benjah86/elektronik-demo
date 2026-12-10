@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Elektronik</title>
-<script src="../lang.js?v=5"></script>
+<script src="../lang.js?v=6"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,9 @@ p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
 .needle{position:absolute;top:-5px;width:4px;height:24px;border-radius:2px;background:var(--ink);transition:left .6s}
 .scale{position:relative;height:20px;font-size:13px;color:var(--mut)}.scale span{position:absolute;top:0;white-space:nowrap}.scale span:nth-child(2){left:60%;transform:translateX(-50%)}.scale span:last-child{right:0}
 .res h2.ok{color:var(--ok)}.res h2.bad{color:var(--bad)}.res h2.mid{color:light-dark(#a8680a,#f0b44c)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--board);border:1px solid var(--line);border-radius:14px;padding:4px}
+.modes button{appearance:none;border:0;border-radius:10px;min-height:42px;font:600 15px Inter,sans-serif;background:transparent;color:var(--mut);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--cu);color:#fff}.modes button:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
 .dots{display:flex;gap:6px;margin-bottom:12px}.dots span{flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots .done{background:var(--ok)}.dots .now{background:var(--cu)}
 .calc{white-space:pre;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px;overflow-x:auto}
 .hide{display:none!important}
@@ -70,7 +73,7 @@ textarea:focus-visible,input:focus-visible,.seg button:focus-visible{outline:3px
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a href="../?v=5" class="back" data-t="back">← Alle Themen</a><div class="lang" id="lang"></div></div>
+<div class="top"><a href="../?v=6" class="back" data-t="back">← Alle Themen</a><div class="lang" id="lang"></div></div>
 
 <section id="intro">
   <p class="tag" data-t="introTag">Elektronik · Kurz-Info</p>
@@ -94,6 +97,7 @@ textarea:focus-visible,input:focus-visible,.seg button:focus-visible{outline:3px
 </section>
 
 <section id="level" class="hide">
+  <div class="modes"><button type="button" id="mLv" aria-pressed="true" data-t="mLv">Level</button><button type="button" id="mEn" aria-pressed="false" data-t="mEn">∞ Endlos</button></div>
   <div class="dots" id="dots"></div>
   <p class="tag" id="lTag"></p>
   <h1 id="lTitle"></h1>
@@ -212,6 +216,24 @@ const UI={
  fbCopy:t3('Text kopieren','Kopiuj tekst','Copy text'),
  fbCopied:t3('Kopiert!','Skopiowano!','Copied!'),
  fbCopyFail:t3('Bitte Text markieren und kopieren','Zaznacz tekst i skopiuj go','Please select and copy the text'),
+ mLv:t3('Level','Poziomy','Levels'),mEn:t3('∞ Endlos','∞ Bez końca','∞ Endless'),
+ enTag:t3('Endlos-Modus · Rätsel {n}','Tryb bez końca · zagadka {n}','Endless mode · puzzle {n}'),
+ enNext:t3('Nächstes Rätsel','Następna zagadka','Next puzzle'),
+ enT1:t3('Widerstand gesucht','Szukamy rezystora','Find the resistor'),
+ enT2:t3('Wie viele LEDs?','Ile diod?','How many LEDs?'),
+ enX1:t3('Batterie <b>{V} V</b>, LEDs: <b>{n} × {c}</b> in Reihe (je <b>{f} V</b>). Ziel: etwa <b>20 mA</b>, höchstens 30 mA. Welcher Widerstand passt?',
+  'Bateria <b>{V} V</b>, diody: <b>{n} × {c}</b> szeregowo (po <b>{f} V</b>). Cel: około <b>20 mA</b>, najwyżej 30 mA. Który rezystor pasuje?',
+  'Battery <b>{V} V</b>, LEDs: <b>{n} × {c}</b> in series (<b>{f} V</b> each). Target: about <b>20 mA</b>, at most 30 mA. Which resistor fits?'),
+ enX2:t3('Batterie <b>{V} V</b>, fester Widerstand <b>{R}</b>, LEDs: <b>{c}</b> (je <b>{f} V</b>). Wie viele LEDs in Reihe ergeben 15–30 mA?',
+  'Bateria <b>{V} V</b>, stały rezystor <b>{R}</b>, diody: <b>{c}</b> (po <b>{f} V</b>). Ile diod szeregowo daje 15–30 mA?',
+  'Battery <b>{V} V</b>, fixed resistor <b>{R}</b>, LEDs: <b>{c}</b> (<b>{f} V</b> each). How many LEDs in series give 15–30 mA?'),
+ enWin:t3('Richtig gerechnet! Rätsel {n} geschafft – das nächste wird etwas schwerer.','Dobrze policzone! Zagadka {n} zaliczona – następna będzie trochę trudniejsza.','Correctly worked out! Puzzle {n} done – the next one gets a little harder.'),
+ enH1:t3('<b>So rechnest du:</b><p>Spannung für den Widerstand: {V} V − {n} × {f} V = {U} V.</p><div class="calc">R = {U} V ÷ 0,020 A = {R0} Ω</div><p class="mut">Nimm den Wert, bei dem 15–30 mA fließen.</p>',
+  '<b>Jak liczyć:</b><p>Napięcie na rezystorze: {V} V − {n} × {f} V = {U} V.</p><div class="calc">R = {U} V ÷ 0,020 A = {R0} Ω</div><p class="mut">Wybierz wartość, przy której płynie 15–30 mA.</p>',
+  '<b>How to calculate:</b><p>Voltage left for the resistor: {V} V − {n} × {f} V = {U} V.</p><div class="calc">R = {U} V ÷ 0.020 A = {R0} Ω</div><p class="mut">Pick the value that gives 15–30 mA.</p>'),
+ enH2:t3('<b>So rechnest du:</b><p>Für jede Anzahl: U = {V} V − Anzahl × {f} V, dann I = U ÷ {R}.</p><p class="mut">Gesucht sind 15–30 mA. Reicht die Spannung nicht für alle LEDs, fließt gar nichts.</p>',
+  '<b>Jak liczyć:</b><p>Dla każdej liczby: U = {V} V − liczba × {f} V, potem I = U ÷ {R}.</p><p class="mut">Szukamy 15–30 mA. Gdy napięcia nie starczy na wszystkie diody, prąd nie płynie.</p>',
+  '<b>How to calculate:</b><p>For each number: U = {V} V − number × {f} V, then I = U ÷ {R}.</p><p class="mut">You want 15–30 mA. If the voltage isn’t enough for all LEDs, nothing flows.</p>'),
  fbBack:t3('Zurück zum Spiel','Wróć do gry','Back to the game'),
  lvlOf:t3('Level {a} von {b}','Poziom {a} z {b}','Level {a} of {b}'),
  next:t3('Weiter zu Level {n}','Dalej do poziomu {n}','On to level {n}'),
@@ -270,6 +292,8 @@ const COL={0:'#111',1:'#8b4513',2:'#c0392b',3:'#e67e22',4:'#f1c40f',5:'#27ae60',
 const bandsOf=r=>{let e=0;while(r>=100){r/=10;e++}r=Math.round(r);return[Math.floor(r/10),r%10,e]};
 const RED={Vf:2,col:'#ff2d3a',lite:'#ff8a92',on:'#ff2d3a'};
 const WHITE={Vf:3,col:'#8cc4ff',lite:'#dfe6ee',on:'#ffffff'};
+const YELLOW={Vf:2,col:'#ffc21a',lite:'#ffe28a',on:'#ffd23f'},BLUE={Vf:3,col:'#2d7bff',lite:'#8ab4ff',on:'#3d8bff'},GREEN={Vf:3,col:'#1fd36a',lite:'#9ff0bf',on:'#33dd66'};
+RED.nm=t3('rot','czerwona','red');YELLOW.nm=t3('gelb','żółta','yellow');WHITE.nm=t3('weiß','biała','white');BLUE.nm=t3('blau','niebieska','blue');GREEN.nm=t3('grün','zielona','green');
 const rOpt=(r,spec)=>({r,b:bandsOf(r),spec:{...spec,R:r}});
 const MAX=30; // LED-Datenblatt: absolutes Maximum
 const calcBox=s=>`<div class="calc">${s}</div>`;
@@ -417,9 +441,10 @@ const SLOT_X={1:[160],2:[112,214]};
 const $=id=>document.getElementById(id);
 const fmtR=r=>r>=1000?nf(r/1000,1)+' kΩ':r+' Ω';
 const fmtmA=mA=>nf(mA,1);
-let L=0,pick=[];
+let L=0,pick=[],CUR=null,endless=false,E=1;
+try{E=Math.max(1,+localStorage.getItem('elekEndless')||1)}catch(e){}
 let stats={};try{stats=JSON.parse(localStorage.getItem('elekStats')||'{}')||{}}catch(e){}
-const stat=(k,f)=>{const s=stats[L+1]||(stats[L+1]={v:0,t:0,w:0});f(s);try{localStorage.setItem('elekStats',JSON.stringify(stats))}catch(e){}};
+const stat=(k,f)=>{const id=endless?'E'+E:L+1;const s=stats[id]||(stats[id]={v:0,t:0,w:0});f(s);try{localStorage.setItem('elekStats',JSON.stringify(stats))}catch(e){}};
 try{L=Math.min(+localStorage.getItem('elekLevel')||0,LEVELS.length-1)}catch(e){}
 
 applyT(UI);langSwitch($('lang'));
@@ -434,7 +459,7 @@ const sparkHtml=(cx,cy)=>[[0,-14,-6,-34],[12,-10,30,-24],[-12,-10,-30,-20],[14,2
 const bandsV=(b,x,y0,w,step)=>b.map((c,i)=>`<rect x="${x}" y="${y0+i*step}" width="${w}" height="${step*.55}" fill="${COL[c]}"/>`).join('')+`<rect x="${x}" y="${y0+3.3*step}" width="${w}" height="${step*.4}" fill="#c9a227"/>`;
 const BX=[200,330];let act=0;
 function buildCirc2(){
-  const lv=LEVELS[L],d='M70 108V40H330M70 172V250H330'+BX.map(x=>`M${x} 40V60M${x} 140V160M${x} 226V250`).join('');
+  const lv=CUR,d='M70 108V40H330M70 172V250H330'+BX.map(x=>`M${x} 40V60M${x} 140V160M${x} 226V250`).join('');
   let h=`<defs>${lv.par.map((p,k)=>`<radialGradient id="g2_${k}"><stop offset="0" stop-color="${p.col}" stop-opacity=".9"/><stop offset="1" stop-color="${p.col}" stop-opacity="0"/></radialGradient>`).join('')}
 <radialGradient id="sg2"><stop offset="0" stop-color="#d8d4cf" stop-opacity=".85"/><stop offset=".55" stop-color="#9a958f" stop-opacity=".45"/><stop offset="1" stop-color="#6e6a65" stop-opacity="0"/></radialGradient>
 <filter id="smk2" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="18"/><feGaussianBlur stdDeviation="2.2"/></filter></defs>
@@ -461,7 +486,7 @@ const status=(mA,lv)=>mA>MAX?'burn':lv.top&&mA>lv.top?'hot':mA>=lv.good?'win':mA
 const bandsSvg=(b,x0,y,h,step)=>b.map((c,i)=>`<rect x="${x0+i*step}" y="${y}" width="${step*.55}" height="${h}" fill="${COL[c]}"/>`).join('')+`<rect x="${x0+3.3*step}" y="${y}" width="${step*.4}" height="${h}" fill="#c9a227"/>`;
 const pct=mA=>Math.min(mA/50*100,100);
 function drawSlots(){
-  const lv=LEVELS[L],n=lv.n||1;
+  const lv=CUR,n=lv.n||1;
   if(lv.par){buildCirc2();return}
   if(lv.gen){buildGen(pick[0]?pick[0].spec:lv.base);return}
   $('slots').innerHTML=SLOT_X[n].map((x,k)=>{
@@ -478,13 +503,13 @@ function reset(){
   $('glow').setAttribute('opacity',0);$('dome').setAttribute('fill','#ff8a92');$('dome').setAttribute('opacity','.75');
   $('flow').classList.add('hide');$('res-card').classList.add('hide');
 }
-function load(i){
-  L=i;const lv=LEVELS[L];pick=[];act=0;reset();$('batV').textContent=(lv.V||9)+'V';
+function load(i,gen){
+  if(gen){CUR=gen}else{L=i;CUR=LEVELS[L]}const lv=CUR;pick=[];act=0;reset();$('batV').textContent=(lv.V||9)+'V';
   const alt=!!(lv.par||lv.gen);$('circ').classList.toggle('hide',alt);$('circ2').classList.toggle('hide',!alt);
   $('needle').style.background=lv.par?lv.par[0].col:'';
   $('power').textContent=lv.sw?T('flip'):T('powerOn');$('needle2').classList.toggle('hide',!lv.par);
-  try{localStorage.setItem('elekLevel',L)}catch(e){}
-  $('lTag').textContent=T('lvlOf',{a:L+1,b:LEVELS.length});$('lTitle').textContent=tr(lv.title);$('lText').innerHTML=tr(lv.text);
+  try{endless?localStorage.setItem('elekEndless',E):localStorage.setItem('elekLevel',L)}catch(e){}
+  $('lTag').textContent=endless?T('enTag',{n:E}):T('lvlOf',{a:L+1,b:LEVELS.length});$('lTitle').textContent=tr(lv.title);$('lText').innerHTML=tr(lv.text);
   $('dots').innerHTML=Array.from({length:LEVELS.length},(_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
   const n=lv.parts.length;$('tray').style.gridTemplateColumns=`repeat(${n===4?2:n},minmax(0,1fr))`;
   $('tray').innerHTML=lv.parts.map((p,k)=>p.r?`<button class="part" data-i="${k}" aria-pressed="false">
@@ -500,7 +525,7 @@ function load(i){
 
 $('tray').addEventListener('click',e=>{
   const b=e.target.closest('.part');if(!b)return;
-  reset();const lv=LEVELS[L],n=lv.n||1,p=lv.parts[+b.dataset.i];
+  reset();const lv=CUR,n=lv.n||1,p=lv.parts[+b.dataset.i];
   if(lv.par){if(act<0)act=0;pick[act]=p;if(!pick[1-act])act=1-act}
   else if(n===1)pick=[p];
   else if(pick.includes(p))pick=pick.filter(x=>x!==p);
@@ -512,7 +537,7 @@ $('tray').addEventListener('click',e=>{
 
 $('power').addEventListener('click',()=>{
   stat(0,s=>s.v++);
-  const lv=LEVELS[L];
+  const lv=CUR;
   if(lv.par){powerPar(lv);return}
   if(lv.gen){powerGen(lv);return}
   if(pick.length<(lv.n||1))return;
@@ -567,10 +592,10 @@ function powerPar(lv){
 }
 function finish(won){
   if(won)stat(0,s=>s.w=1);
-  if(won&&L===LEVELS.length-1)setTimeout(()=>{$('fbBtn').textContent=T('fbDone');$('fbBtn').className='btn pri'},300);
-  const last=L===LEVELS.length-1;
+  if(won&&!endless&&L===LEVELS.length-1)setTimeout(()=>{$('fbBtn').textContent=T('fbDone');$('fbBtn').className='btn pri'},300);
+  const last=!endless&&L===LEVELS.length-1;
   $('next').classList.toggle('hide',!won);
-  $('next').textContent=last?T('allDone',{n:LEVELS.length}):T('next',{n:L+2});
+  $('next').textContent=endless?T('enNext'):last?T('allDone',{n:LEVELS.length}):T('next',{n:L+2});
   $('again').textContent=won?T('replay'):T('again');
   $('res-card').classList.remove('hide');
   $('res-card').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -593,7 +618,7 @@ function ledSvg(k,cx,by,led,s){
 const resH=(x,r)=>r?`<rect x="${x}" y="26" width="76" height="28" rx="12" fill="#e8d3a8"/>${bandsSvg(bandsOf(r),x+10,26,28,11)}<text x="${x+38}" y="80" text-anchor="middle" fill="var(--ink)" font-family="Inter" font-weight="600" font-size="15">${fmtR(r)}</text>`
   :`<rect x="${x-4}" y="20" width="84" height="40" rx="14" fill="var(--board)" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/><text x="${x+38}" y="45" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="13">${T('resQ')}</text>`;
 function buildGen(sp){
-  const lv=LEVELS[L],led=sp?sp.led:RED,V=sp?sp.V:(lv.parts[0].spec.V);
+  const lv=CUR,led=sp?sp.led:RED,V=sp?sp.V:(lv.parts[0].spec.V);
   let h=`<defs><radialGradient id="g3"><stop offset="0" stop-color="${led.col}" stop-opacity=".9"/><stop offset="1" stop-color="${led.col}" stop-opacity="0"/></radialGradient>
 <radialGradient id="sg3"><stop offset="0" stop-color="#d8d4cf" stop-opacity=".85"/><stop offset=".55" stop-color="#9a958f" stop-opacity=".45"/><stop offset="1" stop-color="#6e6a65" stop-opacity="0"/></radialGradient>
 <filter id="smk3" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="18"/><feGaussianBlur stdDeviation="2.2"/></filter></defs>`;
@@ -665,15 +690,63 @@ function powerGen(lv){
     finish(won);
   },lever?280:0);
 }
-$('next').addEventListener('click',()=>{if(L<LEVELS.length-1)load(L+1)});
-$('again').addEventListener('click',()=>load(L));
+$('next').addEventListener('click',()=>{if(endless)loadEndless(E+1);else if(L<LEVELS.length-1)load(L+1)});
+// ---------- Generator ----------
+const E12=[10,12,15,18,22,27,33,39,47,56,68,82].flatMap(v=>[v,v*10,v*100]).sort((a,b)=>a-b);
+function genElek(n){
+  const R=rng(n*104729+7),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pk=a=>a[Math.floor(R()*a.length)];
+  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const leds=n<3?[RED]:n<6?[RED,YELLOW,BLUE]:[RED,YELLOW,BLUE,WHITE,GREEN];
+  const sw=n>=4&&R()<.4?1:0;
+  const fmtNum=x=>nf(x,1);
+  for(let tries=0;tries<500;tries++){
+    const led=pk(leds),V=pk(n<4?[5,9]:[5,6,9,12]);
+    if(n>=7&&R()<.35){
+      // Wie viele LEDs?
+      const Rf=pk(E12.filter(r=>r>=22&&r<=150));
+      const ok=[];for(let k=1;k<=5;k++){const U=V-k*led.Vf;const I=U>0?U/Rf*1000:0;if(I>=15&&I<=30)ok.push(k)}
+      if(ok.length!==1)continue;
+      const kc=ok[0];let opts=[kc-2,kc-1,kc,kc+1].filter(k=>k>=1&&k<=5);
+      if(opts.length<3)continue;opts=opts.slice(-4);
+      const c=tr(led.nm);
+      return {gen:1,sw,good:15,endless:1,base:{V,sw,topo:'s',led,n:0,R:Rf},
+        title:UI.enT2,text:T('enX2',{V,R:fmtR(Rf),c,f:led.Vf}),
+        parts:opts.map(k=>({label:t3(k+' LED',k+' LED',k+' LED'),sub:t3('zusammen '+fmtNum(k*led.Vf)+' V','razem '+fmtNum(k*led.Vf)+' V',fmtNum(k*led.Vf)+' V total'),spec:{V,sw,topo:'s',led,n:k,R:Rf}})),
+        win:T('enWin',{n}),hint:T('enH2',{V,f:led.Vf,R:fmtR(Rf)})};
+    }
+    const maxN=Math.min(3,1+Math.floor(n/4));const k=ri(1,maxN);
+    const U=+(V-k*led.Vf).toFixed(2);if(U<1.5)continue;
+    const I=r=>U/r*1000;
+    const good=E12.filter(r=>I(r)>=17&&I(r)<=28);if(!good.length)continue;
+    const burn=E12.filter(r=>I(r)>=38&&I(r)<=150),dim=E12.filter(r=>I(r)>=2&&I(r)<=10);
+    if(!burn.length||!dim.length)continue;
+    const opts=[pk(good),pk(burn),pk(dim)];
+    if(n>=6){const extra=pk(R()<.5?burn:dim);if(!opts.includes(extra))opts.push(extra)}
+    shuf(opts);
+    const c=tr(led.nm);
+    return {gen:1,sw,good:15,endless:1,base:{V,sw,topo:'s',led,n:k,R:null},
+      title:UI.enT1,text:T('enX1',{V,n:k,c,f:led.Vf}),
+      parts:opts.map(r=>rOpt(r,{V,sw,topo:'s',led,n:k})),
+      win:T('enWin',{n}),hint:T('enH1',{V,n:k,f:led.Vf,U:fmtNum(U),R0:Math.round(U/0.02)})};
+  }
+  return LEVELS[0];
+}
+function loadEndless(n){E=n;load(null,genElek(n))}
+function setMode(en){
+  endless=en;$('mLv').setAttribute('aria-pressed',!en);$('mEn').setAttribute('aria-pressed',en);
+  $('dots').classList.toggle('hide',en);
+  en?loadEndless(E):load(L);
+}
+$('mLv').addEventListener('click',()=>setMode(false));$('mEn').addEventListener('click',()=>setMode(true));
+window.__elek={genElek,calcSp,status,get CUR(){return CUR}};
+$('again').addEventListener('click',()=>endless?loadEndless(E):load(L));
 $('hintBtn').addEventListener('click',()=>{const h=$('hint');stat(0,s=>s.t=1);h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?T('hintShow'):T('hintHide')});
 $('dots').addEventListener('click',e=>{const s=[...$('dots').children].indexOf(e.target);if(s>=0&&s<LEVELS.length)load(s)});
 // ---- Feedback ----
 const ans={};
 document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   g.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));ans[g.dataset.q]=b.textContent}));
-const statLines=()=>Object.keys(stats).sort((a,b)=>a-b).map(k=>{const s=stats[k];return T('fbTries',{k,v:s.v})+(s.t?T('fbHint'):'')+(s.w?'':T('fbFail'))});
+const statLines=()=>Object.keys(stats).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(k=>{const s=stats[k];return T('fbTries',{k,v:s.v})+(s.t?T('fbHint'):'')+(s.w?'':T('fbFail'))});
 $('fbBtn').addEventListener('click',()=>{$('level').classList.add('hide');$('fb').classList.remove('hide');window.scrollTo(0,0)});
 $('fbBack').addEventListener('click',()=>{$('fb').classList.add('hide');$('level').classList.remove('hide');window.scrollTo(0,0)});
 $('fbSend').addEventListener('click',()=>{
@@ -689,7 +762,7 @@ $('fbCopy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('fbCopyTxt').textContent);$('fbCopy').textContent=T('fbCopied')}
   catch(e){$('fbCopy').textContent=T('fbCopyFail')}
 });
-$('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');load(L)});
+$('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');setMode(endless)});
 }
 </script>
 </body>
