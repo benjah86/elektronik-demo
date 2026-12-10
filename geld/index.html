@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geld und Sparen</title>
+<script src="../lang.js?v=9"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly and honest about money – no get-rich promises
+   IDEA: a kitchen-table money lesson: coins, price tags, a piggy bank vs a bank
+   PICTURE: growing bars of money or price tags, large; bars animate on the right answer
+   COLOUR: warm board, coin gold for money, green for growth, red for losses
+   TYPE: Sora titles, Inter body. LAYOUT: one column: task, picture, answers, result */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#14110d);--board:light-dark(#fffaf2,#201b15);--ink:light-dark(#1d1813,#f3ece2);
+--mut:light-dark(#6b5f52,#b3a594);--cu:#c8742c;--cu2:light-dark(#a35a1c,#e39552);
+--ok:light-dark(#1f8a4c,#4fd189);--bad:light-dark(#c62828,#ff6b6b);--line:light-dark(#e3d8c8,#3a3127);
+--steel:light-dark(#8c96a3,#7d8794);--steel2:light-dark(#6c7683,#a3adb9);--hub:light-dark(#3b4250,#232831)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:30px;font-weight:800}h2{font-size:21px;font-weight:600}
+.tag{color:var(--cu2);font-weight:600;font-size:14px;margin:0 0 4px}
+p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.back{color:var(--mut);font-size:14px;text-decoration:none;padding:8px 0}
+.lang{display:flex;gap:4px}.lang button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13px Inter,sans-serif;border-radius:9px;min-width:42px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+.card{background:var(--board);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:50px;padding:0 20px;font:600 17px Inter,sans-serif;cursor:pointer;width:100%;margin-top:12px}
+.btn.pri{background:var(--cu);color:#fff}.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.lang button:focus-visible,.modes button:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--board);border:1px solid var(--line);border-radius:14px;padding:4px}
+.modes button{appearance:none;border:0;border-radius:10px;min-height:42px;font:600 15px Inter,sans-serif;background:transparent;color:var(--mut);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--cu);color:#fff}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots span{flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots .done{background:var(--ok)}.dots .now{background:var(--cu)}
+.info{display:grid;gap:10px;margin-top:12px}
+.info .row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:var(--board);border:1px solid var(--line);border-radius:16px;padding:12px}
+.info svg{width:56px;height:48px}.info b{display:block;font-family:Sora,sans-serif}
+.neu{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:color-mix(in srgb,var(--cu) 10%,var(--board));border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;font-size:15px}
+.neu svg{width:44px;height:44px}.neu b{font-family:Sora,sans-serif;display:block}
+.fig{margin-top:12px;background:var(--board);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.opt{appearance:none;background:var(--board);border:2px solid var(--line);border-radius:16px;padding:10px 8px;cursor:pointer;color:var(--ink);font:600 17px Inter,sans-serif;min-height:64px;display:grid;place-content:center;gap:2px;text-align:center}
+.opt small{font:400 13px Inter,sans-serif;color:var(--mut)}
+.opt .ic{font-size:26px;line-height:1}
+.opt.sel{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(in srgb,var(--cu) 25%,transparent)}
+.opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad);opacity:.7}
+.res h2.ok{color:var(--ok)}.res h2.bad{color:var(--bad)}
+#rText{white-space:pre-line}
+.calc{white-space:pre-wrap;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
+.hide{display:none!important}
+:root{--gold:light-dark(#d9a21b,#f0c043);--grow:light-dark(#1f8a4c,#4fd189);--loss:light-dark(#c62828,#ff6b6b)}
+.bar{transition:height .8s cubic-bezier(.3,1.2,.5,1),y .8s cubic-bezier(.3,1.2,.5,1)}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+.opts.list{grid-template-columns:1fr!important}
+.opt.txt{place-content:initial;text-align:left;font:600 16px/1.35 Inter,sans-serif;padding:14px;min-height:56px}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="../?v=9" data-t="back">← Alle Themen</a><div class="lang" id="lang"></div></div>
+
+<section id="intro">
+  <p class="tag" data-t="introTag">Geld und Sparen · Kurz-Info</p>
+  <h1 data-t="introH">Wer rechnen kann, behält mehr Geld</h1>
+  <div class="info">
+    <div class="row"><svg viewBox="0 0 56 48" id="ic1"></svg><div data-t="i1"></div></div>
+    <div class="row"><svg viewBox="0 0 56 48" id="ic2"></svg><div data-t="i2"></div></div>
+    <div class="row"><svg viewBox="0 0 56 48" id="ic3"></svg><div data-t="i3"></div></div>
+  </div>
+  <button class="btn pri" id="go" data-t="go">Los geht's</button>
+  <p class="note" data-t="note"></p>
+</section>
+
+<section id="level" class="hide">
+  <div class="modes"><button type="button" id="mLv" aria-pressed="true" data-t="mLv">Level</button><button type="button" id="mEn" aria-pressed="false" data-t="mEn">∞ Endlos</button></div>
+  <div class="dots" id="dots"></div>
+  <p class="tag" id="lTag"></p>
+  <h1 id="lTitle"></h1>
+  <p id="lText"></p>
+  <div class="neu hide" id="neu"></div>
+  <div class="fig"><svg id="fig" viewBox="0 0 400 220"></svg></div>
+  <div class="opts" id="opts"></div>
+  <div class="card res hide" id="res">
+    <h2 id="rTitle"></h2>
+    <p id="rText"></p>
+    <div class="calc" id="rCalc"></div>
+    <button class="btn pri hide" id="next"></button>
+    <button class="btn sec" id="again"></button>
+  </div>
+  <button class="btn sec" id="hintBtn" data-t="hintShow">Tipp anzeigen</button>
+  <div class="card hide" id="hint"></div>
+  <p class="note" data-t="note"></p>
+</section>
+</div>
+
+<script>
+{
+const t3=(de,pl,en)=>({de,pl,en});
+const UI={
+ pageTitle:t3('Geld und Sparen','Pieniądze i oszczędzanie','Money and saving'),
+ back:t3('← Alle Themen','← Wszystkie tematy','← All topics'),
+ introTag:t3('Geld und Sparen · Kurz-Info','Pieniądze i oszczędzanie · Krótko na start','Money and saving · Quick intro'),
+ introH:t3('Wer rechnen kann, behält mehr Geld','Kto umie liczyć, zatrzyma więcej pieniędzy','If you can do the maths, you keep more money'),
+ i1:t3('<b>Zinsen</b>Leihst du der Bank Geld (z. B. auf einem Tagesgeldkonto), zahlt sie dir dafür etwas: Zinsen. Leihst du dir Geld, zahlst du Zinsen.','<b>Odsetki</b>Gdy pożyczasz bankowi pieniądze (np. na koncie oszczędnościowym), bank płaci ci za to: odsetki. Gdy ty pożyczasz, to ty płacisz odsetki.','<b>Interest</b>When you lend the bank money (e.g. in a savings account), it pays you for it: interest. When you borrow money, you pay interest.'),
+ i2:t3('<b>Inflation</b>Die meisten Dinge werden mit der Zeit teurer. Geld, das nur herumliegt, kann deshalb jedes Jahr ein bisschen weniger kaufen.','<b>Inflacja</b>Większość rzeczy z czasem drożeje. Pieniądze, które tylko leżą, co roku mogą kupić trochę mniej.','<b>Inflation</b>Most things get more expensive over time. So money that just sits around can buy a little less every year.'),
+ i3:t3('<b>Prozent</b>Prozent heißt „von hundert“. 3 % von 200 € sind 200 × 3 ÷ 100 = 6 €.','<b>Procent</b>Procent znaczy „ze stu”. 3% z 200 € to 200 × 3 ÷ 100 = 6 €.','<b>Percent</b>Percent means “out of a hundred”. 3% of €200 is 200 × 3 ÷ 100 = €6.'),
+ note:t3('Beispielzahlen zum Lernen – keine Anlageberatung. Echte Zinsen und Preise ändern sich ständig.','Przykładowe liczby do nauki – to nie porada inwestycyjna. Prawdziwe odsetki i ceny ciągle się zmieniają.','Example numbers for learning – not financial advice. Real interest rates and prices change all the time.'),
+ go:t3("Los geht's",'Zaczynamy',"Let's go"),
+ mLv:t3('Level','Poziomy','Levels'),mEn:t3('∞ Endlos','∞ Bez końca','∞ Endless'),
+ hintShow:t3('Tipp anzeigen','Pokaż podpowiedź','Show hint'),hintHide:t3('Tipp ausblenden','Ukryj podpowiedź','Hide hint'),
+ lvlOf:t3('Level {a} von {b}','Poziom {a} z {b}','Level {a} of {b}'),
+ enTag:t3('Endlos-Modus · Rätsel {n}','Tryb bez końca · zagadka {n}','Endless mode · puzzle {n}'),
+ next:t3('Weiter zu Level {n}','Dalej do poziomu {n}','On to level {n}'),
+ allDone:t3('Alle Level geschafft! Weiter im Endlos-Modus','Wszystkie poziomy zaliczone! Dalej w trybie bez końca','All levels done! Carry on in endless mode'),
+ enNext:t3('Nächstes Rätsel','Następna zagadka','Next puzzle'),
+ again:t3('Nochmal versuchen','Spróbuj jeszcze raz','Try again'),
+ ok:t3('Richtig!','Dobrze!','Correct!'),bad:t3('Nicht ganz','Nie całkiem','Not quite'),
+ badHint:t3('Schau dir den Tipp an und versuch es nochmal.','Zajrzyj do podpowiedzi i spróbuj jeszcze raz.','Have a look at the hint and try again.'),
+ enWin:t3('Rätsel {n} geschafft.','Zagadka {n} zaliczona.','Puzzle {n} done.'),
+ today:t3('heute','dziś','today'),yr:t3('{n} J.','{n} r.','yr {n}'),inYear:t3('in 1 Jahr','za rok','in 1 year'),
+ cash:t3('bar','gotówką','cash'),rates:t3('in Raten','na raty','in instalments'),
+ pack:t3('Packung {n}','Opakowanie {n}','Pack {n}'),
+ // Titel im Endlos-Modus
+ Tinterest:t3('Zinsen','Odsetki','Interest'),Tcompound:t3('Zinseszins','Procent składany','Compound interest'),Tinfl:t3('Inflation','Inflacja','Inflation'),
+ Tpiggy:t3('Sparschwein','Skarbonka','Piggy bank'),Tdisc:t3('Rabatt','Rabat','Discount'),Tunit:t3('Was ist günstiger?','Co jest tańsze?','Which is cheaper?'),
+ Trate:t3('Ratenkauf','Zakup na raty','Buying in instalments'),Tdispo:t3('Konto im Minus','Debet na koncie','Overdrawn account'),
+ // Aufgaben
+ Qinterest:t3('Du legst <b>{K}</b> auf ein Tagesgeldkonto. Die Bank zahlt <b>{p} % Zinsen</b> im Jahr. Wie viel Geld hast du nach einem Jahr?',
+  'Wpłacasz <b>{K}</b> na konto oszczędnościowe. Bank płaci <b>{p}% odsetek</b> rocznie. Ile pieniędzy masz po roku?',
+  'You put <b>{K}</b> into a savings account. The bank pays <b>{p}% interest</b> a year. How much money do you have after one year?'),
+ Qcompound:t3('Du legst <b>{K}</b> an, mit <b>{p} % Zinsen</b> pro Jahr. Die Zinsen bleiben auf dem Konto. Wie viel hast du nach <b>{n} Jahren</b>?',
+  'Odkładasz <b>{K}</b> na <b>{p}%</b> rocznie. Odsetki zostają na koncie. Ile masz po <b>{n} latach</b>?',
+  'You save <b>{K}</b> at <b>{p}% interest</b> a year. The interest stays in the account. How much do you have after <b>{n} years</b>?'),
+ Qinfl:t3('{item} kostet heute <b>{P}</b>. Die Inflation liegt bei <b>{p} %</b> im Jahr. Was kostet es ungefähr in einem Jahr?',
+  '{item} kosztuje dziś <b>{P}</b>. Inflacja wynosi <b>{p}%</b> rocznie. Ile mniej więcej będzie kosztować za rok?',
+  '{item} costs <b>{P}</b> today. Inflation is <b>{p}%</b> a year. Roughly what will it cost in a year?'),
+ Qpiggy:t3('Im Sparschwein liegen <b>{K}</b>. Alles wird <b>{p} %</b> teurer. Für wie viel Geld von heute kannst du nächstes Jahr damit einkaufen?',
+  'W skarbonce leży <b>{K}</b>. Wszystko drożeje o <b>{p}%</b>. Za ile dzisiejszych pieniędzy zrobisz za rok nimi zakupy?',
+  'There’s <b>{K}</b> in the piggy bank. Everything gets <b>{p}%</b> more expensive. How much of today’s money is it worth for shopping next year?'),
+ Qdisc:t3('{item} kostet <b>{P}</b>. Es gibt <b>{p} % Rabatt</b>. Was zahlst du?','{item} kosztuje <b>{P}</b>. Jest <b>{p}% rabatu</b>. Ile płacisz?','{item} costs <b>{P}</b>. There’s <b>{p}% off</b>. What do you pay?'),
+ Qdisc2:t3('{item} kostet <b>{P}</b>. Erst gibt es <b>{p} % Rabatt</b>, an der Kasse dann nochmal <b>{p2} %</b> auf den neuen Preis. Was zahlst du?',
+  '{item} kosztuje <b>{P}</b>. Najpierw jest <b>{p}% rabatu</b>, a przy kasie jeszcze <b>{p2}%</b> od nowej ceny. Ile płacisz?',
+  '{item} costs <b>{P}</b>. First there’s <b>{p}% off</b>, then at the till another <b>{p2}%</b> off the new price. What do you pay?'),
+ Qunit:t3('Zwei Packungen {item}. Welche ist pro Kilo günstiger?','Dwa opakowania – {item}. Które jest tańsze za kilogram?','Two packs of {item}. Which is cheaper per kilo?'),
+ Qrate:t3('Ein Handy kostet bar <b>{C}</b>. Oder in Raten: <b>{n} × {r}</b>. Wie viel zahlst du beim Ratenkauf mehr?',
+  'Telefon kosztuje za gotówkę <b>{C}</b>. Albo na raty: <b>{n} × {r}</b>. Ile więcej zapłacisz na raty?',
+  'A phone costs <b>{C}</b> cash. Or in instalments: <b>{n} × {r}</b>. How much more do you pay with instalments?'),
+ Qdispo:t3('Dein Konto ist <b>{D}</b> im Minus. Die Bank verlangt <b>{p} % Dispozinsen</b> im Jahr. Wie viel Zinsen zahlst du, wenn es ein ganzes Jahr so bleibt?',
+  'Masz <b>{D}</b> debetu na koncie. Bank bierze <b>{p}% odsetek</b> rocznie. Ile odsetek zapłacisz, jeśli tak zostanie przez cały rok?',
+  'Your account is <b>{D}</b> overdrawn. The bank charges <b>{p}% overdraft interest</b> a year. How much interest do you pay if it stays like that for a whole year?'),
+ // Erklärungen
+ Winterest:t3('Die Bank zahlt dir {p} % von {K} dazu. Geld auf dem Konto wächst – im Sparschwein nicht.','Bank dopisuje ci {p}% od {K}. Pieniądze na koncie rosną – w skarbonce nie.','The bank adds {p}% of {K}. Money in the account grows – in a piggy bank it doesn’t.'),
+ Wcompound:t3('Das ist der Zinseszins: Im zweiten Jahr bekommst du auch Zinsen auf die Zinsen vom ersten Jahr. Je länger du wartest, desto schneller wächst es.','To procent składany: w drugim roku dostajesz odsetki także od odsetek z pierwszego roku. Im dłużej czekasz, tym szybciej rośnie.','That’s compound interest: in the second year you also get interest on the first year’s interest. The longer you wait, the faster it grows.'),
+ Winfl:t3('Steigen die Preise um {p} %, kostet das Gleiche nächstes Jahr {p} % mehr. Dein Lohn oder Taschengeld müsste also auch steigen.','Gdy ceny rosną o {p}%, to samo za rok kosztuje {p}% więcej. Twoja pensja albo kieszonkowe też powinny więc rosnąć.','When prices rise by {p}%, the same thing costs {p}% more next year. So your pay or pocket money would need to rise too.'),
+ Wpiggy:t3('Im Sparschwein bleiben es {K} – aber alles ist {p} % teurer. Du kannst damit nur noch so viel kaufen wie heute mit etwa {A}. Auf einem Tagesgeldkonto mit Zinsen verliert es weniger oder gar nichts.',
+  'W skarbonce zostaje {K} – ale wszystko jest droższe o {p}%. Kupisz za to tyle, co dziś za około {A}. Na koncie oszczędnościowym z odsetkami traci mniej albo nic.',
+  'In the piggy bank it stays {K} – but everything is {p}% more expensive. It now buys only as much as about {A} does today. In a savings account with interest it loses less, or nothing.'),
+ Wdisc:t3('{p} % Rabatt heißt: Du zahlst {q} % vom Preis.','{p}% rabatu oznacza: płacisz {q}% ceny.','{p}% off means you pay {q}% of the price.'),
+ Wdisc2:t3('Zweimal Rabatt ist nicht dasselbe wie die Prozente zusammenzählen: {p} % + {p2} % sind hier nur {t} % Ersparnis, weil der zweite Rabatt vom schon reduzierten Preis abgeht.',
+  'Dwa rabaty to nie to samo co dodanie procentów: {p}% + {p2}% daje tu tylko {t}% oszczędności, bo drugi rabat liczy się od już obniżonej ceny.',
+  'Two discounts aren’t the same as adding the percentages: {p}% + {p2}% only saves {t}% here, because the second discount comes off the already reduced price.'),
+ Wunit:t3('Vergleiche immer den Grundpreis pro Kilo oder Liter – er steht klein auf dem Preisschild. Die größere Packung ist nicht automatisch günstiger.','Zawsze porównuj cenę za kilogram lub litr – jest małym drukiem na etykiecie. Większe opakowanie nie zawsze jest tańsze.','Always compare the unit price per kilo or litre – it’s in small print on the price label. The bigger pack isn’t automatically cheaper.'),
+ Wrate:t3('Ratenkauf kostet fast immer extra – hier {X}. Sparen und bar kaufen ist günstiger, wenn du warten kannst. Achtung bei „0 % Finanzierung“: oft gibt es versteckte Gebühren.','Zakup na raty prawie zawsze kosztuje więcej – tu {X}. Oszczędzanie i płacenie gotówką jest tańsze, jeśli możesz poczekać. Uwaga na „raty 0%”: często są ukryte opłaty.','Buying in instalments almost always costs extra – here {X}. Saving up and paying cash is cheaper if you can wait. Watch out for “0% finance”: there are often hidden fees.'),
+ Wdispo:t3('Dispozinsen sind viel höher als Sparzinsen. Wer dauerhaft im Minus ist, zahlt jedes Jahr kräftig drauf.','Odsetki od debetu są dużo wyższe niż od oszczędności. Kto stale jest na minusie, co roku sporo dopłaca.','Overdraft interest is much higher than savings interest. If you’re permanently in the red, you pay a lot every year.'),
+ // Tipps
+ Hpct:t3('Rechne zuerst {p} % von {K}: {K} × {p} ÷ 100.','Najpierw policz {p}% z {K}: {K} × {p} ÷ 100.','First work out {p}% of {K}: {K} × {p} ÷ 100.'),
+ Hcompound:t3('Rechne Jahr für Jahr: Jedes Jahr kommen {p} % vom aktuellen Stand dazu – nicht vom Startbetrag.','Licz rok po roku: co roku dochodzi {p}% od aktualnej kwoty – nie od kwoty początkowej.','Go year by year: each year {p}% of the current amount is added – not of the starting amount.'),
+ Hpiggy:t3('Teile das Geld durch 1,{pp}: {K} ÷ 1,{pp}. So viel ist es nächstes Jahr in heutigem Geld wert.','Podziel pieniądze przez 1,{pp}: {K} ÷ 1,{pp}. Tyle są warte za rok w dzisiejszych pieniądzach.','Divide the money by 1.{pp}: {K} ÷ 1.{pp}. That’s what it’s worth next year in today’s money.'),
+ Hdisc:t3('Zieh {p} % vom Preis ab. Bei zwei Rabatten: den zweiten vom neuen Preis abziehen.','Odejmij {p}% od ceny. Przy dwóch rabatach: drugi odejmij od nowej ceny.','Take {p}% off the price. With two discounts: take the second off the new price.'),
+ Hunit:t3('Teile den Preis durch das Gewicht in Kilo: z. B. 500 g = 0,5 kg.','Podziel cenę przez wagę w kilogramach: np. 500 g = 0,5 kg.','Divide the price by the weight in kilos: e.g. 500 g = 0.5 kg.'),
+ Hrate:t3('Rechne alle Raten zusammen ({n} × {r}) und zieh den Barpreis ab.','Zsumuj wszystkie raty ({n} × {r}) i odejmij cenę za gotówkę.','Add up all instalments ({n} × {r}) and subtract the cash price.'),
+ Hdispo:t3('Rechne {p} % von {D}.','Policz {p}% z {D}.','Work out {p}% of {D}.'),
+ // Neu-Karten
+ Ncomp:t3('Neu: Zinseszins','Nowość: procent składany','New: compound interest'),
+ Xcomp:t3('Bleiben die Zinsen auf dem Konto, bekommst du im nächsten Jahr auch auf sie Zinsen. Deshalb lohnt es sich, früh anzufangen.','Gdy odsetki zostają na koncie, w następnym roku dostajesz odsetki także od nich. Dlatego warto zacząć wcześnie.','If the interest stays in the account, next year you get interest on it too. That’s why it pays to start early.'),
+ Ninfl:t3('Neu: Inflation','Nowość: inflacja','New: inflation'),
+ Xinfl:t3('Inflation heißt: Preise steigen im Durchschnitt. Bei 3 % Inflation kostet ein Einkauf für 100 € ein Jahr später etwa 103 €.','Inflacja oznacza: ceny średnio rosną. Przy inflacji 3% zakupy za 100 € rok później kosztują około 103 €.','Inflation means prices rise on average. With 3% inflation, shopping that costs €100 costs about €103 a year later.'),
+ Nunit:t3('Neu: Grundpreis','Nowość: cena jednostkowa','New: unit price'),
+ Xunit:t3('Auf jedem Preisschild im Supermarkt steht klein der Preis pro Kilo oder Liter. Damit kannst du verschiedene Packungsgrößen ehrlich vergleichen.','Na każdej etykiecie w sklepie jest małym drukiem cena za kilogram lub litr. Dzięki niej uczciwie porównasz różne opakowania.','Every supermarket price label shows the price per kilo or litre in small print. It lets you compare different pack sizes fairly.'),
+ // Konzept-Level
+ Qconcept:t3('Sparschwein: 0 % Zinsen. Tagesgeld: 2 % Zinsen. Inflation: 3 %. Was stimmt nach einem Jahr?','Skarbonka: 0% odsetek. Konto oszczędnościowe: 2%. Inflacja: 3%. Co jest prawdą po roku?','Piggy bank: 0% interest. Savings account: 2% interest. Inflation: 3%. What’s true after a year?'),
+ C1:t3('Beide verlieren an Kaufkraft – das Tagesgeld aber weniger.','Oba tracą siłę nabywczą – ale konto oszczędnościowe mniej.','Both lose buying power – but the savings account loses less.'),
+ C1w:t3('Genau: 2 % Zinsen gleichen einen Teil der 3 % Inflation aus. Im Sparschwein fehlt der Ausgleich komplett. Deshalb: Erspartes besser aufs Konto als ins Sparschwein.','Właśnie: 2% odsetek wyrównuje część z 3% inflacji. W skarbonce nic tego nie wyrównuje. Dlatego oszczędności lepiej trzymać na koncie niż w skarbonce.','Exactly: 2% interest makes up for part of the 3% inflation. In the piggy bank nothing makes up for it. So savings are better in an account than in a piggy bank.'),
+ C2:t3('Im Sparschwein verliert man nichts – es sind ja immer noch gleich viele Euro.','W skarbonce nic się nie traci – przecież jest tyle samo euro.','You lose nothing in the piggy bank – it’s still the same number of euros.'),
+ C2w:t3('Die Zahl bleibt gleich, aber du kannst weniger dafür kaufen. Das ist der Verlust.','Liczba zostaje ta sama, ale kupisz za nie mniej. To jest strata.','The number stays the same, but it buys less. That’s the loss.'),
+ C3:t3('Das Tagesgeld wird mehr wert, weil es Zinsen bekommt.','Konto oszczędnościowe zyskuje na wartości, bo dostaje odsetki.','The savings account gains value because it earns interest.'),
+ C3w:t3('Es werden zwar mehr Euro, aber die Preise steigen schneller (3 % > 2 %). Echt mehr wert wird es nur, wenn die Zinsen höher sind als die Inflation.','Euro jest więcej, ale ceny rosną szybciej (3% > 2%). Naprawdę zyskuje tylko wtedy, gdy odsetki są wyższe niż inflacja.','You get more euros, but prices rise faster (3% > 2%). It only really gains value if the interest is higher than inflation.')
+};
+const T=(k,v={})=>tr(UI[k]).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const ITEMS={bread:t3('Ein Brot','Chleb','A loaf of bread'),pizza:t3('Eine Pizza','Pizza','A pizza'),shoes:t3('Ein Paar Schuhe','Para butów','A pair of shoes'),jacket:t3('Eine Jacke','Kurtka','A jacket'),
+ bike:t3('Ein Fahrrad','Rower','A bike'),game:t3('Ein Videospiel','Gra wideo','A video game'),cinema:t3('Ein Kinoticket','Bilet do kina','A cinema ticket'),headph:t3('Kopfhörer','Słuchawki','Headphones'),
+ rice:t3('Reis','ryż','rice'),pasta:t3('Nudeln','makaron','pasta'),coffee:t3('Kaffee','kawa','coffee'),flakes:t3('Haferflocken','płatki owsiane','oats')};
+// Geldbeträge: 2 Nachkommastellen nur wenn nötig
+const eur=x=>{const r=Math.round(x*100)/100;let s=Number.isInteger(r)?String(r):r.toFixed(2);if(LANG!=='en')s=s.replace('.',',');return LANG==='en'?'€'+s:s+' €'};
+const close=(a,b)=>Math.abs(a-b)<0.006;
+const LEVELS=[
+ {type:'interest',title:t3('Geld bekommt Zinsen','Pieniądze dostają odsetki','Money earns interest'),K:100,p:2,opts:[98,102,120]},
+ {type:'interest',title:t3('Mehr Geld, mehr Zinsen','Więcej pieniędzy, więcej odsetek','More money, more interest'),K:500,p:3,opts:[503,515,530]},
+ {type:'compound',title:t3('Zinsen auf Zinsen','Odsetki od odsetek','Interest on interest'),K:100,p:10,n:2,opts:[120,121,110],neu:['Ncomp','Xcomp']},
+ {type:'compound',title:t3('Drei Jahre warten','Trzy lata czekania','Waiting three years'),K:1000,p:5,n:3,opts:[1150,1157.63,1050]},
+ {type:'infl',title:t3('Alles wird teurer','Wszystko drożeje','Everything gets dearer'),item:'bread',P:3,p:5,opts:[3.05,3.15,3.5],neu:['Ninfl','Xinfl']},
+ {type:'piggy',title:t3('Das Sparschwein','Skarbonka','The piggy bank'),K:200,p:3,opts:[194,200,206]},
+ {type:'concept',title:t3('Sparschwein oder Konto?','Skarbonka czy konto?','Piggy bank or account?')},
+ {type:'disc',title:t3('Rabatt im Laden','Rabat w sklepie','A shop discount'),item:'shoes',P:80,p:25,opts:[55,60,75]},
+ {type:'disc',title:t3('Doppelter Rabatt','Podwójny rabat','Double discount'),item:'jacket',P:100,p:20,p2:10,opts:[70,72,80]},
+ {type:'unit',title:t3('Groß gleich günstig?','Duże znaczy tanie?','Big means cheap?'),item:'rice',a:[500,2.5],b:[750,3.3],neu:['Nunit','Xunit']},
+ {type:'rate',title:t3('Handy auf Raten','Telefon na raty','A phone in instalments'),C:600,n:24,r:29,opts:[29,96,696]},
+ {type:'dispo',title:t3('Im Minus','Na minusie','In the red'),D:300,p:12,opts:[3.6,36,360]}
+];
+const $=id=>document.getElementById(id);
+let L=0,E=1,endless=false,CUR=null,S=null,done=false;
+try{L=Math.min(+localStorage.getItem('geldLevel')||0,LEVELS.length-1);E=Math.max(1,+localStorage.getItem('geldEndless')||1)}catch(e){}
+applyT(UI);langSwitch($('lang'));
+
+// ---------- Bilder ----------
+const coin=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--gold)"/><circle cx="${x}" cy="${y}" r="${r*.72}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/><text x="${x}" y="${y+r*.35}" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="${r}" fill="rgba(0,0,0,.35)">€</text>`;
+const piggy=(x,y,s,col='#f2a3b3')=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="30" ry="22" fill="${col}"/><circle cx="26" cy="-4" r="11" fill="${col}"/><ellipse cx="34" cy="-2" rx="5" ry="4" fill="#e07d92"/><circle cx="24" cy="-9" r="2" fill="#333"/><path d="M-10 -22l6 8h-12z" fill="${col}"/><rect x="-18" y="16" width="7" height="10" rx="2" fill="${col}"/><rect x="10" y="16" width="7" height="10" rx="2" fill="${col}"/><rect x="-8" y="-24" width="14" height="4" rx="2" fill="#a85a6b"/></g>`;
+const bank=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 -12L0 -30L30 -12z" fill="var(--steel2)"/>${[-22,-8,6,20].map(c=>`<rect x="${c-3}" y="-10" width="6" height="26" fill="var(--steel)"/>`).join('')}<rect x="-32" y="16" width="64" height="6" fill="var(--steel2)"/></g>`;
+function bars(vals,labels,known,col){
+  const max=Math.max(...vals)*1.12,H=150,base=180,w=Math.min(70,300/vals.length),gap=(360-w*vals.length)/(vals.length+1);
+  let s=`<line x1="20" y1="${base}" x2="380" y2="${base}" stroke="var(--line)" stroke-width="2"/>`;
+  vals.forEach((v,i)=>{const x=20+gap+i*(w+gap),h=known[i]?v/max*H:v/max*H*.15,y=base-h;
+    s+=`<rect class="bar" id="b${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${known[i]?col[i]:'var(--line)'}"/>`;
+    s+=`<text id="bt${i}" x="${x+w/2}" y="${y-8}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${vals.length>4?12:14}" fill="var(--ink)">${known[i]?eur(v):'?'}</text>`;
+    s+=`<text x="${x+w/2}" y="${base+20}" text-anchor="middle" font-family="Inter" font-size="13" fill="var(--mut)">${labels[i]}</text>`});
+  return s;
+}
+function revealBar(i,v,vals,col){const max=Math.max(...vals)*1.12,H=150,base=180,h=v/max*H;const b=$('b'+i),t=$('bt'+i);if(!b)return;
+  b.setAttribute('fill',col);requestAnimationFrame(()=>{b.style.y=(base-h)+'px';b.style.height=h+'px';t.setAttribute('y',base-h-8);t.textContent=eur(v)})}
+function tag(x,y,w,title,price,sub,col='var(--board)'){
+  return `<g transform="translate(${x} ${y})"><path d="M0 14L14 0H${w}V96H14L0 82z" fill="${col}" stroke="var(--steel)" stroke-width="2"/><circle cx="14" cy="48" r="5" fill="var(--bg)" stroke="var(--steel)" stroke-width="2"/>
+<text x="${w/2+8}" y="30" text-anchor="middle" font-family="Inter" font-size="13" fill="var(--mut)">${title}</text>
+<text x="${w/2+8}" y="60" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="22" fill="var(--ink)">${price}</text>
+<text x="${w/2+8}" y="82" text-anchor="middle" font-family="Inter" font-size="13" fill="var(--mut)">${sub||''}</text></g>`;
+}
+function draw(lv,revealed){
+  const f=$('fig');let s='',vb='0 0 400 220';
+  if(lv.type==='interest'||lv.type==='compound'){
+    const n=lv.n||1,vals=[lv.K];for(let i=1;i<=n;i++)vals.push(lv.K*Math.pow(1+lv.p/100,i));
+    const labels=vals.map((_,i)=>i?T('yr',{n:i}):T('today'));
+    const known=vals.map((_,i)=>i<n||revealed);
+    s=bars(vals,labels,known,vals.map(()=> 'var(--grow)'));G={vals,col:'var(--grow)',i:n};
+  }else if(lv.type==='infl'){
+    const vals=[lv.P,lv.P*(1+lv.p/100)];s=bars(vals,[T('today'),T('inYear')],[1,revealed],['var(--gold)','var(--loss)']);G={vals,col:'var(--loss)',i:1};
+  }else if(lv.type==='piggy'){
+    const v=Math.round(lv.K/(1+lv.p/100));s=bars([lv.K,v],[T('today'),T('inYear')],[1,revealed],['var(--gold)','var(--loss)'])+piggy(330,40,.8);G={vals:[lv.K,v],col:'var(--loss)',i:1};
+  }else if(lv.type==='concept'){
+    s=piggy(110,100,1.6)+`<text x="110" y="175" text-anchor="middle" font-family="Inter" font-weight="600" font-size="14" fill="var(--ink)">0 %</text>`+bank(290,95,1.6)+`<text x="290" y="175" text-anchor="middle" font-family="Inter" font-weight="600" font-size="14" fill="var(--ink)">2 %</text><text x="200" y="40" text-anchor="middle" font-family="Inter" font-weight="600" font-size="14" fill="var(--loss)">${T('Tinfl')} 3 %</text>`;
+  }else if(lv.type==='disc'){
+    const pay=lv.P*(1-lv.p/100)*(1-(lv.p2||0)/100);
+    s=tag(40,50,150,tr(ITEMS[lv.item]),eur(lv.P),'')+`<g transform="translate(170 40) rotate(-12)"><circle r="30" fill="var(--loss)"/><text y="6" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="17" fill="#fff">−${lv.p}%</text></g>`+(lv.p2?`<g transform="translate(215 92) rotate(10)"><circle r="24" fill="var(--loss)" opacity=".85"/><text y="5" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="14" fill="#fff">−${lv.p2}%</text></g>`:'')+
+      tag(230,50,140,'→',revealed?eur(pay):'?','',revealed?'color-mix(in srgb,var(--grow) 18%,var(--board))':'var(--board)');
+  }else if(lv.type==='unit'){
+    const per=([g,p])=>p/(g/1000);
+    s=tag(20,50,165,T('pack',{n:'A'})+' · '+lv.a[0]+' g',eur(lv.a[1]),revealed?eur(per(lv.a))+' / kg':'? / kg')+tag(215,50,165,T('pack',{n:'B'})+' · '+lv.b[0]+' g',eur(lv.b[1]),revealed?eur(per(lv.b))+' / kg':'? / kg');
+  }else if(lv.type==='rate'){
+    s=tag(20,50,165,T('cash'),eur(lv.C),'')+tag(215,50,165,T('rates'),lv.n+' × '+eur(lv.r),revealed?'= '+eur(lv.n*lv.r):'');
+  }else if(lv.type==='dispo'){
+    s=tag(110,50,180,'',`<tspan fill="var(--loss)">−${eur(lv.D)}</tspan>`,revealed?'+ '+eur(lv.D*lv.p/100)+' '+T('Tinterest'):lv.p+' %');
+  }
+  f.setAttribute('viewBox',vb);f.innerHTML=s;
+}
+let G=null;
+// ---------- Aufgaben ----------
+function setup(lv){
+  const ty=lv.type;let q,ans,opts,hint,win,calc,neu=lv.neu;
+  const money=v=>({v,html:eur(v)});
+  if(ty==='interest'){ans=lv.K*(1+lv.p/100);q=T('Qinterest',{K:eur(lv.K),p:lv.p});opts=lv.opts.map(money);
+    hint=T('Hpct',{p:lv.p,K:lv.K});win=T('Winterest',{p:lv.p,K:eur(lv.K)});calc=`${eur(lv.K)} + ${eur(lv.K)} × ${lv.p} ÷ 100 = ${eur(ans)}`}
+  else if(ty==='compound'){ans=Math.round(lv.K*Math.pow(1+lv.p/100,lv.n)*100)/100;q=T('Qcompound',{K:eur(lv.K),p:lv.p,n:lv.n});opts=lv.opts.map(money);
+    hint=T('Hcompound',{p:lv.p});win=T('Wcompound');
+    let k=lv.K,c=[];for(let i=1;i<=lv.n;i++){const nk=k*(1+lv.p/100);c.push(`${T('yr',{n:i})}: ${eur(k)} + ${lv.p} % = ${eur(nk)}`);k=nk}calc=c.join('\n')}
+  else if(ty==='infl'){ans=Math.round(lv.P*(1+lv.p/100)*100)/100;q=T('Qinfl',{item:tr(ITEMS[lv.item]),P:eur(lv.P),p:lv.p});opts=lv.opts.map(money);
+    hint=T('Hpct',{p:lv.p,K:lv.P});win=T('Winfl',{p:lv.p});calc=`${eur(lv.P)} + ${eur(lv.P)} × ${lv.p} ÷ 100 = ${eur(ans)}`}
+  else if(ty==='piggy'){ans=Math.round(lv.K/(1+lv.p/100));q=T('Qpiggy',{K:eur(lv.K),p:lv.p});opts=lv.opts.map(money);
+    hint=T('Hpiggy',{K:lv.K,pp:String(lv.p).padStart(2,'0')});win=T('Wpiggy',{K:eur(lv.K),p:lv.p,A:eur(ans)});calc=`${eur(lv.K)} ÷ ${nf(1+lv.p/100,2)} ≈ ${eur(ans)}`}
+  else if(ty==='concept'){ans=0;q=T('Qconcept');opts=[0,1,2].map(i=>({v:i,txt:1,html:T('C'+(i+1)),why:T('C'+(i+1)+'w')}));hint='';win=T('C1w');calc=''}
+  else if(ty==='disc'){ans=Math.round(lv.P*(1-lv.p/100)*(1-(lv.p2||0)/100)*100)/100;opts=lv.opts.map(money);
+    if(lv.p2){q=T('Qdisc2',{item:tr(ITEMS[lv.item]),P:eur(lv.P),p:lv.p,p2:lv.p2});const t=Math.round((1-ans/lv.P)*1000)/10;win=T('Wdisc2',{p:lv.p,p2:lv.p2,t:nf(t,1)});
+      const m=lv.P*(1-lv.p/100);calc=`${eur(lv.P)} − ${lv.p} % = ${eur(m)}\n${eur(m)} − ${lv.p2} % = ${eur(ans)}`}
+    else{q=T('Qdisc',{item:tr(ITEMS[lv.item]),P:eur(lv.P),p:lv.p});win=T('Wdisc',{p:lv.p,q:100-lv.p});calc=`${eur(lv.P)} × ${100-lv.p} ÷ 100 = ${eur(ans)}`}
+    hint=T('Hdisc',{p:lv.p})}
+  else if(ty==='unit'){const pa=lv.a[1]/(lv.a[0]/1000),pb=lv.b[1]/(lv.b[0]/1000);ans=pa<pb?0:1;q=T('Qunit',{item:tr(ITEMS[lv.item])});
+    opts=[{v:0,html:`${T('pack',{n:'A'})}<small>${lv.a[0]} g · ${eur(lv.a[1])}</small>`},{v:1,html:`${T('pack',{n:'B'})}<small>${lv.b[0]} g · ${eur(lv.b[1])}</small>`}];
+    hint=T('Hunit');win=T('Wunit');calc=`A: ${eur(lv.a[1])} ÷ ${nf(lv.a[0]/1000,2)} kg = ${eur(pa)} / kg\nB: ${eur(lv.b[1])} ÷ ${nf(lv.b[0]/1000,2)} kg = ${eur(pb)} / kg`}
+  else if(ty==='rate'){ans=lv.n*lv.r-lv.C;q=T('Qrate',{C:eur(lv.C),n:lv.n,r:eur(lv.r)});opts=lv.opts.map(money);
+    hint=T('Hrate',{n:lv.n,r:eur(lv.r)});win=T('Wrate',{X:eur(ans)});calc=`${lv.n} × ${eur(lv.r)} = ${eur(lv.n*lv.r)}\n${eur(lv.n*lv.r)} − ${eur(lv.C)} = ${eur(ans)}`}
+  else if(ty==='dispo'){ans=lv.D*lv.p/100;q=T('Qdispo',{D:eur(lv.D),p:lv.p});opts=lv.opts.map(money);
+    hint=T('Hdispo',{p:lv.p,D:eur(lv.D)});win=T('Wdispo');calc=`${eur(lv.D)} × ${lv.p} ÷ 100 = ${eur(ans)}`}
+  return{q,ans,opts,hint,win,calc,neu};
+}
+function show(lv){
+  CUR=lv;done=false;S=setup(lv);
+  $('lTitle').textContent=endless?T('T'+lv.type):tr(lv.title);
+  $('lText').innerHTML=S.q;
+  const n=$('neu');
+  if(S.neu&&!endless){n.innerHTML=`<svg viewBox="0 0 44 44">${coin(22,22,16)}</svg><div><b></b><div></div></div>`;n.querySelector('b').textContent=T(S.neu[0]);n.querySelector('div div').textContent=T(S.neu[1]);n.classList.remove('hide')}
+  else n.classList.add('hide');
+  draw(lv,false);
+  const txt=S.opts.some(o=>o.txt);
+  $('opts').className='opts'+(txt?' list':'');
+  $('opts').innerHTML=S.opts.map((o,i)=>`<button class="opt${txt?' txt':''}" data-i="${i}">${o.html}</button>`).join('');
+  $('opts').style.gridTemplateColumns=!txt&&S.opts.length===2?'repeat(2,minmax(0,1fr))':'';
+  $('res').classList.add('hide');
+  $('hint').textContent=S.hint;$('hint').classList.add('hide');$('hintBtn').classList.toggle('hide',!S.hint);$('hintBtn').textContent=T('hintShow');
+  window.scrollTo(0,0);
+}
+function answer(i){
+  if(done)return;
+  const o=S.opts[i],ok=close(o.v,S.ans);
+  document.querySelectorAll('.opt').forEach((b,k)=>{if(k===i)b.classList.add(ok?'right':'wrong')});
+  let text=ok?S.win:(o.why||T('badHint'));
+  if(ok){
+    if(G&&['interest','compound','infl','piggy'].includes(CUR.type)){revealBar(G.i,G.vals[G.i],G.vals,G.col)}else draw(CUR,true);
+    if(endless)text+='\n\n'+T('enWin',{n:E});
+  }
+  $('rTitle').textContent=ok?T('ok'):T('bad');$('rTitle').className=ok?'ok':'bad';
+  $('rText').textContent=text;
+  $('rCalc').textContent=S.calc;$('rCalc').classList.toggle('hide',!ok||!S.calc);
+  const last=!endless&&L===LEVELS.length-1;
+  $('next').classList.toggle('hide',!ok);
+  $('next').textContent=endless?T('enNext'):last?T('allDone'):T('next',{n:L+2});
+  $('again').textContent=T('again');$('again').classList.toggle('hide',ok);
+  if(ok)done=true;
+  $('res').classList.remove('hide');$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.i)});
+$('again').addEventListener('click',()=>show(CUR));
+
+// ---------- Generator ----------
+function genGeld(n){
+  const R=rng(n*48271+11),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pk=a=>a[Math.floor(R()*a.length)];
+  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const r2=x=>Math.round(x*100)/100;
+  const types=['interest'];if(n>=3)types.push('disc');if(n>=5)types.push('infl','piggy');if(n>=7)types.push('unit');if(n>=9)types.push('compound');if(n>=11)types.push('rate');if(n>=13)types.push('dispo');
+  const ty=n<=2?'interest':pk(types);
+  const pack=(ans,cands)=>{const o=[...new Set(cands.map(r2))].filter(v=>v>0&&!close(v,ans));if(o.length<2)return null;return shuf([r2(ans),...shuf(o).slice(0,2)])};
+  for(let t=0;t<300;t++){
+    if(ty==='interest'){const K=pk([50,150,200,250,400,500,800,1000]),p=pk([1,2,3,4,5]),a=K*(1+p/100);const o=pack(a,[K+p,K*(1+p/10),K*(1-p/100)]);if(o)return{type:ty,K,p,opts:o}}
+    if(ty==='compound'){const K=pk([100,200,500,1000,2000]),p=pk([5,10]),nn=pk([2,3]),a=r2(K*Math.pow(1+p/100,nn));const o=pack(a,[K*(1+nn*p/100),K*Math.pow(1+p/100,nn-1),K*(1+p/100)]);if(o)return{type:ty,K,p,n:nn,opts:o}}
+    if(ty==='infl'){const item=pk(['bread','pizza','cinema','game','headph']),P=pk({bread:[2,3,4],pizza:[8,10,12],cinema:[10,12,15],game:[40,50,60,70],headph:[30,50,80,100]}[item]),p=pk([2,3,4,5,10]);
+      const a=r2(P*(1+p/100));const o=pack(a,[P*(1-p/100),P+p,P*(1+p/10)]);if(o)return{type:ty,item,P,p,opts:o}}
+    if(ty==='piggy'){const K=pk([100,200,300,500,1000]),p=pk([2,3,4,5,10]),a=Math.round(K/(1+p/100));const o=pack(a,[K,Math.round(K*(1+p/100)),K-p*3]);if(o)return{type:ty,K,p,opts:o}}
+    if(ty==='disc'){const item=pk(['shoes','jacket','bike','game','headph']),P=pk([20,40,50,60,80,120,150,200]),p=pk([10,20,25,30,50]),p2=n>=8&&R()<.35?pk([10,20]):0;
+      const a=r2(P*(1-p/100)*(1-p2/100));if(Math.round(a*100)%5)continue;
+      const o=pack(a,[P*(1-(p+p2)/100),P*p/100,P-p,P*(1-p/100)]);if(o)return{type:ty,item,P,p,p2,opts:o}}
+    if(ty==='unit'){const item=pk(['rice','pasta','coffee','flakes']),ga=pk([250,400,500]),gb=pk([750,1000]),pa=r2(ri(99,399)/100),pb=r2(ri(149,699)/100);
+      const ua=pa/(ga/1000),ub=pb/(gb/1000);if(Math.abs(ua-ub)/Math.min(ua,ub)<.06)continue;
+      const sw=R()<.5;return{type:ty,item,a:sw?[gb,pb]:[ga,pa],b:sw?[ga,pa]:[gb,pb]}}
+    if(ty==='rate'){const C=pk([300,400,600,800,1200]),nn=pk([12,24,36]),r=Math.round(C/nn*(1+ri(6,25)/100));const a=nn*r-C;
+      const o=pack(a,[nn*r,r,C-r*nn+2*r]);if(o)return{type:ty,C,n:nn,r,opts:o}}
+    if(ty==='dispo'){const D=pk([200,300,400,500,1000]),p=pk([10,12,14,15]),a=D*p/100;const o=pack(a,[a/10,a*10,p]);if(o)return{type:ty,D,p,opts:o}}
+  }
+  return {...LEVELS[0]};
+}
+// ---------- Ablauf ----------
+function load(i){L=i;try{localStorage.setItem('geldLevel',L)}catch(e){}
+  $('lTag').textContent=T('lvlOf',{a:L+1,b:LEVELS.length});
+  $('dots').innerHTML=LEVELS.map((_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
+  show(LEVELS[L])}
+function loadEndless(n){E=n;try{localStorage.setItem('geldEndless',E)}catch(e){}
+  $('lTag').textContent=T('enTag',{n});show(genGeld(n))}
+function setMode(en){endless=en;$('mLv').setAttribute('aria-pressed',!en);$('mEn').setAttribute('aria-pressed',en);$('dots').classList.toggle('hide',en);en?loadEndless(E):load(L)}
+$('next').addEventListener('click',()=>{if(endless)loadEndless(E+1);else if(L<LEVELS.length-1)load(L+1);else setMode(true)});
+$('mLv').addEventListener('click',()=>setMode(false));$('mEn').addEventListener('click',()=>setMode(true));
+$('hintBtn').addEventListener('click',()=>{const h=$('hint');h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?T('hintShow'):T('hintHide')});
+$('dots').addEventListener('click',e=>{const s=[...$('dots').children].indexOf(e.target);if(s>=0)load(s)});
+$('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');setMode(endless)});
+$('ic1').innerHTML=bank(28,26,.7)+coin(46,36,8);
+$('ic2').innerHTML=`<path d="M6 40L20 28L30 34L50 10" fill="none" stroke="var(--loss)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 10h8v8" fill="none" stroke="var(--loss)" stroke-width="4" stroke-linecap="round"/>`;
+$('ic3').innerHTML=`<text x="28" y="34" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="28" fill="var(--cu)">%</text>`;
+window.__geld={genGeld,setup,get S(){return S},get CUR(){return CUR}};
+}
+</script>
+</body>
+</html>
