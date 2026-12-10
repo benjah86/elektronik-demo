@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strom im Haus</title>
+<script src="../lang.js?v=10"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical household sense – what costs how much
+   IDEA: a row of household devices with their power labels, and the electricity meter that counts
+   PICTURE: device cards on top, meter or fuse gauge below; numbers appear on the right answer
+   COLOUR: warm board, copper, electric amber for energy, red for overload
+   TYPE: Sora titles, Inter body. LAYOUT: one column: task, picture, answers, result */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#14110d);--board:light-dark(#fffaf2,#201b15);--ink:light-dark(#1d1813,#f3ece2);
+--mut:light-dark(#6b5f52,#b3a594);--cu:#c8742c;--cu2:light-dark(#a35a1c,#e39552);
+--ok:light-dark(#1f8a4c,#4fd189);--bad:light-dark(#c62828,#ff6b6b);--line:light-dark(#e3d8c8,#3a3127);
+--steel:light-dark(#8c96a3,#7d8794);--steel2:light-dark(#6c7683,#a3adb9);--hub:light-dark(#3b4250,#232831)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:30px;font-weight:800}h2{font-size:21px;font-weight:600}
+.tag{color:var(--cu2);font-weight:600;font-size:14px;margin:0 0 4px}
+p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.back{color:var(--mut);font-size:14px;text-decoration:none;padding:8px 0}
+.lang{display:flex;gap:4px}.lang button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13px Inter,sans-serif;border-radius:9px;min-width:42px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+.card{background:var(--board);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:50px;padding:0 20px;font:600 17px Inter,sans-serif;cursor:pointer;width:100%;margin-top:12px}
+.btn.pri{background:var(--cu);color:#fff}.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.lang button:focus-visible,.modes button:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--board);border:1px solid var(--line);border-radius:14px;padding:4px}
+.modes button{appearance:none;border:0;border-radius:10px;min-height:42px;font:600 15px Inter,sans-serif;background:transparent;color:var(--mut);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--cu);color:#fff}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots span{flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots .done{background:var(--ok)}.dots .now{background:var(--cu)}
+.info{display:grid;gap:10px;margin-top:12px}
+.info .row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:var(--board);border:1px solid var(--line);border-radius:16px;padding:12px}
+.info svg{width:56px;height:48px}.info b{display:block;font-family:Sora,sans-serif}
+.neu{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:color-mix(in srgb,var(--cu) 10%,var(--board));border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;font-size:15px}
+.neu svg{width:44px;height:44px}.neu b{font-family:Sora,sans-serif;display:block}
+.fig{margin-top:12px;background:var(--board);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.opt{appearance:none;background:var(--board);border:2px solid var(--line);border-radius:16px;padding:10px 8px;cursor:pointer;color:var(--ink);font:600 17px Inter,sans-serif;min-height:64px;display:grid;place-content:center;gap:2px;text-align:center}
+.opt small{font:400 13px Inter,sans-serif;color:var(--mut)}
+.opt .ic{font-size:26px;line-height:1}
+.opt.sel{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(in srgb,var(--cu) 25%,transparent)}
+.opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad);opacity:.7}
+.res h2.ok{color:var(--ok)}.res h2.bad{color:var(--bad)}
+#rText{white-space:pre-line}
+.calc{white-space:pre-wrap;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
+.hide{display:none!important}
+:root{--gold:light-dark(#d9a21b,#f0c043);--grow:light-dark(#1f8a4c,#4fd189);--loss:light-dark(#c62828,#ff6b6b)}
+.bar{transition:height .8s cubic-bezier(.3,1.2,.5,1),y .8s cubic-bezier(.3,1.2,.5,1)}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+.opts.list{grid-template-columns:1fr!important}
+.opt.txt{place-content:initial;text-align:left;font:600 16px/1.35 Inter,sans-serif;padding:14px;min-height:56px}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="../?v=10" data-t="back">← Alle Themen</a><div class="lang" id="lang"></div></div>
+
+<section id="intro">
+  <p class="tag" data-t="introTag">Strom im Haus · Kurz-Info</p>
+  <h1 data-t="introH">Was kostet eigentlich der Föhn?</h1>
+  <div class="info">
+    <div class="row"><svg viewBox="0 0 56 48" id="ic1"></svg><div data-t="i1"></div></div>
+    <div class="row"><svg viewBox="0 0 56 48" id="ic2"></svg><div data-t="i2"></div></div>
+    <div class="row"><svg viewBox="0 0 56 48" id="ic3"></svg><div data-t="i3"></div></div>
+  </div>
+  <button class="btn pri" id="go" data-t="go">Los geht's</button>
+  <p class="note" data-t="note"></p>
+</section>
+
+<section id="level" class="hide">
+  <div class="modes"><button type="button" id="mLv" aria-pressed="true" data-t="mLv">Level</button><button type="button" id="mEn" aria-pressed="false" data-t="mEn">∞ Endlos</button></div>
+  <div class="dots" id="dots"></div>
+  <p class="tag" id="lTag"></p>
+  <h1 id="lTitle"></h1>
+  <p id="lText"></p>
+  <div class="neu hide" id="neu"></div>
+  <div class="fig"><svg id="fig" viewBox="0 0 400 220"></svg></div>
+  <div class="opts" id="opts"></div>
+  <div class="card res hide" id="res">
+    <h2 id="rTitle"></h2>
+    <p id="rText"></p>
+    <div class="calc" id="rCalc"></div>
+    <button class="btn pri hide" id="next"></button>
+    <button class="btn sec" id="again"></button>
+  </div>
+  <button class="btn sec" id="hintBtn" data-t="hintShow">Tipp anzeigen</button>
+  <div class="card hide" id="hint"></div>
+  <p class="note" data-t="note"></p>
+</section>
+</div>
+
+<script>
+{
+const t3=(de,pl,en)=>({de,pl,en});
+const PRICE=0.35; // Beispielpreis €/kWh
+const UI={
+ pageTitle:t3('Strom im Haus','Prąd w domu','Electricity at home'),
+ back:t3('← Alle Themen','← Wszystkie tematy','← All topics'),
+ introTag:t3('Strom im Haus · Kurz-Info','Prąd w domu · Krótko na start','Electricity at home · Quick intro'),
+ introH:t3('Was kostet eigentlich der Föhn?','Ile właściwie kosztuje suszarka?','What does the hairdryer actually cost?'),
+ i1:t3('<b>Watt (W)</b>So viel Leistung braucht ein Gerät, während es läuft. Steht auf dem Typenschild, z. B. Wasserkocher 2000 W.','<b>Wat (W)</b>Tyle mocy pobiera urządzenie, gdy działa. Jest na tabliczce znamionowej, np. czajnik 2000 W.','<b>Watt (W)</b>The power a device uses while it’s running. It’s on the rating label, e.g. kettle 2000 W.'),
+ i2:t3('<b>Kilowattstunde (kWh)</b>Leistung × Zeit. 1000 W eine Stunde lang = 1 kWh. Dafür bezahlst du auf der Stromrechnung.','<b>Kilowatogodzina (kWh)</b>Moc × czas. 1000 W przez godzinę = 1 kWh. Za to płacisz w rachunku za prąd.','<b>Kilowatt hour (kWh)</b>Power × time. 1000 W for one hour = 1 kWh. That’s what you pay for on your electricity bill.'),
+ i3:t3('<b>Ampere (A)</b>So viel Strom fließt. Eine normale Haussicherung hält 16 A aus – bei 230 V sind das etwa 3680 W auf einmal.','<b>Amper (A)</b>Tyle prądu płynie. Zwykły bezpiecznik domowy wytrzymuje 16 A – przy 230 V to około 3680 W naraz.','<b>Amp (A)</b>How much current flows. A normal household fuse takes 16 A – at 230 V that’s about 3680 W at once.'),
+ note:t3('Rechnungen mit dem Beispielpreis 0,35 € pro kWh. Dein echter Preis steht auf deiner Stromrechnung.','Obliczenia z przykładową ceną 0,35 € za kWh. Twoja prawdziwa cena jest na rachunku za prąd.','Calculations use an example price of €0.35 per kWh. Your real price is on your electricity bill.'),
+ go:t3("Los geht's",'Zaczynamy',"Let's go"),
+ mLv:t3('Level','Poziomy','Levels'),mEn:t3('∞ Endlos','∞ Bez końca','∞ Endless'),
+ hintShow:t3('Tipp anzeigen','Pokaż podpowiedź','Show hint'),hintHide:t3('Tipp ausblenden','Ukryj podpowiedź','Hide hint'),
+ lvlOf:t3('Level {a} von {b}','Poziom {a} z {b}','Level {a} of {b}'),
+ enTag:t3('Endlos-Modus · Rätsel {n}','Tryb bez końca · zagadka {n}','Endless mode · puzzle {n}'),
+ next:t3('Weiter zu Level {n}','Dalej do poziomu {n}','On to level {n}'),
+ allDone:t3('Alle Level geschafft! Weiter im Endlos-Modus','Wszystkie poziomy zaliczone! Dalej w trybie bez końca','All levels done! Carry on in endless mode'),
+ enNext:t3('Nächstes Rätsel','Następna zagadka','Next puzzle'),
+ again:t3('Nochmal versuchen','Spróbuj jeszcze raz','Try again'),
+ ok:t3('Richtig!','Dobrze!','Correct!'),bad:t3('Nicht ganz','Nie całkiem','Not quite'),
+ badHint:t3('Schau dir den Tipp an und versuch es nochmal.','Zajrzyj do podpowiedzi i spróbuj jeszcze raz.','Have a look at the hint and try again.'),
+ enWin:t3('Rätsel {n} geschafft.','Zagadka {n} zaliczona.','Puzzle {n} done.'),
+ perDay:t3('{t} am Tag','{t} dziennie','{t} a day'),always:t3('läuft immer','działa cały czas','always on'),
+ min:t3('{n} Min','{n} min','{n} min'),h:t3('{n} Std','{n} godz.','{n} h'),
+ holds:t3('Hält','Wytrzyma','Holds'),trips:t3('Fliegt raus','Wybije','Trips'),
+ bulb:t3('Glühbirne','Żarówka','Bulb'),
+ perYear:t3('pro Jahr','rocznie','per year'),
+ Tenergy:t3('Energie','Energia','Energy'),Tcost:t3('Stromkosten','Koszt prądu','Running cost'),Tstandby:t3('Standby','Czuwanie','Standby'),
+ Tfuse:t3('Hält die Sicherung?','Czy bezpiecznik wytrzyma?','Will the fuse hold?'),Tcmp:t3('LED oder Glühbirne','LED czy żarówka','LED or bulb'),
+ Tmost:t3('Wer verbraucht am meisten?','Co zużywa najwięcej?','Which uses the most?'),Ttime:t3('Ladezeit','Czas ładowania','Charging time'),
+ // Aufgaben
+ Qenergy:t3('{d} hat <b>{W} W</b> und läuft <b>{t}</b>. Wie viel Energie ist das?','{d} ma <b>{W} W</b> i działa <b>{t}</b>. Ile to energii?','{d} is rated <b>{W} W</b> and runs for <b>{t}</b>. How much energy is that?'),
+ Qcost:t3('{d} hat <b>{W} W</b> und läuft <b>{t} am Tag</b>, an <b>{days} Tagen</b>. Was kostet das bei 0,35 € pro kWh?','{d} ma <b>{W} W</b> i działa <b>{t} dziennie</b> przez <b>{days} dni</b>. Ile to kosztuje przy 0,35 € za kWh?','{d} is rated <b>{W} W</b> and runs <b>{t} a day</b> for <b>{days} days</b>. What does that cost at €0.35 per kWh?'),
+ Qstandby:t3('{d} braucht im Standby <b>{W} W</b> – rund um die Uhr, das ganze Jahr. Was kostet das pro Jahr?','{d} w trybie czuwania pobiera <b>{W} W</b> – całą dobę, cały rok. Ile to kosztuje rocznie?','{d} uses <b>{W} W</b> on standby – around the clock, all year. What does that cost per year?'),
+ Qfuse:t3('Diese Geräte laufen gleichzeitig an einem Stromkreis mit <b>16-A-Sicherung</b> (230 V). Hält die Sicherung?','Te urządzenia działają naraz w jednym obwodzie z <b>bezpiecznikiem 16 A</b> (230 V). Czy bezpiecznik wytrzyma?','These devices run at the same time on one circuit with a <b>16 A fuse</b> (230 V). Will the fuse hold?'),
+ Qcmp:t3('Eine alte Glühbirne mit <b>{a} W</b> wird durch eine LED mit <b>{b} W</b> ersetzt. Licht an: <b>{t} am Tag</b>. Wie viel sparst du pro Jahr?','Starą żarówkę <b>{a} W</b> zastępujesz LED <b>{b} W</b>. Światło włączone <b>{t} dziennie</b>. Ile oszczędzisz rocznie?','An old <b>{a} W</b> bulb is replaced by a <b>{b} W</b> LED. Light on <b>{t} a day</b>. How much do you save per year?'),
+ Qmost:t3('Welches Gerät verbraucht im Jahr am meisten Strom?','Które urządzenie zużywa rocznie najwięcej prądu?','Which device uses the most electricity in a year?'),
+ Qtime:t3('Ein Akku speichert <b>{E} Wh</b>. Das Ladegerät liefert <b>{W} W</b>. Wie lange dauert das Laden ungefähr (ohne Verluste)?','Akumulator mieści <b>{E} Wh</b>. Ładowarka daje <b>{W} W</b>. Ile mniej więcej trwa ładowanie (bez strat)?','A battery holds <b>{E} Wh</b>. The charger delivers <b>{W} W</b>. Roughly how long does charging take (ignoring losses)?'),
+ // Erklärungen
+ Wenergy:t3('Energie = Leistung × Zeit. Ein starkes Gerät, das nur kurz läuft, verbraucht oft weniger als ein schwaches, das lange läuft.','Energia = moc × czas. Mocne urządzenie, które działa krótko, często zużywa mniej niż słabe, które działa długo.','Energy = power × time. A powerful device that runs briefly often uses less than a weak one that runs for a long time.'),
+ Wcost:t3('Erst die kWh ausrechnen, dann mal Preis. So kannst du für jedes Gerät die Kosten abschätzen.','Najpierw policz kWh, potem razy cena. Tak oszacujesz koszt każdego urządzenia.','Work out the kWh first, then multiply by the price. That way you can estimate the cost of any device.'),
+ Wstandby:t3('Ein paar Watt klingen nach nichts – aber 8760 Stunden im Jahr summieren sich. Eine Steckdosenleiste mit Schalter macht Standby wirklich aus.','Kilka watów brzmi jak nic – ale 8760 godzin w roku się sumuje. Listwa z wyłącznikiem naprawdę wyłącza czuwanie.','A few watts sounds like nothing – but 8760 hours a year add up. A power strip with a switch really turns standby off.'),
+ Wfuse:t3('Strom = Leistung ÷ Spannung. Über 16 A löst die Sicherung aus – das schützt die Leitung in der Wand vor Überhitzung.','Prąd = moc ÷ napięcie. Powyżej 16 A bezpiecznik się wyłącza – to chroni przewody w ścianie przed przegrzaniem.','Current = power ÷ voltage. Above 16 A the fuse trips – that protects the wiring in the wall from overheating.'),
+ Wcmp:t3('LEDs liefern das gleiche Licht mit einem Bruchteil des Stroms und halten viel länger. Der Tausch rechnet sich meist schon im ersten Jahr.','LED dają to samo światło przy ułamku prądu i działają dużo dłużej. Wymiana zwykle zwraca się już w pierwszym roku.','LEDs give the same light for a fraction of the power and last much longer. Swapping usually pays off in the first year.'),
+ Wmost:t3('Nicht die Watt allein entscheiden, sondern Watt × Stunden. Geräte, die immer laufen, sind oft die größten Stromfresser.','Nie same waty decydują, tylko waty × godziny. Urządzenia, które działają cały czas, często zużywają najwięcej.','It’s not the watts alone that count, but watts × hours. Devices that are always on are often the biggest energy users.'),
+ Wtime:t3('Zeit = Energie ÷ Leistung. Ein stärkeres Ladegerät lädt schneller – wenn der Akku das mitmacht.','Czas = energia ÷ moc. Mocniejsza ładowarka ładuje szybciej – jeśli akumulator na to pozwala.','Time = energy ÷ power. A stronger charger charges faster – if the battery can handle it.'),
+ // Tipps
+ Henergy:t3('Watt × Stunden ÷ 1000 = kWh. 6 Minuten sind 0,1 Stunden.','Waty × godziny ÷ 1000 = kWh. 6 minut to 0,1 godziny.','Watts × hours ÷ 1000 = kWh. 6 minutes is 0.1 hours.'),
+ Hcost:t3('Watt × Stunden am Tag × Tage ÷ 1000 = kWh. Dann mal 0,35 €.','Waty × godziny dziennie × dni ÷ 1000 = kWh. Potem razy 0,35 €.','Watts × hours a day × days ÷ 1000 = kWh. Then times €0.35.'),
+ Hstandby:t3('Ein Jahr hat 365 × 24 = 8760 Stunden.','Rok ma 365 × 24 = 8760 godzin.','A year has 365 × 24 = 8760 hours.'),
+ Hfuse:t3('Zähl alle Watt zusammen und teile durch 230 V. Liegt es über 16 A?','Zsumuj wszystkie waty i podziel przez 230 V. Czy wychodzi ponad 16 A?','Add up all the watts and divide by 230 V. Is it over 16 A?'),
+ Hcmp:t3('Rechne mit dem Unterschied: {a} W − {b} W. Dann × Stunden × 365 ÷ 1000 × 0,35 €.','Licz różnicę: {a} W − {b} W. Potem × godziny × 365 ÷ 1000 × 0,35 €.','Use the difference: {a} W − {b} W. Then × hours × 365 ÷ 1000 × €0.35.'),
+ Hmost:t3('Rechne für jedes Gerät: Watt × Stunden pro Tag × 365.','Policz dla każdego urządzenia: waty × godziny dziennie × 365.','For each device: watts × hours per day × 365.'),
+ Htime:t3('Wh ÷ W = Stunden.','Wh ÷ W = godziny.','Wh ÷ W = hours.'),
+ // Neu-Karten
+ Nkwh:t3('Neu: Kilowattstunde','Nowość: kilowatogodzina','New: kilowatt hour'),
+ Xkwh:t3('Kilo heißt tausend. 2000 W sind 2 kW. Läuft das eine halbe Stunde, sind das 1 kWh.','Kilo znaczy tysiąc. 2000 W to 2 kW. Gdy działa pół godziny, to 1 kWh.','Kilo means a thousand. 2000 W is 2 kW. Running for half an hour, that’s 1 kWh.'),
+ Nstandby:t3('Neu: Standby','Nowość: czuwanie','New: standby'),
+ Xstandby:t3('Viele Geräte sind nie ganz aus: Fernseher, Konsole, Router warten im Standby und brauchen dabei weiter Strom.','Wiele urządzeń nigdy nie jest całkiem wyłączonych: telewizor, konsola, router czekają w trybie czuwania i ciągle pobierają prąd.','Many devices are never fully off: TVs, consoles and routers wait on standby and keep drawing power.'),
+ Nfuse:t3('Neu: Sicherung','Nowość: bezpiecznik','New: fuse'),
+ Xfuse:t3('Strom (A) = Leistung (W) ÷ Spannung (230 V). Steckdosen in einem Raum hängen meist an derselben Sicherung.','Prąd (A) = moc (W) ÷ napięcie (230 V). Gniazdka w jednym pokoju zwykle są na tym samym bezpieczniku.','Current (A) = power (W) ÷ voltage (230 V). Sockets in one room are usually on the same fuse.')
+};
+const T=(k,v={})=>tr(UI[k]).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+// Geräte: Name, typische Watt, Bild
+const DEV={
+ kettle:{n:t3('Ein Wasserkocher','Czajnik','A kettle'),s:t3('Wasserkocher','Czajnik','Kettle'),W:2000},
+ led:{n:t3('Eine LED-Lampe','Lampa LED','An LED lamp'),s:t3('LED-Lampe','Lampa LED','LED lamp'),W:10},
+ tv:{n:t3('Ein Fernseher','Telewizor','A TV'),s:t3('Fernseher','Telewizor','TV'),W:100},
+ router:{n:t3('Der WLAN-Router','Router Wi-Fi','The Wi-Fi router'),s:t3('Router','Router','Router'),W:10},
+ dryer:{n:t3('Ein Föhn','Suszarka','A hairdryer'),s:t3('Föhn','Suszarka','Hairdryer'),W:2000},
+ fridge:{n:t3('Der Kühlschrank','Lodówka','The fridge'),s:t3('Kühlschrank','Lodówka','Fridge'),W:30},
+ heater:{n:t3('Ein Heizlüfter','Termowentylator','A fan heater'),s:t3('Heizlüfter','Termowentylator','Fan heater'),W:2000},
+ phone:{n:t3('Ein Handy-Ladegerät','Ładowarka do telefonu','A phone charger'),s:t3('Handy laden','Ładowanie telefonu','Phone charging'),W:10},
+ toaster:{n:t3('Ein Toaster','Toster','A toaster'),s:t3('Toaster','Toster','Toaster'),W:1000},
+ micro:{n:t3('Eine Mikrowelle','Mikrofalówka','A microwave'),s:t3('Mikrowelle','Mikrofalówka','Microwave'),W:800},
+ laptop:{n:t3('Ein Laptop','Laptop','A laptop'),s:t3('Laptop','Laptop','Laptop'),W:60},
+ pc:{n:t3('Ein Gaming-PC','Komputer do gier','A gaming PC'),s:t3('Gaming-PC','Komputer do gier','Gaming PC'),W:400},
+ console:{n:t3('Die Spielkonsole','Konsola','The games console'),s:t3('Konsole','Konsola','Console'),W:150},
+ washer:{n:t3('Die Waschmaschine','Pralka','The washing machine'),s:t3('Waschmaschine','Pralka','Washing machine'),W:2000},
+ iron:{n:t3('Ein Bügeleisen','Żelazko','An iron'),s:t3('Bügeleisen','Żelazko','Iron'),W:2200},
+ vacuum:{n:t3('Ein Staubsauger','Odkurzacz','A vacuum cleaner'),s:t3('Staubsauger','Odkurzacz','Vacuum'),W:700}
+};
+const ICON={
+ kettle:`<path d="M10 34h22l-3-20H13z" fill="var(--steel2)"/><path d="M32 18q8 0 8 8t-8 6" fill="none" stroke="var(--steel2)" stroke-width="3"/><rect x="8" y="34" width="26" height="4" rx="2" fill="var(--hub)"/><path d="M14 14q7-8 14 0" fill="none" stroke="var(--steel)" stroke-width="3"/>`,
+ led:`<circle cx="21" cy="18" r="11" fill="#ffd23f"/><rect x="15" y="28" width="12" height="4" rx="1" fill="var(--steel2)"/><rect x="16" y="32" width="10" height="4" rx="1" fill="var(--steel)"/>`,
+ tv:`<rect x="4" y="8" width="36" height="24" rx="3" fill="var(--hub)"/><rect x="7" y="11" width="30" height="18" rx="2" fill="#5aa9e6"/><rect x="18" y="33" width="8" height="4" fill="var(--steel)"/>`,
+ router:`<rect x="6" y="22" width="32" height="12" rx="4" fill="var(--hub)"/><circle cx="14" cy="28" r="2" fill="#4fd189"/><path d="M14 22V10M30 22V10" stroke="var(--steel2)" stroke-width="3"/>`,
+ dryer:`<path d="M6 12h22a8 8 0 0 1 0 16H6z" fill="var(--steel2)"/><rect x="16" y="26" width="8" height="12" rx="3" fill="var(--hub)"/><path d="M36 16h6M36 20h6M36 24h6" stroke="var(--cu)" stroke-width="2"/>`,
+ fridge:`<rect x="10" y="4" width="24" height="36" rx="3" fill="#e6edf2" stroke="var(--steel2)" stroke-width="2"/><path d="M10 16h24" stroke="var(--steel2)" stroke-width="2"/><rect x="28" y="8" width="2" height="6" fill="var(--steel)"/><rect x="28" y="20" width="2" height="8" fill="var(--steel)"/>`,
+ heater:`<rect x="6" y="8" width="32" height="28" rx="5" fill="var(--steel2)"/><circle cx="22" cy="22" r="10" fill="var(--hub)"/><path d="M22 14v16M14 22h16" stroke="var(--cu)" stroke-width="2"/>`,
+ phone:`<rect x="14" y="4" width="16" height="30" rx="3" fill="var(--hub)"/><rect x="16" y="7" width="12" height="22" rx="1" fill="#5aa9e6"/><path d="M22 34v6" stroke="var(--steel2)" stroke-width="3"/>`,
+ toaster:`<rect x="6" y="14" width="32" height="22" rx="6" fill="var(--steel2)"/><rect x="12" y="10" width="8" height="6" rx="1" fill="#d9a21b"/><rect x="24" y="10" width="8" height="6" rx="1" fill="#d9a21b"/>`,
+ micro:`<rect x="4" y="10" width="36" height="24" rx="3" fill="var(--steel2)"/><rect x="7" y="13" width="22" height="18" rx="2" fill="var(--hub)"/><circle cx="35" cy="18" r="2" fill="var(--hub)"/><circle cx="35" cy="26" r="2" fill="var(--hub)"/>`,
+ laptop:`<rect x="8" y="8" width="28" height="18" rx="2" fill="var(--hub)"/><rect x="10" y="10" width="24" height="14" fill="#5aa9e6"/><path d="M4 28h36l-3 4H7z" fill="var(--steel2)"/>`,
+ pc:`<rect x="12" y="4" width="20" height="34" rx="3" fill="var(--hub)"/><circle cx="22" cy="14" r="4" fill="#ff4fd8"/><circle cx="22" cy="26" r="4" fill="#3fe6ff"/>`,
+ console:`<rect x="4" y="18" width="36" height="16" rx="8" fill="var(--hub)"/><circle cx="12" cy="26" r="3" fill="var(--steel2)"/><circle cx="32" cy="24" r="2" fill="#ff3344"/><circle cx="28" cy="28" r="2" fill="#3d8bff"/>`,
+ washer:`<rect x="6" y="4" width="32" height="36" rx="3" fill="#e6edf2" stroke="var(--steel2)" stroke-width="2"/><circle cx="22" cy="24" r="10" fill="#5aa9e6" stroke="var(--steel2)" stroke-width="3"/><rect x="10" y="7" width="10" height="3" rx="1" fill="var(--steel)"/>`,
+ iron:`<path d="M4 30h34l-4-14H14q-8 0-10 14z" fill="var(--steel2)"/><path d="M16 16q4-8 16-8" fill="none" stroke="var(--hub)" stroke-width="4"/>`,
+ vacuum:`<circle cx="28" cy="28" r="10" fill="var(--cu)"/><path d="M28 18L12 4" stroke="var(--steel2)" stroke-width="3"/><rect x="2" y="34" width="14" height="5" rx="2" fill="var(--hub)"/><path d="M10 34L18 26" stroke="var(--steel2)" stroke-width="3"/>`
+};
+const fmtT=h=>h>=1?T('h',{n:nf(h,2)}):T('min',{n:Math.round(h*60)});
+const eur=x=>{const r=Math.round(x*100)/100;let s=Number.isInteger(r)?String(r):r.toFixed(2);if(LANG!=='en')s=s.replace('.',',');return LANG==='en'?'€'+s:s+' €'};
+const kwh=x=>nf(x,2)+' kWh';
+const close=(a,b)=>Math.abs(a-b)<0.006;
+const LEVELS=[
+ {type:'energy',title:t3('Wasser kochen','Gotowanie wody','Boiling water'),d:'kettle',W:2000,h:0.1,opts:[0.2,2,200],neu:['Nkwh','Xkwh']},
+ {type:'energy',title:t3('Licht am Abend','Światło wieczorem','Light in the evening'),d:'led',W:10,h:5,opts:[0.05,0.5,50]},
+ {type:'cost',title:t3('Fernsehen kostet','Telewizja kosztuje','TV costs money'),d:'tv',W:100,h:4,days:365,opts:[5.11,51.1,511]},
+ {type:'standby',title:t3('Immer an','Zawsze włączony','Always on'),d:'console',W:5,opts:[1.75,15.33,153.3],neu:['Nstandby','Xstandby']},
+ {type:'cmp',title:t3('LED statt Glühbirne','LED zamiast żarówki','LED instead of a bulb'),a:60,b:8,h:3,opts:[1.66,19.93,22.99]},
+ {type:'most',title:t3('Der heimliche Stromfresser','Cichy pożeracz prądu','The hidden energy hog'),devs:[['dryer',2000,1/6],['fridge',30,24],['router',10,24]]},
+ {type:'fuse',title:t3('Frühstück für alle','Śniadanie dla wszystkich','Breakfast for everyone'),devs:[['kettle',2200],['toaster',1000],['micro',800]],neu:['Nfuse','Xfuse']},
+ {type:'fuse',title:t3('Fertig machen am Morgen','Poranne szykowanie','Getting ready in the morning'),devs:[['dryer',1800],['led',10],['laptop',60]]},
+ {type:'cost',title:t3('Teurer Winter-Helfer','Drogi zimowy pomocnik','A pricey winter helper'),d:'heater',W:2000,h:3,days:30,opts:[6.3,63,180]},
+ {type:'time',title:t3('Power-Bank laden','Ładowanie power banku','Charging a power bank'),E:50,W:25,opts:[0.5,2,25]},
+ {type:'cost',title:t3('Handy laden','Ładowanie telefonu','Charging your phone'),d:'phone',W:10,h:2,days:365,opts:[2.55,25.55,73]},
+ {type:'most',title:t3('Wer frisst am meisten?','Kto zjada najwięcej?','Who eats the most?'),devs:[['washer',2000,0.5],['pc',400,3],['fridge',30,24]]}
+];
+const $=id=>document.getElementById(id);
+let L=0,E=1,endless=false,CUR=null,S=null,done=false;
+try{L=Math.min(+localStorage.getItem('stromLevel')||0,LEVELS.length-1);E=Math.max(1,+localStorage.getItem('stromEndless')||1)}catch(e){}
+applyT(UI);langSwitch($('lang'));
+
+// ---------- Bilder ----------
+const card=(x,y,key,W,sub,hl)=>`<g transform="translate(${x} ${y})"><rect width="110" height="112" rx="14" fill="var(--board)" stroke="${hl?'var(--cu)':'var(--line)'}" stroke-width="${hl?3:2}"/><g transform="translate(33 8)">${ICON[key]}</g>
+<text x="55" y="66" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--mut)"></text>
+<text x="55" y="86" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="17" fill="var(--ink)">${nf(W,0)} W</text>
+<text x="55" y="104" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--mut)">${sub||''}</text></g>`;
+function meter(x,y,val,unit,known){
+  return `<g transform="translate(${x} ${y})"><rect width="170" height="70" rx="10" fill="var(--hub)"/><rect x="12" y="12" width="146" height="34" rx="4" fill="#0e1a12"/>
+<text x="148" y="36" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="20" fill="#4fd189">${known?val:'?'}</text>
+<text x="85" y="62" text-anchor="middle" font-family="Inter" font-size="11" fill="#c9d3de">${unit}</text></g>`;
+}
+function gauge(A,known){
+  const pct=Math.min(A/24,1),lim=16/24,x0=40,w=320;
+  return `<g transform="translate(0 150)"><rect x="${x0}" y="0" width="${w}" height="18" rx="9" fill="var(--line)"/>
+<rect x="${x0}" y="0" width="${w*(known?pct:0)}" height="18" rx="9" fill="${A>16?'var(--loss)':'var(--grow)'}" style="transition:width .8s"/>
+<line x1="${x0+w*lim}" y1="-8" x2="${x0+w*lim}" y2="26" stroke="var(--ink)" stroke-width="2"/><text x="${x0+w*lim}" y="44" text-anchor="middle" font-family="Inter" font-size="12" font-weight="600" fill="var(--ink)">16 A</text>
+<text x="${x0}" y="44" font-family="Inter" font-size="12" fill="var(--mut)">0 A</text>${known?`<text x="${x0+w*pct}" y="-12" text-anchor="middle" font-family="Inter" font-size="13" font-weight="600" fill="var(--ink)">${nf(A,1)} A</text>`:''}</g>`;
+}
+function draw(lv,known){
+  let s='',vb='0 0 400 230';const f=$('fig');
+  if(['energy','cost','standby'].includes(lv.type)){
+    const sub=lv.type==='standby'?T('always'):lv.type==='cost'?T('perDay',{t:fmtT(lv.h)}):fmtT(lv.h);
+    s=card(30,20,lv.d,lv.W,sub)+`<path d="M152 76h34" stroke="var(--cu)" stroke-width="4" stroke-linecap="round"/><path d="M180 68l10 8-10 8" fill="none" stroke="var(--cu)" stroke-width="4" stroke-linecap="round"/>`;
+    s+=lv.type==='energy'?meter(205,41,kwh(S.ans),'kWh',known):meter(205,41,eur(S.ans),lv.type==='standby'?T('perYear'):'0,35 € / kWh',known);
+  }else if(lv.type==='cmp'){
+    s=`<g transform="translate(20 10)"><rect width="110" height="112" rx="14" fill="var(--board)" stroke="var(--line)" stroke-width="2"/><g transform="translate(33 8)"><circle cx="21" cy="18" r="13" fill="#ffd8a8"/><path d="M16 18l5 6 5-6" fill="none" stroke="var(--cu)" stroke-width="2"/><rect x="15" y="30" width="12" height="6" rx="1" fill="var(--steel)"/></g><text x="55" y="64" text-anchor="middle" font-family="Inter" font-size="12" fill="var(--mut)">${T('bulb')}</text><text x="55" y="86" text-anchor="middle" font-family="Sora,system-ui,sans-serif" font-weight="800" font-size="17" fill="var(--ink)">${lv.a} W</text></g>`+card(140,10,'led',lv.b,'')+meter(260,30,eur(S.ans),T('perYear'),known).replace('width="170"','width="130"').replace('width="146"','width="106"').replace('x="148"','x="108"').replace('x="85"','x="65"');
+  }else if(lv.type==='most'){
+    lv.devs.forEach(([k,W,h],i)=>{const hl=known&&i===S.ans;s+=card(15+i*127,10,k,W,h>=24?T('always'):T('perDay',{t:fmtT(h)}),hl);
+      if(known)s+=`<text x="${70+i*127}" y="150" text-anchor="middle" font-family="Inter" font-size="13" font-weight="600" fill="${hl?'var(--cu2)':'var(--mut)'}">${nf(W*h*365/1000,0)} kWh</text>`});
+  }else if(lv.type==='fuse'){
+    lv.devs.forEach(([k,W],i)=>s+=card(15+i*127,10,k,W,''));
+    const A=lv.devs.reduce((a,d)=>a+d[1],0)/230;s+=gauge(A,known);vb='0 0 400 210';
+  }else if(lv.type==='time'){
+    s=`<g transform="translate(40 40)"><rect width="110" height="70" rx="10" fill="var(--hub)"/><rect x="110" y="24" width="8" height="22" rx="2" fill="var(--hub)"/><rect x="8" y="8" width="${known?94:24}" height="54" rx="6" fill="var(--grow)" style="transition:width 1s"/><text x="55" y="42" text-anchor="middle" font-family="Inter" font-weight="600" font-size="15" fill="#fff">${lv.E} Wh</text></g>`+card(240,20,'phone',lv.W,'');
+  }
+  if(['energy','cost','standby','cmp','time'].includes(lv.type))vb='0 0 400 140';else if(lv.type==='most')vb='0 0 400 165';
+  f.setAttribute('viewBox',vb);f.innerHTML=s;
+  const names=f.querySelectorAll('g > text[y="66"]');
+  const keys=lv.type==='most'||lv.type==='fuse'?lv.devs.map(d=>d[0]):lv.type==='cmp'?['led']:lv.type==='time'?['phone']:[lv.d];
+  let k=0;names.forEach(t=>{const key=keys[k++];if(key)t.textContent=tr(DEV[key].s)});
+}
+// ---------- Aufgaben ----------
+function setup(lv){
+  const ty=lv.type;let q,ans,opts,hint,win,calc;
+  const val=(v,fn)=>({v,html:fn(v)});
+  if(ty==='energy'){ans=lv.W*lv.h/1000;q=T('Qenergy',{d:tr(DEV[lv.d].n),W:nf(lv.W,0),t:fmtT(lv.h)});opts=lv.opts.map(v=>val(v,kwh));
+    hint=T('Henergy');win=T('Wenergy');calc=`${nf(lv.W,0)} W × ${nf(lv.h,2)} h ÷ 1000 = ${kwh(ans)}`}
+  else if(ty==='cost'){const e=lv.W*lv.h*lv.days/1000;ans=Math.round(e*PRICE*100)/100;q=T('Qcost',{d:tr(DEV[lv.d].n),W:nf(lv.W,0),t:fmtT(lv.h),days:lv.days});opts=lv.opts.map(v=>val(v,eur));
+    hint=T('Hcost');win=T('Wcost');calc=`${nf(lv.W,0)} W × ${nf(lv.h,2)} h × ${lv.days} ÷ 1000 = ${kwh(e)}\n${kwh(e)} × 0,35 € = ${eur(ans)}`}
+  else if(ty==='standby'){const e=lv.W*8760/1000;ans=Math.round(e*PRICE*100)/100;q=T('Qstandby',{d:tr(DEV[lv.d].n),W:nf(lv.W,1)});opts=lv.opts.map(v=>val(v,eur));
+    hint=T('Hstandby');win=T('Wstandby');calc=`${nf(lv.W,1)} W × 8760 h ÷ 1000 = ${kwh(e)}\n${kwh(e)} × 0,35 € = ${eur(ans)}`}
+  else if(ty==='cmp'){const e=(lv.a-lv.b)*lv.h*365/1000;ans=Math.round(e*PRICE*100)/100;q=T('Qcmp',{a:lv.a,b:lv.b,t:fmtT(lv.h)});opts=lv.opts.map(v=>val(v,eur));
+    hint=T('Hcmp',{a:lv.a,b:lv.b});win=T('Wcmp');calc=`(${lv.a} W − ${lv.b} W) × ${nf(lv.h,2)} h × 365 ÷ 1000 = ${kwh(e)}\n${kwh(e)} × 0,35 € = ${eur(ans)}`}
+  else if(ty==='most'){const y=lv.devs.map(([,W,h])=>W*h*365/1000);ans=y.indexOf(Math.max(...y));q=T('Qmost');
+    opts=lv.devs.map(([k],i)=>({v:i,html:tr(DEV[k].s)}));hint=T('Hmost');win=T('Wmost');
+    calc=lv.devs.map(([k,W,h],i)=>`${tr(DEV[k].s)}: ${nf(W,0)} W × ${nf(h,2)} h × 365 ÷ 1000 = ${nf(y[i],0)} kWh`).join('\n')}
+  else if(ty==='fuse'){const P=lv.devs.reduce((a,d)=>a+d[1],0),A=P/230;ans=A>16?1:0;q=T('Qfuse');
+    opts=[{v:0,html:T('holds')},{v:1,html:T('trips')}];hint=T('Hfuse');win=T('Wfuse');
+    calc=`${lv.devs.map(d=>nf(d[1],0)+' W').join(' + ')} = ${nf(P,0)} W\n${nf(P,0)} W ÷ 230 V = ${nf(A,1)} A ${A>16?'>':'≤'} 16 A`}
+  else if(ty==='time'){ans=lv.E/lv.W;q=T('Qtime',{E:lv.E,W:lv.W});opts=lv.opts.map(v=>val(v,fmtT));hint=T('Htime');win=T('Wtime');calc=`${lv.E} Wh ÷ ${lv.W} W = ${fmtT(ans)}`}
+  return{q,ans,opts,hint,win,calc,neu:lv.neu};
+}
+function show(lv){
+  CUR=lv;done=false;S=setup(lv);
+  $('lTitle').textContent=endless?T('T'+lv.type):tr(lv.title);
+  $('lText').innerHTML=S.q;
+  const n=$('neu');
+  if(S.neu&&!endless){n.innerHTML=`<svg viewBox="0 0 44 44"><path d="M24 4L10 24h10l-4 16 16-22H22z" fill="var(--cu)"/></svg><div><b></b><div></div></div>`;n.querySelector('b').textContent=T(S.neu[0]);n.querySelector('div div').textContent=T(S.neu[1]);n.classList.remove('hide')}
+  else n.classList.add('hide');
+  draw(lv,false);
+  $('opts').innerHTML=S.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.html}</button>`).join('');
+  $('opts').style.gridTemplateColumns=S.opts.length===2?'repeat(2,minmax(0,1fr))':'';
+  $('res').classList.add('hide');
+  $('hint').textContent=S.hint;$('hint').classList.add('hide');$('hintBtn').textContent=T('hintShow');
+  window.scrollTo(0,0);
+}
+function answer(i){
+  if(done)return;
+  const o=S.opts[i],ok=close(o.v,S.ans);
+  document.querySelectorAll('.opt').forEach((b,k)=>{if(k===i)b.classList.add(ok?'right':'wrong')});
+  let text=ok?S.win:T('badHint');
+  if(ok){draw(CUR,true);if(endless)text+='\n\n'+T('enWin',{n:E})}
+  $('rTitle').textContent=ok?T('ok'):T('bad');$('rTitle').className=ok?'ok':'bad';
+  $('rText').textContent=text;
+  $('rCalc').textContent=S.calc;$('rCalc').classList.toggle('hide',!ok);
+  const last=!endless&&L===LEVELS.length-1;
+  $('next').classList.toggle('hide',!ok);
+  $('next').textContent=endless?T('enNext'):last?T('allDone'):T('next',{n:L+2});
+  $('again').textContent=T('again');$('again').classList.toggle('hide',ok);
+  if(ok)done=true;
+  $('res').classList.remove('hide');$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.i)});
+$('again').addEventListener('click',()=>show(CUR));
+// ---------- Generator ----------
+function genStrom(n){
+  const R=rng(n*69621+5),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pk=a=>a[Math.floor(R()*a.length)];
+  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const r2=x=>Math.round(x*100)/100;
+  const types=['energy'];if(n>=3)types.push('cost');if(n>=5)types.push('fuse');if(n>=7)types.push('standby','most');if(n>=9)types.push('cmp');if(n>=11)types.push('time');
+  const ty=n<=2?'energy':pk(types);
+  const pack=(ans,c)=>{const o=[...new Set(c.map(r2))].filter(v=>v>0&&!close(v,ans));if(o.length<2)return null;return shuf([r2(ans),...shuf(o).slice(0,2)])};
+  const W=k=>DEV[k].W;
+  for(let t=0;t<300;t++){
+    if(ty==='energy'){const d=pk(Object.keys(DEV)),h=pk(W(d)>=700?[0.1,0.25,0.5,1]:[1,2,3,4,5,8]);const a=W(d)*h/1000;const o=pack(a,[a*10,a/10,W(d)*h]);if(o)return{type:ty,d,W:W(d),h,opts:o}}
+    if(ty==='cost'){const d=pk(['tv','led','dryer','heater','pc','console','laptop','kettle','phone']),h=pk(W(d)>=700?[0.1,0.25,0.5,1,2]:[1,2,3,4,6]),days=pk([30,365]);
+      const a=r2(W(d)*h*days/1000*PRICE);if(a<0.5)continue;const o=pack(a,[a*10,a/10,W(d)*h*days/1000]);if(o)return{type:ty,d,W:W(d),h,days,opts:o}}
+    if(ty==='standby'){const d=pk(['tv','console','router','pc','micro']),w=pk([1,2,3,5,8,10,15]);const a=r2(w*8760/1000*PRICE);const o=pack(a,[a/10,a*10,w*24*PRICE]);if(o)return{type:ty,d,W:w,opts:o}}
+    if(ty==='cmp'){const a0=pk([40,60,75,100]),b=pk([5,6,8,10,12]),h=pk([1,2,3,4,5]);const a=r2((a0-b)*h*365/1000*PRICE);const o=pack(a,[a/10,a0*h*365/1000*PRICE,(a0-b)*h*PRICE]);if(o)return{type:ty,a:a0,b,h,opts:o}}
+    if(ty==='most'){const ks=shuf(Object.keys(DEV)).slice(0,3);const devs=ks.map(k=>{const always=['fridge','router'].includes(k);return[k,W(k),always?24:pk(W(k)>=700?[0.1,0.25,0.5,1]:[1,2,3,5])]});
+      const y=devs.map(([,w,h])=>w*h);const s=[...y].sort((a,b)=>b-a);if(s[0]<s[1]*1.25)continue;return{type:ty,devs}}
+    if(ty==='fuse'){const k=ri(2,4),ks=shuf(Object.keys(DEV)).slice(0,k);const devs=ks.map(x=>[x,W(x)]);const A=devs.reduce((a,d)=>a+d[1],0)/230;if(Math.abs(A-16)<1)continue;if(k>3)continue;return{type:ty,devs}}
+    if(ty==='time'){const Eh=pk([10,20,30,40,50,60,100]),w=pk([5,10,18,20,25,30,45,60,65]);const a=Eh/w;if(Math.round(a*60)!==a*60||a<0.25)continue;const o=pack(a,[a*2,a/2,Eh*w/100,Eh-w].filter(v=>v>0));if(o)return{type:ty,E:Eh,W:w,opts:o}}
+  }
+  return {...LEVELS[0]};
+}
+// ---------- Ablauf ----------
+function load(i){L=i;try{localStorage.setItem('stromLevel',L)}catch(e){}
+  $('lTag').textContent=T('lvlOf',{a:L+1,b:LEVELS.length});
+  $('dots').innerHTML=LEVELS.map((_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
+  show(LEVELS[L])}
+function loadEndless(n){E=n;try{localStorage.setItem('stromEndless',E)}catch(e){}
+  $('lTag').textContent=T('enTag',{n});show(genStrom(n))}
+function setMode(en){endless=en;$('mLv').setAttribute('aria-pressed',!en);$('mEn').setAttribute('aria-pressed',en);$('dots').classList.toggle('hide',en);en?loadEndless(E):load(L)}
+$('next').addEventListener('click',()=>{if(endless)loadEndless(E+1);else if(L<LEVELS.length-1)load(L+1);else setMode(true)});
+$('mLv').addEventListener('click',()=>setMode(false));$('mEn').addEventListener('click',()=>setMode(true));
+$('hintBtn').addEventListener('click',()=>{const h=$('hint');h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?T('hintShow'):T('hintHide')});
+$('dots').addEventListener('click',e=>{const s=[...$('dots').children].indexOf(e.target);if(s>=0)load(s)});
+$('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');setMode(endless)});
+$('ic1').innerHTML=`<g transform="translate(6 2)">${ICON.kettle}</g>`;
+$('ic2').innerHTML=`<rect x="4" y="8" width="48" height="32" rx="5" fill="var(--hub)"/><rect x="9" y="13" width="38" height="14" rx="2" fill="#0e1a12"/><text x="44" y="24" text-anchor="end" font-family="monospace" font-size="10" fill="#4fd189">0042</text>`;
+$('ic3').innerHTML=`<rect x="10" y="6" width="36" height="36" rx="5" fill="var(--steel2)"/><rect x="22" y="12" width="12" height="24" rx="2" fill="#f4f1ea"/><rect x="25" y="14" width="6" height="9" rx="1" fill="var(--hub)"/>`;
+window.__strom={genStrom,setup,get S(){return S}};
+}
+</script>
+</body>
+</html>
