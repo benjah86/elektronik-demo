@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elektronik Level 1</title>
+<title>Elektronik</title>
+<script src="../lang.js?v=5"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +45,10 @@ p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
 .dots{display:flex;gap:6px;margin-bottom:12px}.dots span{flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots .done{background:var(--ok)}.dots .now{background:var(--cu)}
 .calc{white-space:pre;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px;overflow-x:auto}
 .hide{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.back{color:var(--mut);font-size:14px;text-decoration:none;padding:8px 0}
+.lang{display:flex;gap:4px}.lang button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13px Inter,sans-serif;border-radius:9px;min-width:42px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}.lang button:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 16px}
 .seg button{appearance:none;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;padding:4px}
 .seg button.sel{border-color:var(--cu);background:color-mix(in srgb,var(--cu) 14%,var(--bg))}
@@ -65,27 +70,27 @@ textarea:focus-visible,input:focus-visible,.seg button:focus-visible{outline:3px
 </head>
 <body>
 <div class="wrap">
-<a href="../" style="display:inline-block;color:var(--mut);font-size:14px;text-decoration:none;margin-bottom:10px;padding:6px 0">← Alle Themen</a>
+<div class="top"><a href="../?v=5" class="back" data-t="back">← Alle Themen</a><div class="lang" id="lang"></div></div>
 
 <section id="intro">
-  <p class="tag">Elektronik · Kurz-Info</p>
-  <h1>Drei Bauteile, ein Ziel: Licht</h1>
-  <p class="mut">Lies kurz durch, dann baust du deine erste Schaltung.</p>
+  <p class="tag" data-t="introTag">Elektronik · Kurz-Info</p>
+  <h1 data-t="introH">Drei Bauteile, ein Ziel: Licht</h1>
+  <p class="mut" data-t="introSub">Lies kurz durch, dann baust du deine erste Schaltung.</p>
   <div class="info">
     <div class="row">
       <svg viewBox="0 0 56 40"><rect x="4" y="8" width="44" height="24" rx="4" fill="#2b2b2b"/><rect x="48" y="15" width="5" height="10" rx="1" fill="#888"/><rect x="4" y="8" width="16" height="24" rx="4" fill="var(--cu)"/><text x="30" y="25" font-size="10" fill="#fff" font-family="Inter" font-weight="600">9V</text></svg>
-      <div><b>Batterie</b>Liefert die Spannung, also den „Druck“, der den Strom durch die Schaltung schiebt. Gemessen in Volt (V).</div>
+      <div data-t="iBat"><b>Batterie</b>Liefert die Spannung, also den „Druck“, der den Strom durch die Schaltung schiebt. Gemessen in Volt (V).</div>
     </div>
     <div class="row">
       <svg viewBox="0 0 56 40"><line x1="0" y1="20" x2="56" y2="20" stroke="#999" stroke-width="2"/><rect x="12" y="12" width="32" height="16" rx="7" fill="#e8d3a8"/><rect x="18" y="12" width="3" height="16" fill="#e67e22"/><rect x="24" y="12" width="3" height="16" fill="#e67e22"/><rect x="30" y="12" width="3" height="16" fill="#8b4513"/><rect x="38" y="12" width="2" height="16" fill="#c9a227"/></svg>
-      <div><b>Widerstand</b>Bremst den Strom. Je größer der Wert in Ohm (Ω), desto weniger Strom fließt.</div>
+      <div data-t="iRes"><b>Widerstand</b>Bremst den Strom. Je größer der Wert in Ohm (Ω), desto weniger Strom fließt.</div>
     </div>
     <div class="row">
       <svg viewBox="0 0 56 40"><path d="M18 30V16a10 10 0 0 1 20 0v14z" fill="var(--led)"/><rect x="15" y="29" width="26" height="4" rx="1" fill="var(--led)"/><line x1="23" y1="33" x2="23" y2="40" stroke="#999" stroke-width="2"/><line x1="33" y1="33" x2="33" y2="40" stroke="#999" stroke-width="2"/></svg>
-      <div><b>LED</b>Leuchtet, wenn Strom durchfließt. Sie braucht etwa 2 V und verträgt nur wenig Strom (ca. 20 mA). Zu viel – und sie brennt durch.</div>
+      <div data-t="iLed"><b>LED</b>Leuchtet, wenn Strom durchfließt. Sie braucht etwa 2 V und verträgt nur wenig Strom (ca. 20 mA). Zu viel – und sie brennt durch.</div>
     </div>
   </div>
-  <button class="btn pri" id="go">Los geht's</button>
+  <button class="btn pri" id="go" data-t="go">Los geht's</button>
 </section>
 
 <section id="level" class="hide">
@@ -126,135 +131,300 @@ textarea:focus-visible,input:focus-visible,.seg button:focus-visible{outline:3px
   <div class="card res hide" id="res-card">
     <h2 id="rTitle"></h2>
     <div class="meter" id="meter"><div class="needle" id="needle"></div><div class="needle hide" id="needle2" style="background:#2d7bff"></div></div>
-    <div class="scale"><span>0 mA</span><span>30 mA (Maximum)</span><span>50 mA</span></div>
+    <div class="scale"><span>0 mA</span><span data-t="scaleMax">30 mA (Maximum)</span><span>50 mA</span></div>
     <p id="rText"></p>
     <div class="calc" id="rCalc"></div>
     <button class="btn pri hide" id="next">Weiter</button>
     <button class="btn sec" id="again">Nochmal versuchen</button>
   </div>
 
-  <button class="btn sec" id="hintBtn">Tipp anzeigen</button>
+  <button class="btn sec" id="hintBtn" data-t="hintShow">Tipp anzeigen</button>
   <div class="card hide" id="hint"></div>
-  <button class="btn sec" id="fbBtn">Feedback geben</button>
+  <button class="btn sec" id="fbBtn" data-t="fbBtn">Feedback geben</button>
 </div>
 
 <section class="wrap hide" id="fb">
-  <p class="tag">Testphase</p>
-  <h1>Wie war's?</h1>
-  <p class="mut">Dein Feedback hilft, das Spiel besser zu machen. Dauert eine Minute.</p>
+  <p class="tag" data-t="fbTag">Testphase</p>
+  <h1 data-t="fbH">Wie war's?</h1>
+  <p class="mut" data-t="fbSub">Dein Feedback hilft, das Spiel besser zu machen. Dauert eine Minute.</p>
   <div class="card">
-    <b>Wie schwer war es?</b>
-    <div class="seg" data-q="diff"><button>Zu leicht</button><button>Genau richtig</button><button>Zu schwer</button></div>
-    <b>Wie viel Spaß hat es gemacht?</b>
-    <div class="seg" data-q="fun"><button>Langweilig</button><button>Geht so</button><button>Macht Spaß</button></div>
-    <label for="fbText"><b>Was war unklar, oder wo bist du hängen geblieben?</b></label>
-    <textarea id="fbText" rows="4" placeholder="z. B. Level 3 habe ich nicht verstanden, weil …"></textarea>
-    <label for="fbName"><b>Dein Name</b> <span class="mut">(freiwillig)</span></label>
+    <b data-t="qDiff">Wie schwer war es?</b>
+    <div class="seg" data-q="diff"><button data-t="d1">Zu leicht</button><button data-t="d2">Genau richtig</button><button data-t="d3">Zu schwer</button></div>
+    <b data-t="qFun">Wie viel Spaß hat es gemacht?</b>
+    <div class="seg" data-q="fun"><button data-t="f1">Langweilig</button><button data-t="f2">Geht so</button><button data-t="f3">Macht Spaß</button></div>
+    <label for="fbText"><b data-t="qText">Was war unklar, oder wo bist du hängen geblieben?</b></label>
+    <textarea id="fbText" rows="4" placeholder="z. B. Level 3 habe ich nicht verstanden, weil …" data-tp="phText"></textarea>
+    <label for="fbName" data-t="qName"><b>Dein Name</b> <span class="mut">(freiwillig)</span></label>
     <input id="fbName" type="text" autocomplete="given-name">
-    <p class="mut">Im Text steht auch, wie viele Versuche du pro Level gebraucht hast und ob du den Tipp benutzt hast.</p>
-    <button class="btn pri" id="fbSend">Weiter</button>
+    <p class="mut" data-t="fbNote">Im Text steht auch, wie viele Versuche du pro Level gebraucht hast und ob du den Tipp benutzt hast.</p>
+    <button class="btn pri" id="fbSend" data-t="fbSend">Weiter</button>
   </div>
   <div class="card hide" id="fbDone">
-    <h2>Danke! Jetzt nur noch abschicken</h2>
-    <p>Schick den Text an die Person, die dir den Link gegeben hat.</p>
+    <h2 data-t="fbDoneH">Danke! Jetzt nur noch abschicken</h2>
+    <p data-t="fbDoneP">Schick den Text an die Person, die dir den Link gegeben hat.</p>
     <div class="calc" id="fbCopyTxt" style="white-space:pre-wrap"></div>
-    <a class="btn pri" id="fbWa" href="#" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Per WhatsApp senden</a>
-    <button class="btn sec" id="fbCopy">Text kopieren</button>
+    <a class="btn pri" id="fbWa" href="#" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none" data-t="fbWa">Per WhatsApp senden</a>
+    <button class="btn sec" id="fbCopy" data-t="fbCopy">Text kopieren</button>
   </div>
-  <button class="btn sec" id="fbBack">Zurück zum Spiel</button>
+  <button class="btn sec" id="fbBack" data-t="fbBack">Zurück zum Spiel</button>
 </section>
 
 <script>
 {
+const t3=(de,pl,en)=>({de,pl,en});
+// ---------- feste Texte der Seite ----------
+const UI={
+ pageTitle:t3('Elektronik','Elektronika','Electronics'),
+ back:t3('← Alle Themen','← Wszystkie tematy','← All topics'),
+ introTag:t3('Elektronik · Kurz-Info','Elektronika · Krótko na start','Electronics · Quick intro'),
+ introH:t3('Drei Bauteile, ein Ziel: Licht','Trzy elementy, jeden cel: światło','Three parts, one goal: light'),
+ introSub:t3('Lies kurz durch, dann baust du deine erste Schaltung.','Przeczytaj krótko, a potem zbudujesz swój pierwszy obwód.','Have a quick read, then build your first circuit.'),
+ iBat:t3('<b>Batterie</b>Liefert die Spannung, also den „Druck“, der den Strom durch die Schaltung schiebt. Gemessen in Volt (V).',
+  '<b>Bateria</b>Daje napięcie, czyli „ciśnienie”, które pcha prąd przez obwód. Mierzy się je w woltach (V).',
+  '<b>Battery</b>Supplies the voltage – the “pressure” that pushes current around the circuit. Measured in volts (V).'),
+ iRes:t3('<b>Widerstand</b>Bremst den Strom. Je größer der Wert in Ohm (Ω), desto weniger Strom fließt.',
+  '<b>Rezystor</b>Hamuje prąd. Im większa wartość w omach (Ω), tym mniejszy prąd płynie.',
+  '<b>Resistor</b>Slows the current down. The higher its value in ohms (Ω), the less current flows.'),
+ iLed:t3('<b>LED</b>Leuchtet, wenn Strom durchfließt. Sie braucht etwa 2 V und verträgt nur wenig Strom (ca. 20 mA). Zu viel – und sie brennt durch.',
+  '<b>Dioda LED</b>Świeci, gdy płynie przez nią prąd. Potrzebuje około 2 V i znosi tylko mały prąd (ok. 20 mA). Za dużo – i się przepali.',
+  '<b>LED</b>Lights up when current flows through it. It needs about 2 V and only handles a small current (about 20 mA). Too much – and it burns out.'),
+ go:t3("Los geht's",'Zaczynamy',"Let's go"),
+ scaleMax:t3('30 mA (Maximum)','30 mA (maksimum)','30 mA (maximum)'),
+ hintShow:t3('Tipp anzeigen','Pokaż podpowiedź','Show hint'),
+ hintHide:t3('Tipp ausblenden','Ukryj podpowiedź','Hide hint'),
+ fbBtn:t3('Feedback geben','Daj opinię','Give feedback'),
+ fbDone:t3('Fertig! Jetzt Feedback geben','Gotowe! Teraz daj opinię','Done! Now give feedback'),
+ fbTag:t3('Testphase','Faza testów','Test phase'),
+ fbH:t3("Wie war's?",'Jak było?','How was it?'),
+ fbSub:t3('Dein Feedback hilft, das Spiel besser zu machen. Dauert eine Minute.','Twoja opinia pomoże ulepszyć grę. Zajmie minutę.','Your feedback helps make the game better. It takes a minute.'),
+ qDiff:t3('Wie schwer war es?','Jak trudne to było?','How hard was it?'),
+ d1:t3('Zu leicht','Za łatwe','Too easy'),d2:t3('Genau richtig','W sam raz','Just right'),d3:t3('Zu schwer','Za trudne','Too hard'),
+ qFun:t3('Wie viel Spaß hat es gemacht?','Ile było zabawy?','How much fun was it?'),
+ f1:t3('Langweilig','Nudne','Boring'),f2:t3('Geht so','Takie sobie','So-so'),f3:t3('Macht Spaß','Fajne','Fun'),
+ qText:t3('Was war unklar, oder wo bist du hängen geblieben?','Co było niejasne albo gdzie utknąłeś?','What was unclear, or where did you get stuck?'),
+ phText:t3('z. B. Level 3 habe ich nicht verstanden, weil …','np. Nie zrozumiałem poziomu 3, bo …','e.g. I didn’t get level 3 because …'),
+ qName:t3('<b>Dein Name</b> <span class="mut">(freiwillig)</span>','<b>Twoje imię</b> <span class="mut">(opcjonalnie)</span>','<b>Your name</b> <span class="mut">(optional)</span>'),
+ fbNote:t3('Im Text steht auch, wie viele Versuche du pro Level gebraucht hast und ob du den Tipp benutzt hast.','W tekście jest też, ile prób potrzebowałeś na każdy poziom i czy użyłeś podpowiedzi.','The text also shows how many tries you needed per level and whether you used the hint.'),
+ fbSend:t3('Weiter','Dalej','Continue'),
+ fbDoneH:t3('Danke! Jetzt nur noch abschicken','Dzięki! Teraz tylko wyślij','Thanks! Now just send it'),
+ fbDoneP:t3('Schick den Text an die Person, die dir den Link gegeben hat.','Wyślij tekst osobie, która dała ci link.','Send the text to the person who gave you the link.'),
+ fbWa:t3('Per WhatsApp senden','Wyślij przez WhatsApp','Send via WhatsApp'),
+ fbCopy:t3('Text kopieren','Kopiuj tekst','Copy text'),
+ fbCopied:t3('Kopiert!','Skopiowano!','Copied!'),
+ fbCopyFail:t3('Bitte Text markieren und kopieren','Zaznacz tekst i skopiuj go','Please select and copy the text'),
+ fbBack:t3('Zurück zum Spiel','Wróć do gry','Back to the game'),
+ lvlOf:t3('Level {a} von {b}','Poziom {a} z {b}','Level {a} of {b}'),
+ next:t3('Weiter zu Level {n}','Dalej do poziomu {n}','On to level {n}'),
+ allDone:t3('Alle {n} Level geschafft!','Wszystkie {n} poziomów zaliczone!','All {n} levels done!'),
+ again:t3('Nochmal versuchen','Spróbuj jeszcze raz','Try again'),
+ replay:t3('Nochmal spielen','Zagraj jeszcze raz','Play again'),
+ powerOn:t3('Strom an ⚡','Włącz prąd ⚡','Power on ⚡'),
+ flip:t3('Schalter umlegen','Przełącz włącznik','Flip the switch'),
+ resQ:t3('Widerstand?','Rezystor?','Resistor?'),
+ swLbl:t3('Schalter','Włącznik','Switch'),
+ pickPlan:t3('Wähle unten einen Bauplan','Wybierz poniżej schemat','Pick a plan below'),
+ // Ergebnisse
+ tBurn:t3('Puff – die LED ist durchgebrannt','Puf – dioda się przepaliła','Poof – the LED burnt out'),
+ xBurn:t3('Der Widerstand ist zu klein. {m} mA sind mehr als die 30 mA, die die LED aushält.','Rezystor jest za mały. {m} mA to więcej niż 30 mA, które wytrzyma dioda.','The resistor is too small. {m} mA is more than the 30 mA the LED can take.'),
+ tWin:t3('Geschafft! Die LED leuchtet sicher','Udało się! Dioda świeci bezpiecznie','Done! The LED shines safely'),
+ tWinMax:t3('Geschafft! Maximal hell und sicher','Udało się! Maksymalnie jasno i bezpiecznie','Done! As bright as possible and safe'),
+ tMidBright:t3('Gut – aber noch nicht extra hell','Dobrze – ale jeszcze nie ekstra jasno','Good – but not extra bright yet'),
+ tMid:t3('Fast – noch etwas zu dunkel','Prawie – jeszcze trochę za ciemno','Almost – still a bit too dim'),
+ tDim:t3('Kaum zu sehen – zu wenig Strom','Ledwo widać – za mały prąd','Barely visible – too little current'),
+ xDim:t3('Der Widerstand ist viel zu groß. Er bremst den Strom so stark, dass die LED nur schwach glimmt.','Rezystor jest dużo za duży. Hamuje prąd tak mocno, że dioda ledwo się żarzy.','The resistor is far too big. It slows the current so much that the LED only glows faintly.'),
+ tBothWin:t3('Geschafft! Beide LEDs leuchten richtig','Udało się! Obie diody świecą prawidłowo','Done! Both LEDs shine correctly'),
+ tNotYet:t3('Noch nicht ganz','Jeszcze nie całkiem','Not quite yet'),
+ tDone:t3('Geschafft!','Udało się!','Done!'),
+ tHot:t3('Zu hell – das hält nicht lange','Za jasno – długo nie wytrzyma','Too bright – it won’t last long'),
+ tNone:t3('Bleibt dunkel','Zostaje ciemno','Stays dark'),
+ // Rechnungen
+ cI:t3('I = {u} V ÷ {r} Ω = {m} mA','I = {u} V ÷ {r} Ω = {m} mA','I = {u} V ÷ {r} Ω = {m} mA'),
+ cUres:t3('U am Widerstand = {v} V − {led} V = {u} V','U na rezystorze = {v} V − {led} V = {u} V','U across resistor = {v} V − {led} V = {u} V'),
+ cNoRest:t3('Kein Spannungsrest → kein Strom','Brak reszty napięcia → brak prądu','No voltage left → no current'),
+ cNeed:t3('LEDs brauchen {n} × {f} V = {s} V\nDie Batterie hat nur {v} V → kein Strom','Diody potrzebują {n} × {f} V = {s} V\nBateria ma tylko {v} V → brak prądu','The LEDs need {n} × {f} V = {s} V\nThe battery only has {v} V → no current'),
+ cTotal:t3('I gesamt = {u} V ÷ {r} Ω = {t} mA\nPro LED: {t} mA ÷ {n} = {m} mA','I całkowite = {u} V ÷ {r} Ω = {t} mA\nNa diodę: {t} mA ÷ {n} = {m} mA','Total I = {u} V ÷ {r} Ω = {t} mA\nPer LED: {t} mA ÷ {n} = {m} mA'),
+ cEach:t3('Pro LED: I = {u} V ÷ {r} Ω = {m} mA','Na diodę: I = {u} V ÷ {r} Ω = {m} mA','Per LED: I = {u} V ÷ {r} Ω = {m} mA'),
+ // Feedback-Text
+ fbHead:t3('Feedback Elektronik-Demo','Opinia o demie Elektronika','Feedback electronics demo'),
+ fbFrom:t3(' von {n}',' od {n}',' from {n}'),
+ fbDiff:t3('Schwierigkeit','Trudność','Difficulty'),fbFun:t3('Spaß','Zabawa','Fun'),fbCom:t3('Kommentar','Komentarz','Comment'),
+ fbTries:t3('Level {k}: {v} Versuch(e)','Poziom {k}: {v} prób(y)','Level {k}: {v} attempt(s)'),
+ fbHint:t3(', Tipp benutzt',', użyta podpowiedź',', hint used'),
+ fbFail:t3(', nicht geschafft',', nie ukończony',', not solved'),
+};
+const T=(k,v={})=>tr(UI[k]).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+// Kurzmeldung pro LED (einzeln / mehrere)
+const MSG={
+ burn:t3(['ist durchgebrannt – der Widerstand ist zu klein','sind durchgebrannt – der Widerstand ist zu klein'],['przepaliła się – rezystor jest za mały','przepaliły się – rezystor jest za mały'],['burnt out – the resistor is too small','burnt out – the resistor is too small']),
+ hot:t3(['leuchtet, aber zu hell – direkt an der 30-mA-Grenze, das hält sie nicht lange aus','leuchten, aber zu hell – direkt an der 30-mA-Grenze'],['świeci, ale za jasno – tuż przy granicy 30 mA, długo tego nie wytrzyma','świecą, ale za jasno – tuż przy granicy 30 mA'],['shines, but too brightly – right at the 30 mA limit, it won’t last','shine, but too brightly – right at the 30 mA limit']),
+ win:t3(['leuchtet perfekt und sicher','leuchten perfekt und sicher'],['świeci idealnie i bezpiecznie','świecą idealnie i bezpiecznie'],['shines perfectly and safely','shine perfectly and safely']),
+ mid:t3(['etwas zu dunkel','etwas zu dunkel'],['trochę za ciemno','trochę za ciemno'],['a bit too dim','a bit too dim']),
+ dim:t3(['zu dunkel – der Widerstand ist zu groß','zu dunkel – der Widerstand ist zu groß'],['za ciemno – rezystor jest za duży','za ciemno – rezystor jest za duży'],['too dim – the resistor is too big','too dim – the resistor is too big']),
+ none:t3(['leuchtet nicht – die Spannung reicht nicht für LED und Widerstand','leuchten nicht – die Spannung reicht nicht für LEDs und Widerstand'],['nie świeci – napięcia nie starczy na diodę i rezystor','nie świecą – napięcia nie starczy na diody i rezystor'],['doesn’t light – not enough voltage for LED and resistor','don’t light – not enough voltage for LEDs and resistor'])
+};
+const msg=(st,n)=>tr(MSG[st])[n>1?1:0];
+const WHO=t3(['Die LED','Alle {n} LEDs'],['Dioda','Wszystkie diody ({n})'],['The LED','All {n} LEDs']);
+const COLN={red:t3('Rot','Czerwona','Red'),blue:t3('Blau','Niebieska','Blue')};
+
 const COL={0:'#111',1:'#8b4513',2:'#c0392b',3:'#e67e22',4:'#f1c40f',5:'#27ae60',6:'#2e6fd8',7:'#8e44ad',8:'#888',9:'#eee'};
 const bandsOf=r=>{let e=0;while(r>=100){r/=10;e++}r=Math.round(r);return[Math.floor(r/10),r%10,e]};
-const RED={name:'rot',Vf:2,col:'#ff2d3a',lite:'#ff8a92',on:'#ff2d3a'};
-const WHITE={name:'weiß',Vf:3,col:'#8cc4ff',lite:'#dfe6ee',on:'#ffffff'};
+const RED={Vf:2,col:'#ff2d3a',lite:'#ff8a92',on:'#ff2d3a'};
+const WHITE={Vf:3,col:'#8cc4ff',lite:'#dfe6ee',on:'#ffffff'};
 const rOpt=(r,spec)=>({r,b:bandsOf(r),spec:{...spec,R:r}});
 const MAX=30; // LED-Datenblatt: absolutes Maximum
+const calcBox=s=>`<div class="calc">${s}</div>`;
 const LEVELS=[
- {title:'Bring die LED sicher zum Leuchten',
-  text:'Die Batterie hat <b>9 V</b>, die rote LED braucht <b>2 V</b> und ungefähr <b>20 mA</b>. Welcher Widerstand passt?',
+ {title:t3('Bring die LED sicher zum Leuchten','Zapal diodę bezpiecznie','Light the LED safely'),
+  text:t3('Die Batterie hat <b>9 V</b>, die rote LED braucht <b>2 V</b> und ungefähr <b>20 mA</b>. Welcher Widerstand passt?',
+   'Bateria ma <b>9 V</b>, czerwona dioda potrzebuje <b>2 V</b> i około <b>20 mA</b>. Który rezystor pasuje?',
+   'The battery has <b>9 V</b>, the red LED needs <b>2 V</b> and about <b>20 mA</b>. Which resistor fits?'),
   parts:[{r:47,b:[4,7,0]},{r:330,b:[3,3,1]},{r:10000,b:[1,0,3]}],
   good:15,
-  win:'330 Ω liegt ganz nah an den berechneten 350 Ω. Der Strom ist knapp über 20 mA – genau richtig für die LED.',
-  hint:'<b>So rechnest du:</b><p>Am Widerstand muss die Spannung „weg“, die die LED nicht braucht: 9 V − 2 V = 7 V.</p><div class="calc">R = U ÷ I = 7 V ÷ 0,020 A = 350 Ω</div><p class="mut">Nimm den Wert, der am nächsten dran ist.</p>'},
- {title:'Extra hell – aber nicht durchbrennen',
-  text:'Gleiche Schaltung, aber jetzt soll die LED so <b>hell wie möglich</b> leuchten. Mehr Strom heißt heller. Laut Datenblatt hält sie aber höchstens <b>30 mA</b> aus.',
+  win:t3('330 Ω liegt ganz nah an den berechneten 350 Ω. Der Strom ist knapp über 20 mA – genau richtig für die LED.',
+   '330 Ω jest bardzo blisko wyliczonych 350 Ω. Prąd to niewiele ponad 20 mA – w sam raz dla diody.',
+   '330 Ω is very close to the calculated 350 Ω. The current is just over 20 mA – exactly right for the LED.'),
+  hint:t3('<b>So rechnest du:</b><p>Am Widerstand muss die Spannung „weg“, die die LED nicht braucht: 9 V − 2 V = 7 V.</p>'+calcBox('R = U ÷ I = 7 V ÷ 0,020 A = 350 Ω')+'<p class="mut">Nimm den Wert, der am nächsten dran ist.</p>',
+   '<b>Jak liczyć:</b><p>Na rezystorze musi „zostać” napięcie, którego dioda nie potrzebuje: 9 V − 2 V = 7 V.</p>'+calcBox('R = U ÷ I = 7 V ÷ 0,020 A = 350 Ω')+'<p class="mut">Wybierz wartość, która jest najbliżej.</p>',
+   '<b>How to calculate:</b><p>The resistor has to take the voltage the LED doesn’t need: 9 V − 2 V = 7 V.</p>'+calcBox('R = U ÷ I = 7 V ÷ 0.020 A = 350 Ω')+'<p class="mut">Pick the closest value.</p>')},
+ {title:t3('Extra hell – aber nicht durchbrennen','Ekstra jasno – ale bez przepalenia','Extra bright – but don’t burn it'),
+  text:t3('Gleiche Schaltung, aber jetzt soll die LED so <b>hell wie möglich</b> leuchten. Mehr Strom heißt heller. Laut Datenblatt hält sie aber höchstens <b>30 mA</b> aus.',
+   'Ten sam obwód, ale teraz dioda ma świecić <b>jak najjaśniej</b>. Większy prąd to jaśniej. Według karty katalogowej wytrzyma jednak najwyżej <b>30 mA</b>.',
+   'Same circuit, but now the LED should shine <b>as brightly as possible</b>. More current means brighter. According to its datasheet it can take at most <b>30 mA</b>.'),
   parts:[{r:150,b:[1,5,1]},{r:270,b:[2,7,1]},{r:330,b:[3,3,1]},{r:1000,b:[1,0,2]}],
-  good:24,
-  ok:'Sie leuchtet sicher, aber nicht extra hell. Es geht noch mehr Strom, ohne über 30 mA zu kommen.',
-  win:'270 Ω ist der kleinste Widerstand, der die LED noch unter 30 mA hält. Kleiner wäre zu viel, größer wäre dunkler.',
-  hint:'<b>So rechnest du:</b><p>Suche den <i>kleinsten</i> erlaubten Widerstand, also den bei 30 mA:</p><div class="calc">R = 7 V ÷ 0,030 A ≈ 233 Ω</div><p class="mut">Darunter brennt sie durch. Nimm den nächstgrößeren Wert.</p>'},
- {title:'Kombiniere zwei Widerstände',n:2,
-  text:'Ein 330-Ω-Widerstand ist gerade nicht da. Die LED soll wieder normal mit etwa <b>20 mA</b> leuchten. Wähle <b>zwei</b> Widerstände – in Reihe geschaltet werden ihre Werte einfach addiert.',
+  good:24,bright:1,
+  ok:t3('Sie leuchtet sicher, aber nicht extra hell. Es geht noch mehr Strom, ohne über 30 mA zu kommen.',
+   'Świeci bezpiecznie, ale nie ekstra jasno. Można dać więcej prądu, nie przekraczając 30 mA.',
+   'It shines safely, but not extra bright. You can push more current without going over 30 mA.'),
+  win:t3('270 Ω ist der kleinste Widerstand, der die LED noch unter 30 mA hält. Kleiner wäre zu viel, größer wäre dunkler.',
+   '270 Ω to najmniejszy rezystor, który trzyma diodę poniżej 30 mA. Mniejszy dałby za dużo, większy byłby ciemniejszy.',
+   '270 Ω is the smallest resistor that keeps the LED under 30 mA. Smaller would be too much, bigger would be dimmer.'),
+  hint:t3('<b>So rechnest du:</b><p>Suche den <i>kleinsten</i> erlaubten Widerstand, also den bei 30 mA:</p>'+calcBox('R = 7 V ÷ 0,030 A ≈ 233 Ω')+'<p class="mut">Darunter brennt sie durch. Nimm den nächstgrößeren Wert.</p>',
+   '<b>Jak liczyć:</b><p>Szukaj <i>najmniejszego</i> dozwolonego rezystora, czyli przy 30 mA:</p>'+calcBox('R = 7 V ÷ 0,030 A ≈ 233 Ω')+'<p class="mut">Poniżej tej wartości dioda się przepali. Weź następną większą wartość.</p>',
+   '<b>How to calculate:</b><p>Look for the <i>smallest</i> allowed resistor – the one at 30 mA:</p>'+calcBox('R = 7 V ÷ 0.030 A ≈ 233 Ω')+'<p class="mut">Below that it burns out. Take the next bigger value.</p>')},
+ {title:t3('Kombiniere zwei Widerstände','Połącz dwa rezystory','Combine two resistors'),n:2,
+  text:t3('Ein 330-Ω-Widerstand ist gerade nicht da. Die LED soll wieder normal mit etwa <b>20 mA</b> leuchten. Wähle <b>zwei</b> Widerstände – in Reihe geschaltet werden ihre Werte einfach addiert.',
+   'Nie ma akurat rezystora 330 Ω. Dioda ma znów świecić normalnie, przy około <b>20 mA</b>. Wybierz <b>dwa</b> rezystory – połączone szeregowo po prostu się sumują.',
+   'There’s no 330 Ω resistor at hand. The LED should shine normally again at about <b>20 mA</b>. Pick <b>two</b> resistors – in series their values simply add up.'),
   parts:[{r:100,b:[1,0,1]},{r:120,b:[1,2,1]},{r:220,b:[2,2,1]},{r:470,b:[4,7,1]}],
   good:18,
-  ok:'Die LED leuchtet, aber etwas zu schwach. Die Summe der beiden Widerstände ist noch ein bisschen zu groß.',
-  win:r=>r===340?'120 Ω + 220 Ω = 340 Ω – fast genau die berechneten 350 Ω. Perfekter Treffer!':'100 Ω + 220 Ω = 320 Ω liegt nah an 350 Ω und hält die LED sicher. Es gibt sogar eine Kombination, die noch genauer passt – findest du sie?',
-  hint:'<b>So rechnest du:</b><p>Du brauchst wieder etwa 350 Ω (7 V ÷ 0,020 A). In Reihe gilt:</p><div class="calc">R gesamt = R1 + R2</div><p class="mut">Probiere im Kopf aus, welche zwei Werte zusammen nah an 350 Ω kommen.</p>'},
- {title:'Neue Batterie, neue Rechnung',V:5,
-  text:'Jetzt hängt eine <b>5-V</b>-Batterie dran statt 9 V. Die LED braucht weiter <b>2 V</b> und etwa <b>20 mA</b>. Passt der 330-Ω-Widerstand von vorhin noch?',
+  ok:t3('Die LED leuchtet, aber etwas zu schwach. Die Summe der beiden Widerstände ist noch ein bisschen zu groß.',
+   'Dioda świeci, ale trochę za słabo. Suma obu rezystorów jest jeszcze trochę za duża.',
+   'The LED shines, but a bit too weakly. The sum of the two resistors is still a little too big.'),
+  win:r=>r===340?tr(t3('120 Ω + 220 Ω = 340 Ω – fast genau die berechneten 350 Ω. Perfekter Treffer!','120 Ω + 220 Ω = 340 Ω – prawie dokładnie wyliczone 350 Ω. Idealnie!','120 Ω + 220 Ω = 340 Ω – almost exactly the calculated 350 Ω. Perfect hit!'))
+   :tr(t3('100 Ω + 220 Ω = 320 Ω liegt nah an 350 Ω und hält die LED sicher. Es gibt sogar eine Kombination, die noch genauer passt – findest du sie?','100 Ω + 220 Ω = 320 Ω to blisko 350 Ω i dioda jest bezpieczna. Jest nawet kombinacja, która pasuje jeszcze lepiej – znajdziesz ją?','100 Ω + 220 Ω = 320 Ω is close to 350 Ω and keeps the LED safe. There’s an even closer combination – can you find it?')),
+  hint:t3('<b>So rechnest du:</b><p>Du brauchst wieder etwa 350 Ω (7 V ÷ 0,020 A). In Reihe gilt:</p>'+calcBox('R gesamt = R1 + R2')+'<p class="mut">Probiere im Kopf aus, welche zwei Werte zusammen nah an 350 Ω kommen.</p>',
+   '<b>Jak liczyć:</b><p>Znów potrzebujesz około 350 Ω (7 V ÷ 0,020 A). Szeregowo:</p>'+calcBox('R całkowite = R1 + R2')+'<p class="mut">Sprawdź w głowie, które dwie wartości razem dają blisko 350 Ω.</p>',
+   '<b>How to calculate:</b><p>You need about 350 Ω again (7 V ÷ 0.020 A). In series:</p>'+calcBox('R total = R1 + R2')+'<p class="mut">Try in your head which two values add up close to 350 Ω.</p>')},
+ {title:t3('Neue Batterie, neue Rechnung','Nowa bateria, nowe obliczenia','New battery, new maths'),V:5,
+  text:t3('Jetzt hängt eine <b>5-V</b>-Batterie dran statt 9 V. Die LED braucht weiter <b>2 V</b> und etwa <b>20 mA</b>. Passt der 330-Ω-Widerstand von vorhin noch?',
+   'Teraz zamiast 9 V podłączona jest bateria <b>5 V</b>. Dioda nadal potrzebuje <b>2 V</b> i około <b>20 mA</b>. Czy rezystor 330 Ω z poprzedniego zadania dalej pasuje?',
+   'Now a <b>5 V</b> battery is connected instead of 9 V. The LED still needs <b>2 V</b> and about <b>20 mA</b>. Does the 330 Ω resistor from before still fit?'),
   parts:[{r:47,b:[4,7,0]},{r:150,b:[1,5,1]},{r:330,b:[3,3,1]},{r:1000,b:[1,0,2]}],
   good:15,
-  win:'Bei 5 V bleiben nur 3 V für den Widerstand übrig. Deshalb reichen jetzt 150 Ω für genau 20 mA – der alte 330-Ω-Widerstand wäre zu dunkel.',
-  hint:'<b>So rechnest du:</b><p>Die LED braucht weiter 2 V. Am Widerstand bleiben also nur noch 5 V − 2 V = 3 V.</p><div class="calc">R = 3 V ÷ 0,020 A = 150 Ω</div><p class="mut">Weniger Spannung heißt: kleinerer Widerstand.</p>'},
- {title:'Zwei LEDs, zwei Widerstände',V:5,good:15,top:25,
-  par:[{name:'Rot',Vf:2,col:'#ff2d3a',lite:'#ff8a92'},{name:'Blau',Vf:3,col:'#2d7bff',lite:'#8ab4ff'}],
-  text:'Zwei LEDs nebeneinander an der 5-V-Batterie. Die <b>rote</b> braucht <b>2 V</b>, die <b>blaue</b> <b>3 V</b> – beide etwa <b>20 mA</b>. Jede bekommt ihren eigenen Widerstand: Tippe auf einen Steckplatz und wähle dann den Wert.',
+  win:t3('Bei 5 V bleiben nur 3 V für den Widerstand übrig. Deshalb reichen jetzt 150 Ω für genau 20 mA – der alte 330-Ω-Widerstand wäre zu dunkel.',
+   'Przy 5 V na rezystor zostają tylko 3 V. Dlatego teraz wystarczy 150 Ω dla dokładnie 20 mA – stary rezystor 330 Ω dałby za ciemno.',
+   'At 5 V only 3 V are left for the resistor. That’s why 150 Ω now gives exactly 20 mA – the old 330 Ω resistor would be too dim.'),
+  hint:t3('<b>So rechnest du:</b><p>Die LED braucht weiter 2 V. Am Widerstand bleiben also nur noch 5 V − 2 V = 3 V.</p>'+calcBox('R = 3 V ÷ 0,020 A = 150 Ω')+'<p class="mut">Weniger Spannung heißt: kleinerer Widerstand.</p>',
+   '<b>Jak liczyć:</b><p>Dioda nadal potrzebuje 2 V. Na rezystorze zostaje więc tylko 5 V − 2 V = 3 V.</p>'+calcBox('R = 3 V ÷ 0,020 A = 150 Ω')+'<p class="mut">Mniejsze napięcie oznacza mniejszy rezystor.</p>',
+   '<b>How to calculate:</b><p>The LED still needs 2 V. So only 5 V − 2 V = 3 V are left for the resistor.</p>'+calcBox('R = 3 V ÷ 0.020 A = 150 Ω')+'<p class="mut">Less voltage means a smaller resistor.</p>')},
+ {title:t3('Zwei LEDs, zwei Widerstände','Dwie diody, dwa rezystory','Two LEDs, two resistors'),V:5,good:15,top:25,
+  par:[{name:COLN.red,Vf:2,col:'#ff2d3a',lite:'#ff8a92'},{name:COLN.blue,Vf:3,col:'#2d7bff',lite:'#8ab4ff'}],
+  text:t3('Zwei LEDs nebeneinander an der 5-V-Batterie. Die <b>rote</b> braucht <b>2 V</b>, die <b>blaue</b> <b>3 V</b> – beide etwa <b>20 mA</b>. Jede bekommt ihren eigenen Widerstand: Tippe auf einen Steckplatz und wähle dann den Wert.',
+   'Dwie diody obok siebie przy baterii 5 V. <b>Czerwona</b> potrzebuje <b>2 V</b>, <b>niebieska</b> <b>3 V</b> – obie około <b>20 mA</b>. Każda dostaje własny rezystor: dotknij gniazda i wybierz wartość.',
+   'Two LEDs side by side on the 5 V battery. The <b>red</b> one needs <b>2 V</b>, the <b>blue</b> one <b>3 V</b> – both about <b>20 mA</b>. Each gets its own resistor: tap a slot, then pick the value.'),
   parts:[{r:47,b:[4,7,0]},{r:100,b:[1,0,1]},{r:150,b:[1,5,1]},{r:330,b:[3,3,1]}],
-  win:'Jede LED braucht eine andere Spannung. Deshalb bleibt an jedem Widerstand etwas anderes übrig – und jede LED braucht ihren eigenen Wert.',
-  hint:'<b>So rechnest du:</b><p>Rechne jede LED für sich:</p><div class="calc">Rot:  5 V − 2 V = 3 V → 3 V ÷ 0,020 A = 150 Ω\nBlau: 5 V − 3 V = 2 V → 2 V ÷ 0,020 A = 100 Ω</div><p class="mut">Gleiche Batterie, aber unterschiedliche LEDs – also unterschiedliche Widerstände.</p>'},
- {gen:1,sw:1,title:'Neu: der Schalter',good:15,
-  text:'Ein Schalter öffnet oder schließt den Stromkreis – nur wenn er <b>zu</b> ist, kann Strom fließen. Wähle den Widerstand für die rote LED an <b>9 V</b> und leg dann den Schalter um.',
+  win:t3('Jede LED braucht eine andere Spannung. Deshalb bleibt an jedem Widerstand etwas anderes übrig – und jede LED braucht ihren eigenen Wert.',
+   'Każda dioda potrzebuje innego napięcia. Dlatego na każdym rezystorze zostaje coś innego – i każda dioda potrzebuje własnej wartości.',
+   'Each LED needs a different voltage. So a different amount is left over at each resistor – and each LED needs its own value.'),
+  hint:t3('<b>So rechnest du:</b><p>Rechne jede LED für sich:</p>'+calcBox('Rot:  5 V − 2 V = 3 V → 3 V ÷ 0,020 A = 150 Ω\nBlau: 5 V − 3 V = 2 V → 2 V ÷ 0,020 A = 100 Ω')+'<p class="mut">Gleiche Batterie, aber unterschiedliche LEDs – also unterschiedliche Widerstände.</p>',
+   '<b>Jak liczyć:</b><p>Policz każdą diodę osobno:</p>'+calcBox('Czerwona:  5 V − 2 V = 3 V → 3 V ÷ 0,020 A = 150 Ω\nNiebieska: 5 V − 3 V = 2 V → 2 V ÷ 0,020 A = 100 Ω')+'<p class="mut">Ta sama bateria, ale różne diody – więc różne rezystory.</p>',
+   '<b>How to calculate:</b><p>Work out each LED on its own:</p>'+calcBox('Red:  5 V − 2 V = 3 V → 3 V ÷ 0.020 A = 150 Ω\nBlue: 5 V − 3 V = 2 V → 2 V ÷ 0.020 A = 100 Ω')+'<p class="mut">Same battery, different LEDs – so different resistors.</p>')},
+ {gen:1,sw:1,title:t3('Neu: der Schalter','Nowość: włącznik','New: the switch'),good:15,
+  text:t3('Ein Schalter öffnet oder schließt den Stromkreis – nur wenn er <b>zu</b> ist, kann Strom fließen. Wähle den Widerstand für die rote LED an <b>9 V</b> und leg dann den Schalter um.',
+   'Włącznik otwiera lub zamyka obwód – prąd płynie tylko wtedy, gdy jest <b>zamknięty</b>. Wybierz rezystor dla czerwonej diody przy <b>9 V</b>, a potem przełącz włącznik.',
+   'A switch opens or closes the circuit – current can only flow when it’s <b>closed</b>. Pick the resistor for the red LED at <b>9 V</b>, then flip the switch.'),
   base:{V:9,sw:1,topo:'s',led:RED,n:1,R:null},
   parts:[220,330,680].map(r=>rOpt(r,{V:9,sw:1,topo:'s',led:RED,n:1})),
-  win:'Erst der geschlossene Schalter macht den Kreis komplett. Und 330 Ω kennst du schon: 7 V ÷ 330 Ω ≈ 21 mA.',
-  hint:'<b>Erinnerung:</b><p>9 V − 2 V = 7 V am Widerstand.</p><div class="calc">R = 7 V ÷ 0,020 A = 350 Ω</div><p class="mut">Der Schalter ändert an der Rechnung nichts – er ist nur offen oder zu.</p>'},
- {gen:1,title:'Zwei LEDs in Reihe',good:17,
-  text:'Zwei rote LEDs hintereinander an <b>9 V</b>, mit nur einem Widerstand. In Reihe fließt durch alle Teile <b>derselbe Strom</b>, aber die <b>Spannungen addieren sich</b>. Ziel wieder etwa <b>20 mA</b>.',
+  win:t3('Erst der geschlossene Schalter macht den Kreis komplett. Und 330 Ω kennst du schon: 7 V ÷ 330 Ω ≈ 21 mA.',
+   'Dopiero zamknięty włącznik zamyka obwód. A 330 Ω już znasz: 7 V ÷ 330 Ω ≈ 21 mA.',
+   'Only the closed switch completes the circuit. And you already know 330 Ω: 7 V ÷ 330 Ω ≈ 21 mA.'),
+  hint:t3('<b>Erinnerung:</b><p>9 V − 2 V = 7 V am Widerstand.</p>'+calcBox('R = 7 V ÷ 0,020 A = 350 Ω')+'<p class="mut">Der Schalter ändert an der Rechnung nichts – er ist nur offen oder zu.</p>',
+   '<b>Przypomnienie:</b><p>9 V − 2 V = 7 V na rezystorze.</p>'+calcBox('R = 7 V ÷ 0,020 A = 350 Ω')+'<p class="mut">Włącznik nic nie zmienia w obliczeniach – jest tylko otwarty albo zamknięty.</p>',
+   '<b>Reminder:</b><p>9 V − 2 V = 7 V across the resistor.</p>'+calcBox('R = 7 V ÷ 0.020 A = 350 Ω')+'<p class="mut">The switch doesn’t change the maths – it’s just open or closed.</p>')},
+ {gen:1,title:t3('Zwei LEDs in Reihe','Dwie diody szeregowo','Two LEDs in series'),good:17,
+  text:t3('Zwei rote LEDs hintereinander an <b>9 V</b>, mit nur einem Widerstand. In Reihe fließt durch alle Teile <b>derselbe Strom</b>, aber die <b>Spannungen addieren sich</b>. Ziel wieder etwa <b>20 mA</b>.',
+   'Dwie czerwone diody jedna za drugą przy <b>9 V</b>, z jednym rezystorem. Szeregowo przez wszystkie elementy płynie <b>ten sam prąd</b>, ale <b>napięcia się sumują</b>. Cel znów około <b>20 mA</b>.',
+   'Two red LEDs one after the other on <b>9 V</b>, with just one resistor. In series <b>the same current</b> flows through every part, but the <b>voltages add up</b>. Target again about <b>20 mA</b>.'),
   base:{V:9,topo:'s',led:RED,n:2,R:null},
   parts:[150,270,330,470].map(r=>rOpt(r,{V:9,topo:'s',led:RED,n:2})),
-  ok:'Sie leuchten, aber etwas schwach. Ein etwas kleinerer Widerstand passt besser.',
-  win:'Beide LEDs brauchen zusammen 4 V. Am Widerstand bleiben 5 V: 5 V ÷ 270 Ω ≈ 18,5 mA – sicher und hell.',
-  hint:'<b>So rechnest du:</b><p>Zwei LEDs: 2 V + 2 V = 4 V. Am Widerstand bleiben 9 V − 4 V = 5 V.</p><div class="calc">R = 5 V ÷ 0,020 A = 250 Ω</div><p class="mut">Nimm den nächstgrößeren Wert.</p>'},
- {gen:1,title:'Wie viele LEDs passen?',good:15,
-  text:'Diesmal ist ein <b>47-Ω</b>-Widerstand fest eingebaut, die Batterie hat <b>9 V</b>. Wie viele rote LEDs (je 2 V) musst du in Reihe schalten, damit etwa <b>20 mA</b> fließen?',
+  ok:t3('Sie leuchten, aber etwas schwach. Ein etwas kleinerer Widerstand passt besser.','Świecą, ale trochę słabo. Trochę mniejszy rezystor pasuje lepiej.','They shine, but a bit weakly. A slightly smaller resistor fits better.'),
+  win:t3('Beide LEDs brauchen zusammen 4 V. Am Widerstand bleiben 5 V: 5 V ÷ 270 Ω ≈ 18,5 mA – sicher und hell.',
+   'Obie diody potrzebują razem 4 V. Na rezystorze zostaje 5 V: 5 V ÷ 270 Ω ≈ 18,5 mA – bezpiecznie i jasno.',
+   'Together both LEDs need 4 V. 5 V are left for the resistor: 5 V ÷ 270 Ω ≈ 18.5 mA – safe and bright.'),
+  hint:t3('<b>So rechnest du:</b><p>Zwei LEDs: 2 V + 2 V = 4 V. Am Widerstand bleiben 9 V − 4 V = 5 V.</p>'+calcBox('R = 5 V ÷ 0,020 A = 250 Ω')+'<p class="mut">Nimm den nächstgrößeren Wert.</p>',
+   '<b>Jak liczyć:</b><p>Dwie diody: 2 V + 2 V = 4 V. Na rezystorze zostaje 9 V − 4 V = 5 V.</p>'+calcBox('R = 5 V ÷ 0,020 A = 250 Ω')+'<p class="mut">Weź następną większą wartość.</p>',
+   '<b>How to calculate:</b><p>Two LEDs: 2 V + 2 V = 4 V. Left for the resistor: 9 V − 4 V = 5 V.</p>'+calcBox('R = 5 V ÷ 0.020 A = 250 Ω')+'<p class="mut">Take the next bigger value.</p>')},
+ {gen:1,title:t3('Wie viele LEDs passen?','Ile diod się zmieści?','How many LEDs fit?'),good:15,
+  text:t3('Diesmal ist ein <b>47-Ω</b>-Widerstand fest eingebaut, die Batterie hat <b>9 V</b>. Wie viele rote LEDs (je 2 V) musst du in Reihe schalten, damit etwa <b>20 mA</b> fließen?',
+   'Tym razem na stałe jest wbudowany rezystor <b>47 Ω</b>, bateria ma <b>9 V</b>. Ile czerwonych diod (po 2 V) musisz połączyć szeregowo, żeby płynęło około <b>20 mA</b>?',
+   'This time a <b>47 Ω</b> resistor is fixed in place and the battery has <b>9 V</b>. How many red LEDs (2 V each) do you need in series for about <b>20 mA</b> to flow?'),
   base:{V:9,topo:'s',led:RED,n:0,R:47},
-  parts:[2,3,4,5].map(n=>({label:n+' LEDs',sub:'zusammen '+n*2+' V',spec:{V:9,topo:'s',led:RED,n,R:47},
-    why:n<4?'Zu wenige LEDs: Am Widerstand bleibt zu viel Spannung übrig, also fließt zu viel Strom.':'5 × 2 V = 10 V – mehr, als die 9-V-Batterie hat. Dann fließt gar kein Strom.'})),
-  win:'4 × 2 V = 8 V. Für den Widerstand bleibt genau 1 V: 1 V ÷ 47 Ω ≈ 21 mA. Mehr LEDs in Reihe heißt: weniger Spannung bleibt für den Widerstand übrig.',
-  hint:'<b>So denkst du:</b><p>Für 20 mA braucht der 47-Ω-Widerstand ungefähr:</p><div class="calc">U = 47 Ω × 0,020 A ≈ 1 V</div><p class="mut">Den Rest der 9 V müssen die LEDs übernehmen. Wie oft passen 2 V da rein?</p>'},
- {gen:1,title:'Reihe oder parallel?',good:15,
-  text:'Du hast eine <b>5-V</b>-Batterie, zwei rote LEDs und nur <b>einen 47-Ω</b>-Widerstand. Wie schaltest du sie, damit beide sicher leuchten?',
+  parts:[2,3,4,5].map(n=>({label:t3(n+' LEDs',n+' diody',n+' LEDs'),sub:t3('zusammen '+n*2+' V','razem '+n*2+' V',n*2+' V in total'),spec:{V:9,topo:'s',led:RED,n,R:47},
+    why:n<4?t3('Zu wenige LEDs: Am Widerstand bleibt zu viel Spannung übrig, also fließt zu viel Strom.','Za mało diod: na rezystorze zostaje za dużo napięcia, więc płynie za duży prąd.','Too few LEDs: too much voltage is left for the resistor, so too much current flows.')
+      :t3('5 × 2 V = 10 V – mehr, als die 9-V-Batterie hat. Dann fließt gar kein Strom.','5 × 2 V = 10 V – więcej, niż ma bateria 9 V. Wtedy prąd w ogóle nie płynie.','5 × 2 V = 10 V – more than the 9 V battery has. Then no current flows at all.')})),
+  win:t3('4 × 2 V = 8 V. Für den Widerstand bleibt genau 1 V: 1 V ÷ 47 Ω ≈ 21 mA. Mehr LEDs in Reihe heißt: weniger Spannung bleibt für den Widerstand übrig.',
+   '4 × 2 V = 8 V. Na rezystor zostaje dokładnie 1 V: 1 V ÷ 47 Ω ≈ 21 mA. Więcej diod szeregowo oznacza mniej napięcia na rezystorze.',
+   '4 × 2 V = 8 V. Exactly 1 V is left for the resistor: 1 V ÷ 47 Ω ≈ 21 mA. More LEDs in series means less voltage left for the resistor.'),
+  hint:t3('<b>So denkst du:</b><p>Für 20 mA braucht der 47-Ω-Widerstand ungefähr:</p>'+calcBox('U = 47 Ω × 0,020 A ≈ 1 V')+'<p class="mut">Den Rest der 9 V müssen die LEDs übernehmen. Wie oft passen 2 V da rein?</p>',
+   '<b>Pomyśl tak:</b><p>Przy 20 mA rezystor 47 Ω potrzebuje około:</p>'+calcBox('U = 47 Ω × 0,020 A ≈ 1 V')+'<p class="mut">Resztę z 9 V muszą przejąć diody. Ile razy zmieszczą się tam 2 V?</p>',
+   '<b>Think like this:</b><p>At 20 mA the 47 Ω resistor needs about:</p>'+calcBox('U = 47 Ω × 0.020 A ≈ 1 V')+'<p class="mut">The LEDs must take the rest of the 9 V. How many times does 2 V fit into that?</p>')},
+ {gen:1,title:t3('Reihe oder parallel?','Szeregowo czy równolegle?','Series or parallel?'),good:15,
+  text:t3('Du hast eine <b>5-V</b>-Batterie, zwei rote LEDs und nur <b>einen 47-Ω</b>-Widerstand. Wie schaltest du sie, damit beide sicher leuchten?',
+   'Masz baterię <b>5 V</b>, dwie czerwone diody i tylko <b>jeden rezystor 47 Ω</b>. Jak je połączysz, żeby obie świeciły bezpiecznie?',
+   'You have a <b>5 V</b> battery, two red LEDs and only <b>one 47 Ω</b> resistor. How do you wire them so both shine safely?'),
   base:null,
-  parts:[{label:'In Reihe',sub:'hintereinander',spec:{V:5,topo:'s',led:RED,n:2,R:47}},
-         {label:'Parallel',sub:'nebeneinander',spec:{V:5,topo:'p',led:RED,n:2,R:47},
-          why:'Parallel liegen beide LEDs nebeneinander, also bleiben am Widerstand 5 V − 2 V = 3 V: 3 V ÷ 47 Ω ≈ 64 mA. Geteilt auf zwei LEDs sind das 32 mA pro LED – zu viel!'}],
-  win:'In Reihe brauchen beide zusammen 4 V. Am Widerstand bleibt 1 V: 1 V ÷ 47 Ω ≈ 21 mA – und der fließt durch beide LEDs.',
-  hint:'<b>Tipp:</b><p>Rechne beide Varianten durch:</p><div class="calc">Reihe:    5 V − 4 V = 1 V am Widerstand\nParallel: 5 V − 2 V = 3 V am Widerstand</div><p class="mut">Parallel teilen sich die LEDs den Strom vom Widerstand.</p>'},
- {gen:1,sw:1,title:'Baue eine Taschenlampe',good:15,
-  text:'Drei <b>weiße</b> LEDs (je <b>3 V</b>, etwa <b>20 mA</b>) an einer <b>9-V</b>-Batterie, mit Schalter. Welcher Bauplan ist richtig? Wähle einen und leg den Schalter um.',
+  parts:[{label:t3('In Reihe','Szeregowo','In series'),sub:t3('hintereinander','jedna za drugą','one after the other'),spec:{V:5,topo:'s',led:RED,n:2,R:47}},
+         {label:t3('Parallel','Równolegle','Parallel'),sub:t3('nebeneinander','obok siebie','side by side'),spec:{V:5,topo:'p',led:RED,n:2,R:47},
+          why:t3('Parallel liegen beide LEDs nebeneinander, also bleiben am Widerstand 5 V − 2 V = 3 V: 3 V ÷ 47 Ω ≈ 64 mA. Geteilt auf zwei LEDs sind das 32 mA pro LED – zu viel!',
+           'Równolegle obie diody są obok siebie, więc na rezystorze zostaje 5 V − 2 V = 3 V: 3 V ÷ 47 Ω ≈ 64 mA. Podzielone na dwie diody to 32 mA na diodę – za dużo!',
+           'In parallel both LEDs sit side by side, so the resistor gets 5 V − 2 V = 3 V: 3 V ÷ 47 Ω ≈ 64 mA. Split between two LEDs that’s 32 mA each – too much!')}],
+  win:t3('In Reihe brauchen beide zusammen 4 V. Am Widerstand bleibt 1 V: 1 V ÷ 47 Ω ≈ 21 mA – und der fließt durch beide LEDs.',
+   'Szeregowo obie potrzebują razem 4 V. Na rezystorze zostaje 1 V: 1 V ÷ 47 Ω ≈ 21 mA – i ten prąd płynie przez obie diody.',
+   'In series both need 4 V together. 1 V is left for the resistor: 1 V ÷ 47 Ω ≈ 21 mA – and that flows through both LEDs.'),
+  hint:t3('<b>Tipp:</b><p>Rechne beide Varianten durch:</p>'+calcBox('Reihe:    5 V − 4 V = 1 V am Widerstand\nParallel: 5 V − 2 V = 3 V am Widerstand')+'<p class="mut">Parallel teilen sich die LEDs den Strom vom Widerstand.</p>',
+   '<b>Podpowiedź:</b><p>Policz oba warianty:</p>'+calcBox('Szeregowo:  5 V − 4 V = 1 V na rezystorze\nRównolegle: 5 V − 2 V = 3 V na rezystorze')+'<p class="mut">Równolegle diody dzielą się prądem z rezystora.</p>',
+   '<b>Hint:</b><p>Work out both options:</p>'+calcBox('Series:   5 V − 4 V = 1 V across the resistor\nParallel: 5 V − 2 V = 3 V across the resistor')+'<p class="mut">In parallel the LEDs share the current from the resistor.</p>')},
+ {gen:1,sw:1,title:t3('Baue eine Taschenlampe','Zbuduj latarkę','Build a torch'),good:15,
+  text:t3('Drei <b>weiße</b> LEDs (je <b>3 V</b>, etwa <b>20 mA</b>) an einer <b>9-V</b>-Batterie, mit Schalter. Welcher Bauplan ist richtig? Wähle einen und leg den Schalter um.',
+   'Trzy <b>białe</b> diody (po <b>3 V</b>, około <b>20 mA</b>) przy baterii <b>9 V</b>, z włącznikiem. Który schemat jest dobry? Wybierz jeden i przełącz włącznik.',
+   'Three <b>white</b> LEDs (<b>3 V</b> each, about <b>20 mA</b>) on a <b>9 V</b> battery, with a switch. Which plan is right? Pick one and flip the switch.'),
   base:null,
-  parts:[{label:'3 in Reihe',sub:'+ 47 Ω',spec:{V:9,sw:1,topo:'s',led:WHITE,n:3,R:47},
-          why:'3 × 3 V = 9 V – die LEDs brauchen schon die ganze Batteriespannung. Für den Widerstand bleibt nichts übrig, also fließt kein Strom.'},
-         {label:'Parallel',sub:'ein 47 Ω für alle',spec:{V:9,sw:1,topo:'p',led:WHITE,n:3,R:47},
-          why:'Am gemeinsamen Widerstand liegen 6 V: 6 V ÷ 47 Ω ≈ 128 mA. Geteilt durch drei sind das 43 mA pro LED – viel zu viel.'},
-         {label:'Parallel',sub:'je 330 Ω',spec:{V:9,sw:1,topo:'p',led:WHITE,n:3,Rb:330}},
-         {label:'Parallel',sub:'je 100 Ω',spec:{V:9,sw:1,topo:'p',led:WHITE,n:3,Rb:100},
-          why:'Jeder Zweig: 6 V ÷ 100 Ω = 60 mA. Das hält keine LED aus.'}],
-  win:'Jede LED hat ihren eigenen Zweig mit eigenem Widerstand: 6 V ÷ 330 Ω ≈ 18 mA pro LED. Und geht eine kaputt, leuchten die anderen weiter.',
-  hint:'<b>Tipp:</b><p>Weiße LEDs brauchen 3 V. Prüfe bei jedem Bauplan, wie viel Spannung für den Widerstand bleibt und wie viel Strom dann durch <i>jede</i> LED fließt.</p><div class="calc">Ziel: etwa 20 mA pro LED, höchstens 30 mA</div>'}
+  parts:[{label:t3('3 in Reihe','3 szeregowo','3 in series'),sub:'+ 47 Ω',spec:{V:9,sw:1,topo:'s',led:WHITE,n:3,R:47},
+          why:t3('3 × 3 V = 9 V – die LEDs brauchen schon die ganze Batteriespannung. Für den Widerstand bleibt nichts übrig, also fließt kein Strom.','3 × 3 V = 9 V – diody zużywają już całe napięcie baterii. Na rezystor nic nie zostaje, więc prąd nie płynie.','3 × 3 V = 9 V – the LEDs already need the whole battery voltage. Nothing is left for the resistor, so no current flows.')},
+         {label:t3('Parallel','Równolegle','Parallel'),sub:t3('ein 47 Ω für alle','jeden 47 Ω dla wszystkich','one 47 Ω for all'),spec:{V:9,sw:1,topo:'p',led:WHITE,n:3,R:47},
+          why:t3('Am gemeinsamen Widerstand liegen 6 V: 6 V ÷ 47 Ω ≈ 128 mA. Geteilt durch drei sind das 43 mA pro LED – viel zu viel.','Na wspólnym rezystorze jest 6 V: 6 V ÷ 47 Ω ≈ 128 mA. Podzielone na trzy to 43 mA na diodę – o wiele za dużo.','The shared resistor gets 6 V: 6 V ÷ 47 Ω ≈ 128 mA. Divided by three that’s 43 mA per LED – far too much.')},
+         {label:t3('Parallel','Równolegle','Parallel'),sub:t3('je 330 Ω','po 330 Ω','330 Ω each'),spec:{V:9,sw:1,topo:'p',led:WHITE,n:3,Rb:330}},
+         {label:t3('Parallel','Równolegle','Parallel'),sub:t3('je 100 Ω','po 100 Ω','100 Ω each'),spec:{V:9,sw:1,topo:'p',led:WHITE,n:3,Rb:100},
+          why:t3('Jeder Zweig: 6 V ÷ 100 Ω = 60 mA. Das hält keine LED aus.','Każda gałąź: 6 V ÷ 100 Ω = 60 mA. Żadna dioda tego nie wytrzyma.','Each branch: 6 V ÷ 100 Ω = 60 mA. No LED can take that.')}],
+  win:t3('Jede LED hat ihren eigenen Zweig mit eigenem Widerstand: 6 V ÷ 330 Ω ≈ 18 mA pro LED. Und geht eine kaputt, leuchten die anderen weiter.',
+   'Każda dioda ma własną gałąź z własnym rezystorem: 6 V ÷ 330 Ω ≈ 18 mA na diodę. A gdy jedna się zepsuje, pozostałe dalej świecą.',
+   'Each LED has its own branch with its own resistor: 6 V ÷ 330 Ω ≈ 18 mA per LED. And if one breaks, the others keep shining.'),
+  hint:t3('<b>Tipp:</b><p>Weiße LEDs brauchen 3 V. Prüfe bei jedem Bauplan, wie viel Spannung für den Widerstand bleibt und wie viel Strom dann durch <i>jede</i> LED fließt.</p>'+calcBox('Ziel: etwa 20 mA pro LED, höchstens 30 mA'),
+   '<b>Podpowiedź:</b><p>Białe diody potrzebują 3 V. Sprawdź dla każdego schematu, ile napięcia zostaje na rezystor i jaki prąd płynie wtedy przez <i>każdą</i> diodę.</p>'+calcBox('Cel: około 20 mA na diodę, najwyżej 30 mA'),
+   '<b>Hint:</b><p>White LEDs need 3 V. For each plan, check how much voltage is left for the resistor and how much current then flows through <i>each</i> LED.</p>'+calcBox('Target: about 20 mA per LED, at most 30 mA'))}
 ];
 const SLOT_X={1:[160],2:[112,214]};
 const $=id=>document.getElementById(id);
-const fmtR=r=>r>=1000?(r/1000).toLocaleString('de-DE')+' kΩ':r+' Ω';
+const fmtR=r=>r>=1000?nf(r/1000,1)+' kΩ':r+' Ω';
+const fmtmA=mA=>nf(mA,1);
 let L=0,pick=[];
 let stats={};try{stats=JSON.parse(localStorage.getItem('elekStats')||'{}')||{}}catch(e){}
 const stat=(k,f)=>{const s=stats[L+1]||(stats[L+1]={v:0,t:0,w:0});f(s);try{localStorage.setItem('elekStats',JSON.stringify(stats))}catch(e){}};
 try{L=Math.min(+localStorage.getItem('elekLevel')||0,LEVELS.length-1)}catch(e){}
 
-// soft, drifting smoke puffs with random size, drift and timing
+applyT(UI);langSwitch($('lang'));
+
+// weiche, aufsteigende Rauchwolken
 const smokeHtml=(cx,cy,grad)=>Array.from({length:16},(_,i)=>{
   const rnd=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);
   return `<circle class="smoke" cx="${rnd(cx-12,cx+12)}" cy="${rnd(cy-2,cy+12)}" r="${rnd(9,15)}" fill="url(#${grad})" style="--d:${(i*0.12).toFixed(2)}s;--t:${rnd(2.4,3.6)}s;--x:${rnd(-45,45)}px;--s:${rnd(2.4,4.2)};--r:${rnd(-80,80)}deg;--o:${rnd(.55,.9)}"/>`;
@@ -281,7 +451,7 @@ function buildCirc2(){
       `<g id="led${k}"><circle class="glow" cx="${cx}" cy="${y}" r="50" fill="url(#g2_${k})" opacity="0" style="transition:opacity .4s"/>`+
       `<path class="dome" d="M${cx-18} ${y+42}V${y}a18 18 0 0 1 36 0v42z" fill="${led.lite}" opacity=".75"/><rect x="${cx-24}" y="${y+40}" width="48" height="8" rx="2" fill="${led.lite}" opacity=".75"/>`+
       `<ellipse class="scorch" cx="${cx}" cy="${y-8}" rx="10" ry="7" fill="#111" opacity="0"/>${sparkHtml(cx,y-8)}<g filter="url(#smk2)">${smokeHtml(cx,y-20,'sg2')}</g></g>`+
-      `<text x="${cx+26}" y="${y+30}" fill="var(--mut)" font-family="Inter" font-size="13">${led.name.toLowerCase()}</text>`;
+      `<text x="${cx+26}" y="${y+30}" fill="var(--mut)" font-family="Inter" font-size="13">${tr(led.name).toLowerCase()}</text>`;
   });
   $('circ2').innerHTML=h;
 }
@@ -298,7 +468,7 @@ function drawSlots(){
     const p=pick[k];
     return `<rect x="${x}" y="30" width="${n===2?76:90}" height="40" rx="14" fill="var(--board)" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5" opacity="${p?0:1}"/>`+
     (p?`<rect x="${x+4}" y="36" width="${n===2?68:80}" height="28" rx="12" fill="#e8d3a8"/>${bandsSvg(p.b,x+(n===2?12:16),36,28,n===2?11:13)}`
-      :`<text x="${x+(n===2?38:45)}" y="55" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="13">${n===2?'R'+(k+1)+'?':'Widerstand?'}</text>`)+
+      :`<text x="${x+(n===2?38:45)}" y="55" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="13">${n===2?'R'+(k+1)+'?':T('resQ')}</text>`)+
     `<text x="${x+(n===2?38:45)}" y="92" text-anchor="middle" fill="var(--ink)" font-family="Inter" font-weight="600" font-size="15">${p?fmtR(p.r):''}</text>`;
   }).join('');
 }
@@ -312,17 +482,17 @@ function load(i){
   L=i;const lv=LEVELS[L];pick=[];act=0;reset();$('batV').textContent=(lv.V||9)+'V';
   const alt=!!(lv.par||lv.gen);$('circ').classList.toggle('hide',alt);$('circ2').classList.toggle('hide',!alt);
   $('needle').style.background=lv.par?lv.par[0].col:'';
-  $('power').textContent=lv.sw?'Schalter umlegen':'Strom an ⚡';$('needle2').classList.toggle('hide',!lv.par);
+  $('power').textContent=lv.sw?T('flip'):T('powerOn');$('needle2').classList.toggle('hide',!lv.par);
   try{localStorage.setItem('elekLevel',L)}catch(e){}
-  $('lTag').textContent=`Level ${L+1} von ${LEVELS.length}`;$('lTitle').textContent=lv.title;$('lText').innerHTML=lv.text;
+  $('lTag').textContent=T('lvlOf',{a:L+1,b:LEVELS.length});$('lTitle').textContent=tr(lv.title);$('lText').innerHTML=tr(lv.text);
   $('dots').innerHTML=Array.from({length:LEVELS.length},(_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
   const n=lv.parts.length;$('tray').style.gridTemplateColumns=`repeat(${n===4?2:n},minmax(0,1fr))`;
   $('tray').innerHTML=lv.parts.map((p,k)=>p.r?`<button class="part" data-i="${k}" aria-pressed="false">
 <svg viewBox="0 0 100 30"><line x1="0" y1="15" x2="100" y2="15" stroke="#999" stroke-width="2"/><rect x="22" y="5" width="56" height="20" rx="9" fill="#e8d3a8"/>${bandsSvg(p.b,30,5,20,11)}</svg>${fmtR(p.r)}</button>`
-   :`<button class="part txt" data-i="${k}" aria-pressed="false"><b>${p.label}</b><span>${p.sub||''}</span></button>`).join('');
+   :`<button class="part txt" data-i="${k}" aria-pressed="false"><b>${tr(p.label)}</b><span>${tr(p.sub)}</span></button>`).join('');
   drawSlots();
   $('power').disabled=true;
-  $('hint').innerHTML=lv.hint;$('hint').classList.add('hide');$('hintBtn').textContent='Tipp anzeigen';
+  $('hint').innerHTML=tr(lv.hint);$('hint').classList.add('hide');$('hintBtn').textContent=T('hintShow');
   const g=pct(lv.good),m=pct(MAX),t=pct(lv.top||MAX);
   $('meter').style.background=`linear-gradient(90deg,var(--line) 0 ${pct(15)}%,${lv.ok?'#e0a23a':'var(--ok)'} ${pct(15)}% ${g}%,var(--ok) ${g}% ${t}%,#e0a23a ${t}% ${m}%,var(--bad) ${m}%)`;
   window.scrollTo(0,0);
@@ -347,21 +517,19 @@ $('power').addEventListener('click',()=>{
   if(lv.gen){powerGen(lv);return}
   if(pick.length<(lv.n||1))return;
   const U=(lv.V||9)-2,R=pick.reduce((a,p)=>a+p.r,0),mA=U/R*1000;
-  const mAtxt=mA<1?mA.toFixed(1).replace('.',','):mA.toFixed(1).replace('.',',').replace(',0','');
+  const mAtxt=fmtmA(mA);
   $('flow').classList.remove('hide');
   let title,cls,text;
   if(mA>MAX){
-    title='Puff – die LED ist durchgebrannt';cls='bad';
-    text=`Der Widerstand ist zu klein. ${mAtxt} mA sind mehr als die 30 mA, die die LED aushält.`;
+    title=T('tBurn');cls='bad';text=T('xBurn',{m:mAtxt});
     $('glow').setAttribute('opacity',1);$('dome').setAttribute('fill','#fff');$('dome').setAttribute('opacity','1');
     setTimeout(()=>{$('glow').setAttribute('opacity',0);$('dome').setAttribute('fill','#3a3a3a');$('flow').classList.add('hide');$('circ').classList.add('burnt')},450);
   }else if(mA>=lv.good){
-    title=L===1?'Geschafft! Maximal hell und sicher':'Geschafft! Die LED leuchtet sicher';cls='ok';text=typeof lv.win==='function'?lv.win(R):lv.win;
+    title=lv.bright?T('tWinMax'):T('tWin');cls='ok';text=typeof lv.win==='function'?lv.win(R):tr(lv.win);
   }else if(mA>=15){
-    title=L===1?'Gut – aber noch nicht extra hell':'Fast – noch etwas zu dunkel';cls='mid';text=lv.ok;
+    title=lv.bright?T('tMidBright'):T('tMid');cls='mid';text=tr(lv.ok);
   }else{
-    title='Kaum zu sehen – zu wenig Strom';cls='bad';
-    text='Der Widerstand ist viel zu groß. Er bremst den Strom so stark, dass die LED nur schwach glimmt.';
+    title=T('tDim');cls='bad';text=T('xDim');
   }
   if(mA<=MAX){
     const br=mA>=15?.3+.7*(mA/MAX):mA/MAX*.5;
@@ -370,13 +538,11 @@ $('power').addEventListener('click',()=>{
   $('rTitle').textContent=title;$('rTitle').className=cls;
   $('rText').textContent=text;
   const sum=pick.length>1?`R = ${pick.map(p=>p.r).join(' Ω + ')} Ω = ${R} Ω\n`:'';
-  $('rCalc').textContent=`${sum}I = ${U} V ÷ ${R.toLocaleString('de-DE')} Ω = ${mAtxt} mA`;
+  $('rCalc').textContent=sum+T('cI',{u:U,r:nf(R,0),m:mAtxt});
   $('needle').style.left=`calc(${pct(mA)}% - 2px)`;
   finish(cls==='ok');
 });
 
-const fmtmA=mA=>mA.toFixed(1).replace('.',',').replace(',0','');
-const MSG={burn:'durchgebrannt – der Widerstand ist zu klein',hot:'leuchtet, aber zu hell – direkt an der 30-mA-Grenze, das hält sie nicht lange aus',win:'leuchtet perfekt und sicher',mid:'etwas zu dunkel',dim:'zu dunkel – der Widerstand ist zu groß'};
 function powerPar(lv){
   if(!(pick[0]&&pick[1]))return;
   act=-1;buildCirc2();
@@ -393,23 +559,23 @@ function powerPar(lv){
     }
   });
   const won=res.every(r=>r.st==='win');
-  $('rTitle').textContent=won?'Geschafft! Beide LEDs leuchten richtig':'Noch nicht ganz';$('rTitle').className=won?'ok':'bad';
-  $('rText').textContent=res.map(r=>`${r.led.name}: ${MSG[r.st]}.`).join('\n')+(won?'\n\n'+lv.win:'');
-  $('rCalc').textContent=res.map(r=>`${r.led.name}: I = ${r.U} V ÷ ${r.R} Ω = ${fmtmA(r.mA)} mA`).join('\n');
+  $('rTitle').textContent=won?T('tBothWin'):T('tNotYet');$('rTitle').className=won?'ok':'bad';
+  $('rText').textContent=res.map(r=>`${tr(r.led.name)}: ${msg(r.st,1)}.`).join('\n')+(won?'\n\n'+tr(lv.win):'');
+  $('rCalc').textContent=res.map(r=>`${tr(r.led.name)}: `+T('cI',{u:r.U,r:r.R,m:fmtmA(r.mA)})).join('\n');
   $('needle').style.left=`calc(${pct(res[0].mA)}% - 2px)`;$('needle2').style.left=`calc(${pct(res[1].mA)}% - 2px)`;
   finish(won);
 }
 function finish(won){
   if(won)stat(0,s=>s.w=1);
-  if(won&&L===LEVELS.length-1)setTimeout(()=>{$('fbBtn').textContent='Fertig! Jetzt Feedback geben';$('fbBtn').className='btn pri'},300);
+  if(won&&L===LEVELS.length-1)setTimeout(()=>{$('fbBtn').textContent=T('fbDone');$('fbBtn').className='btn pri'},300);
   const last=L===LEVELS.length-1;
   $('next').classList.toggle('hide',!won);
-  $('next').textContent=last?`Alle ${LEVELS.length} Level geschafft!`:`Weiter zu Level ${L+2}`;
-  $('again').textContent=won?'Nochmal spielen':'Nochmal versuchen';
+  $('next').textContent=last?T('allDone',{n:LEVELS.length}):T('next',{n:L+2});
+  $('again').textContent=won?T('replay'):T('again');
   $('res-card').classList.remove('hide');
   $('res-card').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-// ---- generic circuits (levels 6+) ----
+// ---- allgemeine Schaltungen (Level 6+) ----
 function calcSp(sp){
   const n=sp.n,Vf=sp.led.Vf;
   if(sp.topo==='s'){const U=+(sp.V-n*Vf).toFixed(2),I=U<=0?0:U/sp.R*1000;return{U,It:I,each:Array(n).fill(I)}}
@@ -425,7 +591,7 @@ function ledSvg(k,cx,by,led,s){
    `<ellipse class="scorch" cx="${cx}" cy="${ap+12*s}" rx="${10*s}" ry="${7*s}" fill="#111" opacity="0"/>${sparkHtml(cx,ap+12*s)}<g filter="url(#smk3)">${smokeHtml(cx,ap,'sg3')}</g></g>`;
 }
 const resH=(x,r)=>r?`<rect x="${x}" y="26" width="76" height="28" rx="12" fill="#e8d3a8"/>${bandsSvg(bandsOf(r),x+10,26,28,11)}<text x="${x+38}" y="80" text-anchor="middle" fill="var(--ink)" font-family="Inter" font-weight="600" font-size="15">${fmtR(r)}</text>`
-  :`<rect x="${x-4}" y="20" width="84" height="40" rx="14" fill="var(--board)" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/><text x="${x+38}" y="45" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="13">Widerstand?</text>`;
+  :`<rect x="${x-4}" y="20" width="84" height="40" rx="14" fill="var(--board)" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/><text x="${x+38}" y="45" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="13">${T('resQ')}</text>`;
 function buildGen(sp){
   const lv=LEVELS[L],led=sp?sp.led:RED,V=sp?sp.V:(lv.parts[0].spec.V);
   let h=`<defs><radialGradient id="g3"><stop offset="0" stop-color="${led.col}" stop-opacity=".9"/><stop offset="1" stop-color="${led.col}" stop-opacity="0"/></radialGradient>
@@ -435,7 +601,7 @@ function buildGen(sp){
 <text x="70" y="158" text-anchor="middle" fill="#fff" font-family="Sora" font-weight="800" font-size="18">${V}V</text><text x="70" y="122" text-anchor="middle" fill="#fff" font-family="Inter" font-weight="600" font-size="13">+</text>`;
   const sw=sp?sp.sw:lv.sw;
   if(!sp){
-    $('circ2').innerHTML=h+`<path d="M70 108V40H300M70 172V250H300" fill="none" stroke="var(--cu)" stroke-width="6" stroke-linecap="round" opacity=".5"/>${bat}<text x="240" y="150" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="15">Wähle unten einen Bauplan</text>`;
+    $('circ2').innerHTML=h+`<path d="M70 108V40H300M70 172V250H300" fill="none" stroke="var(--cu)" stroke-width="6" stroke-linecap="round" opacity=".5"/>${bat}<text x="240" y="150" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="15">${T('pickPlan')}</text>`;
     return;
   }
   const bx0=sw?140:70;let d='',parts='';
@@ -460,12 +626,11 @@ function buildGen(sp){
 <path id="flow3" class="flow hide" d="${d}" fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/>${bat}`;
   if(sw)h+=`<g class="swHit" style="cursor:pointer"><rect x="92" y="215" width="62" height="50" fill="transparent"/><circle cx="105" cy="250" r="5" fill="var(--ink)"/><circle cx="140" cy="250" r="5" fill="var(--ink)"/>
 <line id="lever" x1="105" y1="250" x2="141" y2="250" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" style="transform-box:view-box;transform-origin:105px 250px;transform:rotate(-35deg);transition:transform .25s"/>
-<text x="122" y="276" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="12">Schalter</text></g>`;
+<text x="122" y="276" text-anchor="middle" fill="var(--mut)" font-family="Inter" font-size="12">${T('swLbl')}</text></g>`;
   $('circ2').innerHTML=h+parts;
 }
 $('circ2').addEventListener('click',e=>{if(e.target.closest('.swHit')&&!$('power').disabled)$('power').click()});
-const TITLE={burn:'Puff – durchgebrannt',hot:'Zu hell – das hält nicht lange',mid:'Fast – noch etwas zu dunkel',dim:'Kaum zu sehen – zu wenig Strom',none:'Bleibt dunkel'};
-MSG.none='leuchten nicht – die Spannung reicht nicht für LEDs und Widerstand';
+const TITLE={burn:'tBurn',hot:'tHot',mid:'tMid',dim:'tDim',none:'tNone'};
 function powerGen(lv){
   const o=pick[0];if(!o)return;
   const sp=o.spec,c=calcSp(sp),lever=$('lever');
@@ -486,15 +651,15 @@ function powerGen(lv){
       }
     });
     const s0=st[0],won=s0==='win',n=sp.n;
-    $('rTitle').textContent=won?'Geschafft!':TITLE[s0];$('rTitle').className=won?'ok':s0==='mid'?'mid':'bad';
-    const who=n>1?`Alle ${n} LEDs`:'Die LED',msg=n>1?MSG[s0].replace(/^leuchtet/,'leuchten'):MSG[s0].replace(/^leuchten/,'leuchtet');
-    $('rText').textContent=`${who}: ${msg}.`+(won?'\n\n'+lv.win:s0==='mid'&&lv.ok?'\n\n'+lv.ok:o.why?'\n\n'+o.why:'');
+    $('rTitle').textContent=won?T('tDone'):T(TITLE[s0]);$('rTitle').className=won?'ok':s0==='mid'?'mid':'bad';
+    const who=tr(WHO)[n>1?1:0].replace('{n}',n);
+    $('rText').textContent=`${who}: ${msg(s0,n)}.`+(won?'\n\n'+tr(lv.win):s0==='mid'&&lv.ok?'\n\n'+tr(lv.ok):o.why?'\n\n'+tr(o.why):'');
     const f=fmtmA,R=sp.R||sp.Rb;
     let calc;
-    if(sp.topo==='s'&&c.U<0)calc=`LEDs brauchen ${n} × ${sp.led.Vf} V = ${n*sp.led.Vf} V\nDie Batterie hat nur ${sp.V} V → kein Strom`;
-    else if(sp.topo==='s')calc=`U am Widerstand = ${sp.V} V − ${n>1?n+' × ':''}${sp.led.Vf} V = ${Math.max(c.U,0)} V\n`+(c.U>0?`I = ${c.U} V ÷ ${R} Ω = ${f(c.each[0])} mA`:'Kein Spannungsrest → kein Strom');
-    else if(sp.R)calc=`I gesamt = ${c.U} V ÷ ${R} Ω = ${f(c.It)} mA\nPro LED: ${f(c.It)} mA ÷ ${n} = ${f(c.each[0])} mA`;
-    else calc=`Pro LED: I = ${c.U} V ÷ ${R} Ω = ${f(c.each[0])} mA`;
+    if(sp.topo==='s'&&c.U<0)calc=T('cNeed',{n,f:sp.led.Vf,s:n*sp.led.Vf,v:sp.V});
+    else if(sp.topo==='s')calc=T('cUres',{v:sp.V,led:(n>1?n+' × ':'')+sp.led.Vf,u:Math.max(c.U,0)})+'\n'+(c.U>0?T('cI',{u:c.U,r:R,m:f(c.each[0])}):T('cNoRest'));
+    else if(sp.R)calc=T('cTotal',{u:c.U,r:R,t:f(c.It),n,m:f(c.each[0])});
+    else calc=T('cEach',{u:c.U,r:R,m:f(c.each[0])});
     $('rCalc').textContent=calc;
     $('needle').style.left=`calc(${pct(c.each[0])}% - 2px)`;
     finish(won);
@@ -502,27 +667,27 @@ function powerGen(lv){
 }
 $('next').addEventListener('click',()=>{if(L<LEVELS.length-1)load(L+1)});
 $('again').addEventListener('click',()=>load(L));
-$('hintBtn').addEventListener('click',()=>{const h=$('hint');stat(0,s=>s.t=1);h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?'Tipp anzeigen':'Tipp ausblenden'});
+$('hintBtn').addEventListener('click',()=>{const h=$('hint');stat(0,s=>s.t=1);h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?T('hintShow'):T('hintHide')});
 $('dots').addEventListener('click',e=>{const s=[...$('dots').children].indexOf(e.target);if(s>=0&&s<LEVELS.length)load(s)});
-// ---- feedback ----
+// ---- Feedback ----
 const ans={};
 document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   g.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));ans[g.dataset.q]=b.textContent}));
-const statLines=()=>Object.keys(stats).sort((a,b)=>a-b).map(k=>{const s=stats[k];return `Level ${k}: ${s.v} Versuch${s.v===1?'':'e'}${s.t?', Tipp benutzt':''}${s.w?'':', nicht geschafft'}`});
+const statLines=()=>Object.keys(stats).sort((a,b)=>a-b).map(k=>{const s=stats[k];return T('fbTries',{k,v:s.v})+(s.t?T('fbHint'):'')+(s.w?'':T('fbFail'))});
 $('fbBtn').addEventListener('click',()=>{$('level').classList.add('hide');$('fb').classList.remove('hide');window.scrollTo(0,0)});
 $('fbBack').addEventListener('click',()=>{$('fb').classList.add('hide');$('level').classList.remove('hide');window.scrollTo(0,0)});
 $('fbSend').addEventListener('click',()=>{
   const name=$('fbName').value.trim().slice(0,60),text=$('fbText').value.trim().slice(0,2000);
-  const txt=`Feedback Elektronik-Demo${name?' von '+name:''}\nSchwierigkeit: ${ans.diff||'-'}\nSpaß: ${ans.fun||'-'}\n${text?'Kommentar: '+text+'\n':''}${statLines().join('\n')}`;
+  const txt=`${T('fbHead')} [${LANG.toUpperCase()}]${name?T('fbFrom',{n:name}):''}\n${T('fbDiff')}: ${ans.diff||'-'}\n${T('fbFun')}: ${ans.fun||'-'}\n${text?T('fbCom')+': '+text+'\n':''}${statLines().join('\n')}`;
   $('fbCopyTxt').textContent=txt;
   $('fbWa').href='https://wa.me/?text='+encodeURIComponent(txt);
-  $('fbCopy').textContent='Text kopieren';
+  $('fbCopy').textContent=T('fbCopy');
   $('fbDone').classList.remove('hide');
   $('fbDone').scrollIntoView({behavior:'smooth',block:'nearest'});
 });
 $('fbCopy').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText($('fbCopyTxt').textContent);$('fbCopy').textContent='Kopiert!'}
-  catch(e){$('fbCopy').textContent='Bitte Text markieren und kopieren'}
+  try{await navigator.clipboard.writeText($('fbCopyTxt').textContent);$('fbCopy').textContent=T('fbCopied')}
+  catch(e){$('fbCopy').textContent=T('fbCopyFail')}
 });
 $('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');load(L)});
 }

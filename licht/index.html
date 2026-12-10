@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Licht und Spiegel</title>
+<script src="../lang.js?v=5"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +24,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
 h1{font-size:30px;font-weight:800}h2{font-size:21px;font-weight:600}
 .tag{color:var(--cu2);font-weight:600;font-size:14px;margin:0 0 4px}
-.back{display:inline-block;color:var(--mut);font-size:14px;text-decoration:none;margin-bottom:10px;padding:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.back{color:var(--mut);font-size:14px;text-decoration:none;padding:8px 0}
+.lang{display:flex;gap:4px}.lang button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13px Inter,sans-serif;border-radius:9px;min-width:42px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}.lang button:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
 p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
 .card{background:var(--board);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
 .btn{appearance:none;border:0;border-radius:14px;min-height:50px;padding:0 20px;font:600 17px Inter,sans-serif;cursor:pointer;width:100%;margin-top:12px}
@@ -58,26 +62,26 @@ p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
 </head>
 <body>
 <div class="wrap">
-<a class="back" href="../">← Alle Themen</a>
+<div class="top"><a class="back" href="../?v=5" data-t="back">← Alle Themen</a><div class="lang" id="lang"></div></div>
 
 <section id="intro">
-  <p class="tag">Licht und Spiegel · Kurz-Info</p>
-  <h1>Licht fliegt geradeaus – bis ein Spiegel kommt</h1>
+  <p class="tag" data-t="introTag">Licht und Spiegel · Kurz-Info</p>
+  <h1 data-t="introH">Licht fliegt geradeaus – bis ein Spiegel kommt</h1>
   <div class="info">
     <div class="row">
       <svg viewBox="0 0 56 44"><rect x="2" y="14" width="22" height="16" rx="4" fill="#444"/><line x1="24" y1="22" x2="54" y2="22" stroke="#ff3344" stroke-width="3"/></svg>
-      <div><b>Laser</b>Ein Laser schickt einen ganz schmalen Lichtstrahl los. Er fliegt immer schnurgerade weiter.</div>
+      <div data-t="iLaser"></div>
     </div>
     <div class="row">
       <svg viewBox="0 0 56 44"><line x1="2" y1="30" x2="28" y2="30" stroke="#ff3344" stroke-width="3"/><line x1="28" y1="30" x2="28" y2="2" stroke="#ff3344" stroke-width="3"/><line x1="18" y1="40" x2="38" y2="20" stroke="#c9d3de" stroke-width="4" stroke-linecap="round"/></svg>
-      <div><b>Spiegel</b>Ein schräger Spiegel lenkt den Strahl um 90° um. Der Strahl prallt im gleichen Winkel ab, wie er kommt: <i>Einfallswinkel = Ausfallswinkel</i>.</div>
+      <div data-t="iMirror"></div>
     </div>
     <div class="row">
       <svg viewBox="0 0 56 44"><circle cx="28" cy="22" r="12" fill="none" stroke="#ffd166" stroke-width="3"/><circle cx="28" cy="22" r="5" fill="#ffd166"/></svg>
-      <div><b>Ziel</b>Triff das Ziel mit dem Strahl. Wähle unten ein Teil und tippe auf ein Feld, um es zu setzen. Nochmal tippen dreht es, ein drittes Mal nimmt es weg.</div>
+      <div data-t="iTarget"></div>
     </div>
   </div>
-  <button class="btn pri" id="go">Los geht's</button>
+  <button class="btn pri" id="go" data-t="go">Los geht's</button>
 </section>
 
 <section id="level" class="hide">
@@ -86,65 +90,223 @@ p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
   <h1 id="lTitle"></h1>
   <p id="lText"></p>
   <div class="neu hide" id="neu"></div>
-  <div class="fig"><svg id="grid" aria-label="Spielfeld mit Laser, Spiegeln und Ziel"></svg></div>
-  <p id="warn"></p>
+  <div class="fig"><svg id="grid" data-ta="gridLbl"></svg></div>
+  <p id="warn" aria-live="polite"></p>
   <div class="tools" id="tools"></div>
-  <button class="btn sec" id="reset">Alles entfernen</button>
+  <button class="btn sec" id="reset" data-t="reset">Alles entfernen</button>
   <div class="card res hide" id="res">
-    <h2 id="rTitle">Getroffen!</h2>
+    <h2 id="rTitle"></h2>
     <p id="rText"></p>
-    <button class="btn pri" id="next">Weiter</button>
+    <button class="btn pri" id="next"></button>
   </div>
-  <button class="btn sec" id="hintBtn">Tipp anzeigen</button>
+  <button class="btn sec" id="hintBtn" data-t="hintShow">Tipp anzeigen</button>
   <div class="card hide" id="hint"></div>
 </section>
 </div>
 
 <script>
 {
-// grid coords: x right, y down. dir [dx,dy]. colors: w white, r red, g green, b blue
-const COLS={w:'#ffffff',r:'#ff3344',g:'#33dd66',b:'#3d8bff'};
-const CNAME={r:'rotes',g:'grünes',b:'blaues'};
+const t3=(de,pl,en)=>({de,pl,en});
+const UI={
+ pageTitle:t3('Licht und Spiegel','Światło i lustra','Light and mirrors'),
+ back:t3('← Alle Themen','← Wszystkie tematy','← All topics'),
+ introTag:t3('Licht und Spiegel · Kurz-Info','Światło i lustra · Krótko na start','Light and mirrors · Quick intro'),
+ introH:t3('Licht fliegt geradeaus – bis ein Spiegel kommt','Światło leci prosto – dopóki nie trafi na lustro','Light flies straight – until it meets a mirror'),
+ iLaser:t3('<b>Laser</b>Ein Laser schickt einen ganz schmalen Lichtstrahl los. Er fliegt immer schnurgerade weiter.',
+  '<b>Laser</b>Laser wysyła bardzo wąski promień światła. Leci on zawsze w linii prostej.',
+  '<b>Laser</b>A laser sends out a very narrow beam of light. It always flies in a dead straight line.'),
+ iMirror:t3('<b>Spiegel</b>Ein schräger Spiegel lenkt den Strahl um 90° um. Der Strahl prallt im gleichen Winkel ab, wie er kommt: <i>Einfallswinkel = Ausfallswinkel</i>.',
+  '<b>Lustro</b>Ukośne lustro skręca promień o 90°. Promień odbija się pod tym samym kątem, pod jakim pada: <i>kąt padania = kąt odbicia</i>.',
+  '<b>Mirror</b>A tilted mirror turns the beam by 90°. The beam bounces off at the same angle it arrives: <i>angle of incidence = angle of reflection</i>.'),
+ iTarget:t3('<b>Ziel</b>Triff das Ziel mit dem Strahl. Wähle unten ein Teil und tippe auf ein Feld, um es zu setzen. Nochmal tippen dreht es, ein drittes Mal nimmt es weg.',
+  '<b>Cel</b>Traf promieniem w cel. Wybierz poniżej element i dotknij pola, aby go postawić. Drugie dotknięcie go obraca, trzecie zdejmuje.',
+  '<b>Target</b>Hit the target with the beam. Pick a part below and tap a square to place it. Tap again to turn it, a third time to remove it.'),
+ go:t3("Los geht's",'Zaczynamy',"Let's go"),
+ gridLbl:t3('Spielfeld mit Laser, Spiegeln und Ziel','Plansza z laserem, lustrami i celem','Board with laser, mirrors and target'),
+ reset:t3('Alles entfernen','Usuń wszystko','Remove everything'),
+ hintShow:t3('Tipp anzeigen','Pokaż podpowiedź','Show hint'),
+ hintHide:t3('Tipp ausblenden','Ukryj podpowiedź','Hide hint'),
+ lvlOf:t3('Level {a} von {b}','Poziom {a} z {b}','Level {a} of {b}'),
+ hit:t3('Getroffen!','Trafione!','Hit!'),
+ hitAll:t3('Alle Ziele getroffen!','Wszystkie cele trafione!','All targets hit!'),
+ next:t3('Weiter zu Level {n}','Dalej do poziomu {n}','On to level {n}'),
+ allDone:t3('Alle Level geschafft!','Wszystkie poziomy zaliczone!','All levels done!'),
+ left:t3('noch {n}','zostało {n}','{n} left'),
+ warn:t3('Dieses Ziel braucht {need} Licht – gerade kommt {got} Licht an.','Ten cel potrzebuje {need} światła – teraz dociera {got} światło.','This target needs {need} light – right now {got} light arrives.')
+};
+const T=(k,v={})=>tr(UI[k]).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+// Farben als Bitmaske: Rot 1, Grün 2, Blau 4
+const MASK={r:1,g:2,b:4,y:3,m:5,c:6,w:7};
+const HEX={1:'#ff3344',2:'#33dd66',4:'#3d8bff',3:'#ffd23f',5:'#ff4fd8',6:'#3fe6ff',7:'#ffffff'};
+// [Akkusativ/Genitiv, Nominativ]
+const CN={de:{1:['rotes','rotes'],2:['grünes','grünes'],4:['blaues','blaues'],3:['gelbes','gelbes'],5:['magentafarbenes','magentafarbenes'],6:['cyanfarbenes','cyanfarbenes'],7:['weißes','weißes']},
+ pl:{1:['czerwonego','czerwone'],2:['zielonego','zielone'],4:['niebieskiego','niebieskie'],3:['żółtego','żółte'],5:['purpurowego','purpurowe'],6:['turkusowego','turkusowe'],7:['białego','białe']},
+ en:{1:['red','red'],2:['green','green'],4:['blue','blue'],3:['yellow','yellow'],5:['magenta','magenta'],6:['cyan','cyan'],7:['white','white']}};
+const FM={fr:1,fg:2,fb:4};
+const ROT=new Set(['m','s']);
+const filterIcon=c=>`<rect x="7" y="5" width="14" height="18" rx="3" fill="${HEX[c]}" fill-opacity=".45" stroke="${HEX[c]}" stroke-width="2"/>`;
 const ICON={
  m:'<path d="M7 21L21 7" stroke="#c9d3de" stroke-width="4" stroke-linecap="round"/>',
  s:'<path d="M7 21L21 7" stroke="#8fd3ff" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 3"/>',
- p:'<path d="M14 5L23 22H5z" fill="#cfe8ff" fill-opacity=".55" stroke="#e8f4ff" stroke-width="1.5"/>'};
-const TNAME={m:'Spiegel',s:'Strahlteiler',p:'Prisma'};
+ p:'<path d="M14 5L23 22H5z" fill="#cfe8ff" fill-opacity=".55" stroke="#e8f4ff" stroke-width="1.5"/>',
+ fr:filterIcon(1),fg:filterIcon(2),fb:filterIcon(4),
+ mix:'<circle cx="11" cy="11" r="7" fill="#ff3344" fill-opacity=".8"/><circle cx="17" cy="11" r="7" fill="#33dd66" fill-opacity=".8"/><circle cx="14" cy="17" r="7" fill="#3d8bff" fill-opacity=".8"/>'};
+const TNAME={m:t3('Spiegel','Lustro','Mirror'),s:t3('Strahlteiler','Dzielnik wiązki','Beam splitter'),p:t3('Prisma','Pryzmat','Prism'),
+ fr:t3('Rotfilter','Filtr czerwony','Red filter'),fg:t3('Grünfilter','Filtr zielony','Green filter'),fb:t3('Blaufilter','Filtr niebieski','Blue filter')};
+// Laser: [x, y, dx, dy, Farbe]
 const LEVELS=[
- {title:'Um die Ecke',w:5,h:5,laser:[0,4],dir:[1,0],col:'r',targets:[[3,0]],walls:[],inv:{m:1},
-  text:'Der Laser strahlt nach rechts, das Ziel liegt oben. Setz einen Spiegel so, dass der Strahl nach oben abbiegt.',
-  win:'Der Spiegel steht schräg im 45°-Winkel. Der Strahl kommt waagerecht an und geht senkrecht weiter – Einfallswinkel = Ausfallswinkel.',
-  hint:'Der Strahl muss genau in der Spalte des Ziels abbiegen. Probier die Spiegel-Richtung „/“ aus.'},
- {title:'Zweimal abbiegen',w:6,h:6,laser:[0,1],dir:[1,0],col:'r',targets:[[5,4]],walls:[[4,2],[4,3]],inv:{m:2},
-  text:'Jetzt brauchst du zwei Spiegel. Der Strahl muss erst nach unten und dann wieder nach rechts.',
-  win:'Zwei Spiegel, zweimal 90° – der Strahl fliegt am Ende wieder in seine Anfangsrichtung. So funktioniert auch ein Periskop im U-Boot.',
-  hint:'Lenk den Strahl in Spalte 3 nach unten („\\“). In der Zeile des Ziels lenkst du ihn wieder nach rechts.'},
- {title:'Mauer im Weg',w:6,h:6,laser:[0,5],dir:[0,-1],col:'r',targets:[[5,0]],walls:[[3,0],[0,1],[2,4]],inv:{m:3},
-  text:'Der Laser zeigt nach oben. Der direkte Weg zum Ziel ist von einer Mauer versperrt. Finde einen Umweg mit höchstens drei Spiegeln.',
-  win:'Mit drei Spiegeln hast du einen Umweg gebaut. Du hast gerade geplant wie ein Optik-Ingenieur: Strahlengang zuerst im Kopf, dann Spiegel setzen.',
-  hint:'Bieg schon weiter unten nach rechts ab, fahr unter der Mauer durch und geh in der vorletzten Spalte wieder nach oben.'},
- {title:'Ein Strahl, zwei Ziele',w:6,h:5,laser:[0,2],dir:[1,0],col:'r',targets:[[5,2],[3,0]],walls:[],inv:{s:1},
-  neu:['s','Neu: Strahlteiler','Ein halbdurchlässiger Spiegel. Ein Teil des Lichts geht geradeaus durch, der andere Teil wird abgelenkt – aus einem Strahl werden zwei.'],
-  text:'Zwei Ziele, aber nur ein Laser. Setz den Strahlteiler so, dass beide Ziele leuchten.',
-  win:'Der Strahlteiler hat das Licht aufgeteilt: Ein Teil ging durch, ein Teil wurde nach oben gespiegelt. So etwas steckt z. B. in Kameras und Laser-Messgeräten.',
-  hint:'Der Teiler muss in der Spalte des oberen Ziels stehen – genau auf dem Weg zum rechten Ziel.'},
- {title:'Teilen und umlenken',w:6,h:6,laser:[0,3],dir:[1,0],col:'r',targets:[[2,0],[5,5]],walls:[[4,3],[2,5]],inv:{s:1,m:2},
-  text:'Ein Ziel oben, eins unten rechts, und eine Mauer im Weg. Du hast einen Strahlteiler und zwei Spiegel.',
-  win:'Erst geteilt, dann zweimal umgelenkt. Ein Teil des Lichts nimmt den kurzen Weg, der andere einen Umweg um die Mauer.',
-  hint:'Teile den Strahl in der Spalte des oberen Ziels. Den geraden Teil lenkst du vor der Mauer nach unten und unten wieder nach rechts.'},
- {title:'Das Prisma',w:5,h:5,laser:[0,2],dir:[1,0],col:'w',targets:[[4,2,'g'],[4,0,'r'],[4,4,'b']],walls:[],fixed:[[2,2,'p']],inv:{m:2},
-  neu:['p','Neu: Prisma','Weißes Licht besteht aus allen Farben. Ein Glasprisma bricht jede Farbe unterschiedlich stark – Blau stärker als Rot. So entsteht ein Regenbogen. Im Spiel vereinfacht: Grün geht geradeaus, Rot und Blau biegen zu den Seiten ab.'],
-  text:'Der Laser ist jetzt weiß. Das Prisma steht schon da. Jedes Ziel braucht seine eigene Farbe – lenk Rot und Blau mit Spiegeln ins richtige Ziel.',
-  win:'Aus einem weißen Strahl wurden drei Farben. Genau das passiert, wenn Sonnenlicht durch Regentropfen fällt – nur dass jeder Tropfen ein winziges Prisma ist.',
-  hint:'Folge erst dem roten und dem blauen Strahl. Ganz am Rand brauchst du je einen Spiegel, der die Farbe nach rechts lenkt.'},
- {title:'Nur Blau, bitte',w:6,h:5,laser:[0,0],dir:[1,0],col:'w',targets:[[5,3,'b']],walls:[[4,0]],inv:{p:1,m:1},
-  text:'Das Ziel reagiert nur auf blaues Licht. Weißes Licht zählt nicht. Diesmal stellst du das Prisma selbst auf.',
-  win:'Ein Spiegel allein hätte nur weißes Licht geliefert. Erst das Prisma trennt das Blau heraus – so arbeiten auch Geräte, die Licht nach Farben zerlegen (Spektrometer).',
-  hint:'Der blaue Strahl biegt im Prisma nach rechts ab – vom Laser aus gesehen also nach unten. Danach lenkst du ihn mit dem Spiegel zum Ziel.'},
- {title:'Regenbogen-Finale',w:6,h:6,laser:[0,5],dir:[1,0],col:'w',targets:[[2,0,'g'],[0,2,'r'],[5,0,'b']],walls:[[3,5],[4,4]],inv:{m:2,p:1},
-  text:'Drei Farben, drei Ziele, und der Laser liegt ganz unten. Du hast zwei Spiegel und ein Prisma.',
-  win:'Du hast Spiegel und Prisma kombiniert und jede Farbe an ihren Platz gebracht. Das ist echte Strahlengang-Planung, wie in Projektoren und Laser-Shows.',
-  hint:'Lenk den weißen Strahl zuerst nach oben. Das Prisma muss in der Zeile des roten Ziels stehen. Blau fliegt dann nach rechts und braucht noch einen Spiegel.'}
+ {title:t3('Um die Ecke','Za róg','Round the corner'),w:5,h:5,lasers:[[0,4,1,0,'r']],targets:[[3,0]],walls:[],inv:{m:1},
+  text:t3('Der Laser strahlt nach rechts, das Ziel liegt oben. Setz einen Spiegel so, dass der Strahl nach oben abbiegt.',
+   'Laser świeci w prawo, cel jest u góry. Postaw lustro tak, żeby promień skręcił w górę.',
+   'The laser shines to the right, the target is at the top. Place a mirror so the beam turns upwards.'),
+  win:t3('Der Spiegel steht schräg im 45°-Winkel. Der Strahl kommt waagerecht an und geht senkrecht weiter – Einfallswinkel = Ausfallswinkel.',
+   'Lustro stoi ukośnie pod kątem 45°. Promień przychodzi poziomo i leci dalej pionowo – kąt padania = kąt odbicia.',
+   'The mirror sits at a 45° angle. The beam arrives horizontally and leaves vertically – angle in = angle out.'),
+  hint:t3('Der Strahl muss genau in der Spalte des Ziels abbiegen. Probier die Spiegel-Richtung „/“ aus.',
+   'Promień musi skręcić dokładnie w kolumnie celu. Spróbuj ustawienia lustra „/”.',
+   'The beam has to turn exactly in the target’s column. Try the mirror direction “/”.')},
+ {title:t3('Zweimal abbiegen','Dwa razy skręć','Turn twice'),w:6,h:6,lasers:[[0,1,1,0,'r']],targets:[[5,4]],walls:[[4,2],[4,3]],inv:{m:2},
+  text:t3('Jetzt brauchst du zwei Spiegel. Der Strahl muss erst nach unten und dann wieder nach rechts.',
+   'Teraz potrzebujesz dwóch luster. Promień musi najpierw pójść w dół, a potem znów w prawo.',
+   'Now you need two mirrors. The beam has to go down first and then right again.'),
+  win:t3('Zwei Spiegel, zweimal 90° – der Strahl fliegt am Ende wieder in seine Anfangsrichtung. So funktioniert auch ein Periskop im U-Boot.',
+   'Dwa lustra, dwa razy 90° – na końcu promień leci znów w pierwotnym kierunku. Tak działa też peryskop w łodzi podwodnej.',
+   'Two mirrors, two 90° turns – in the end the beam flies in its original direction again. That’s how a submarine periscope works.'),
+  hint:t3('Lenk den Strahl in Spalte 3 nach unten („\\“). In der Zeile des Ziels lenkst du ihn wieder nach rechts.',
+   'Skieruj promień w dół w 3. kolumnie („\\”). W rzędzie celu skieruj go znów w prawo.',
+   'Send the beam down in column 3 (“\\”). In the target’s row, send it right again.')},
+ {title:t3('Mauer im Weg','Mur na drodze','Wall in the way'),w:6,h:6,lasers:[[0,5,0,-1,'r']],targets:[[5,0]],walls:[[3,0],[0,1],[2,4]],inv:{m:3},
+  text:t3('Der Laser zeigt nach oben. Der direkte Weg zum Ziel ist von einer Mauer versperrt. Finde einen Umweg mit höchstens drei Spiegeln.',
+   'Laser świeci w górę. Prostą drogę do celu blokuje mur. Znajdź objazd z najwyżej trzema lustrami.',
+   'The laser points up. A wall blocks the direct way to the target. Find a detour with at most three mirrors.'),
+  win:t3('Mit drei Spiegeln hast du einen Umweg gebaut. Du hast gerade geplant wie ein Optik-Ingenieur: Strahlengang zuerst im Kopf, dann Spiegel setzen.',
+   'Trzema lustrami zbudowałeś objazd. Zaplanowałeś to jak inżynier optyk: najpierw droga promienia w głowie, potem lustra.',
+   'You built a detour with three mirrors. You just planned like an optical engineer: beam path in your head first, then the mirrors.'),
+  hint:t3('Bieg schon weiter unten nach rechts ab, fahr unter der Mauer durch und geh in der vorletzten Spalte wieder nach oben.',
+   'Skręć w prawo już niżej, przejdź pod murem i w przedostatniej kolumnie wróć w górę.',
+   'Turn right lower down, pass under the wall and go back up in the second-to-last column.')},
+ {title:t3('Ein Strahl, zwei Ziele','Jeden promień, dwa cele','One beam, two targets'),w:6,h:5,lasers:[[0,2,1,0,'r']],targets:[[5,2],[3,0]],walls:[],inv:{s:1},
+  neu:['s',t3('Neu: Strahlteiler','Nowość: dzielnik wiązki','New: beam splitter'),t3('Ein halbdurchlässiger Spiegel. Ein Teil des Lichts geht geradeaus durch, der andere Teil wird abgelenkt – aus einem Strahl werden zwei.',
+   'Półprzepuszczalne lustro. Część światła przechodzi prosto, reszta się odbija – z jednego promienia robią się dwa.',
+   'A half-silvered mirror. Part of the light goes straight through, the rest is reflected – one beam becomes two.')],
+  text:t3('Zwei Ziele, aber nur ein Laser. Setz den Strahlteiler so, dass beide Ziele leuchten.',
+   'Dwa cele, ale tylko jeden laser. Postaw dzielnik wiązki tak, żeby oba cele świeciły.',
+   'Two targets, but only one laser. Place the beam splitter so that both targets light up.'),
+  win:t3('Der Strahlteiler hat das Licht aufgeteilt: Ein Teil ging durch, ein Teil wurde nach oben gespiegelt. So etwas steckt z. B. in Kameras und Laser-Messgeräten.',
+   'Dzielnik rozdzielił światło: część przeszła dalej, część odbiła się w górę. Coś takiego jest np. w aparatach i laserowych miernikach.',
+   'The splitter divided the light: part went through, part was reflected upwards. You find these in cameras and laser measuring tools.'),
+  hint:t3('Der Teiler muss in der Spalte des oberen Ziels stehen – genau auf dem Weg zum rechten Ziel.',
+   'Dzielnik musi stać w kolumnie górnego celu – dokładnie na drodze do prawego celu.',
+   'The splitter has to sit in the upper target’s column – right on the way to the right-hand target.')},
+ {title:t3('Teilen und umlenken','Podziel i skieruj','Split and redirect'),w:6,h:6,lasers:[[0,3,1,0,'r']],targets:[[2,0],[5,5]],walls:[[4,3],[2,5]],inv:{s:1,m:2},
+  text:t3('Ein Ziel oben, eins unten rechts, und eine Mauer im Weg. Du hast einen Strahlteiler und zwei Spiegel.',
+   'Jeden cel u góry, drugi na dole po prawej, a na drodze mur. Masz dzielnik wiązki i dwa lustra.',
+   'One target at the top, one at the bottom right, and a wall in the way. You have a beam splitter and two mirrors.'),
+  win:t3('Erst geteilt, dann zweimal umgelenkt. Ein Teil des Lichts nimmt den kurzen Weg, der andere einen Umweg um die Mauer.',
+   'Najpierw podzielone, potem dwa razy skierowane. Część światła idzie krótką drogą, reszta objazdem wokół muru.',
+   'First split, then redirected twice. Part of the light takes the short way, the other a detour around the wall.'),
+  hint:t3('Teile den Strahl in der Spalte des oberen Ziels. Den geraden Teil lenkst du vor der Mauer nach unten und unten wieder nach rechts.',
+   'Podziel promień w kolumnie górnego celu. Prostą część skieruj przed murem w dół, a na dole znów w prawo.',
+   'Split the beam in the upper target’s column. Send the straight part down before the wall, then right again at the bottom.')},
+ {title:t3('Das Prisma','Pryzmat','The prism'),w:5,h:5,lasers:[[0,2,1,0,'w']],targets:[[4,2,'g'],[4,0,'r'],[4,4,'b']],walls:[],fixed:[[2,2,'p']],inv:{m:2},
+  neu:['p',t3('Neu: Prisma','Nowość: pryzmat','New: prism'),t3('Weißes Licht besteht aus allen Farben. Ein Glasprisma bricht jede Farbe unterschiedlich stark – Blau stärker als Rot. So entsteht ein Regenbogen. Im Spiel vereinfacht: Grün geht geradeaus, Rot und Blau biegen zu den Seiten ab.',
+   'Białe światło składa się ze wszystkich kolorów. Szklany pryzmat załamuje każdy kolor inaczej – niebieski mocniej niż czerwony. Tak powstaje tęcza. W grze w uproszczeniu: zielony leci prosto, czerwony i niebieski skręcają na boki.',
+   'White light is made of all colours. A glass prism bends each colour by a different amount – blue more than red. That’s how a rainbow forms. Simplified in the game: green goes straight, red and blue turn to the sides.')],
+  text:t3('Der Laser ist jetzt weiß. Das Prisma steht schon da. Jedes Ziel braucht seine eigene Farbe – lenk Rot und Blau mit Spiegeln ins richtige Ziel.',
+   'Laser jest teraz biały. Pryzmat już stoi. Każdy cel potrzebuje swojego koloru – skieruj czerwony i niebieski lustrami do właściwego celu.',
+   'The laser is white now. The prism is already in place. Each target needs its own colour – steer red and blue into the right target with mirrors.'),
+  win:t3('Aus einem weißen Strahl wurden drei Farben. Genau das passiert, wenn Sonnenlicht durch Regentropfen fällt – nur dass jeder Tropfen ein winziges Prisma ist.',
+   'Z jednego białego promienia powstały trzy kolory. Dokładnie to dzieje się, gdy światło słońca przechodzi przez krople deszczu – każda kropla to malutki pryzmat.',
+   'One white beam became three colours. That’s exactly what happens when sunlight passes through raindrops – each drop is a tiny prism.'),
+  hint:t3('Folge erst dem roten und dem blauen Strahl. Ganz am Rand brauchst du je einen Spiegel, der die Farbe nach rechts lenkt.',
+   'Najpierw prześledź czerwony i niebieski promień. Na samym brzegu potrzebujesz po jednym lustrze, które skieruje kolor w prawo.',
+   'Follow the red and the blue beam first. At the very edge you need one mirror each to turn the colour to the right.')},
+ {title:t3('Nur Blau, bitte','Tylko niebieski, proszę','Blue only, please'),w:6,h:5,lasers:[[0,0,1,0,'w']],targets:[[5,3,'b']],walls:[[4,0]],inv:{p:1,m:1},
+  text:t3('Das Ziel reagiert nur auf blaues Licht. Weißes Licht zählt nicht. Diesmal stellst du das Prisma selbst auf.',
+   'Cel reaguje tylko na niebieskie światło. Białe się nie liczy. Tym razem pryzmat stawiasz sam.',
+   'The target only reacts to blue light. White light doesn’t count. This time you place the prism yourself.'),
+  win:t3('Ein Spiegel allein hätte nur weißes Licht geliefert. Erst das Prisma trennt das Blau heraus – so arbeiten auch Geräte, die Licht nach Farben zerlegen (Spektrometer).',
+   'Samo lustro dałoby tylko białe światło. Dopiero pryzmat wydziela niebieski – tak działają też urządzenia rozkładające światło na kolory (spektrometry).',
+   'A mirror alone would only have delivered white light. Only the prism separates out the blue – that’s how devices that split light into colours work (spectrometers).'),
+  hint:t3('Der blaue Strahl biegt im Prisma nach rechts ab – vom Laser aus gesehen also nach unten. Danach lenkst du ihn mit dem Spiegel zum Ziel.',
+   'Niebieski promień skręca w pryzmacie w prawo – patrząc od lasera, czyli w dół. Potem kierujesz go lustrem do celu.',
+   'The blue beam turns right in the prism – seen from the laser, that’s downwards. Then steer it to the target with the mirror.')},
+ {title:t3('Regenbogen-Finale','Tęczowy finał','Rainbow finale'),w:6,h:6,lasers:[[0,5,1,0,'w']],targets:[[2,0,'g'],[0,2,'r'],[5,0,'b']],walls:[[3,5],[4,4]],inv:{m:2,p:1},
+  text:t3('Drei Farben, drei Ziele, und der Laser liegt ganz unten. Du hast zwei Spiegel und ein Prisma.',
+   'Trzy kolory, trzy cele, a laser leży na samym dole. Masz dwa lustra i pryzmat.',
+   'Three colours, three targets, and the laser is at the very bottom. You have two mirrors and a prism.'),
+  win:t3('Du hast Spiegel und Prisma kombiniert und jede Farbe an ihren Platz gebracht. Das ist echte Strahlengang-Planung, wie in Projektoren und Laser-Shows.',
+   'Połączyłeś lustra i pryzmat i każdy kolor trafił na swoje miejsce. To prawdziwe planowanie drogi światła, jak w projektorach i pokazach laserowych.',
+   'You combined mirrors and a prism and got every colour to its place. That’s real beam-path planning, like in projectors and laser shows.'),
+  hint:t3('Lenk den weißen Strahl zuerst nach oben. Das Prisma muss in der Zeile des roten Ziels stehen. Blau fliegt dann nach rechts und braucht noch einen Spiegel.',
+   'Najpierw skieruj biały promień w górę. Pryzmat musi stać w rzędzie czerwonego celu. Niebieski poleci wtedy w prawo i potrzebuje jeszcze lustra.',
+   'Send the white beam up first. The prism has to be in the red target’s row. Blue then flies to the right and needs one more mirror.')},
+ {title:t3('Farbfilter','Filtr barwny','Colour filter'),w:5,h:5,lasers:[[0,3,1,0,'w']],targets:[[3,0,'r']],walls:[[2,1]],inv:{m:1,fr:1},
+  neu:['fr',t3('Neu: Farbfilter','Nowość: filtr barwny','New: colour filter'),t3('Ein Farbfilter ist wie farbiges Glas: Er lässt nur seine eigene Farbe durch und schluckt den Rest. Ein Rotfilter macht aus weißem Licht rotes Licht.',
+   'Filtr barwny jest jak kolorowe szkło: przepuszcza tylko swój kolor, a resztę pochłania. Filtr czerwony robi z białego światła czerwone.',
+   'A colour filter is like coloured glass: it lets only its own colour through and swallows the rest. A red filter turns white light into red light.')],
+  text:t3('Das Ziel braucht rotes Licht, der Laser ist aber weiß. Lenk den Strahl um und schick ihn durch den Rotfilter.',
+   'Cel potrzebuje czerwonego światła, ale laser jest biały. Skieruj promień i przepuść go przez filtr czerwony.',
+   'The target needs red light, but the laser is white. Redirect the beam and send it through the red filter.'),
+  win:t3('Der Filter hat Grün und Blau geschluckt, nur Rot kam durch. Genau so funktionieren farbige Bühnenscheinwerfer und die roten Rücklichter am Auto.',
+   'Filtr pochłonął zielony i niebieski, przeszedł tylko czerwony. Tak samo działają kolorowe reflektory na scenie i czerwone tylne światła w aucie.',
+   'The filter swallowed green and blue, only red got through. That’s how coloured stage lights and a car’s red tail lights work.'),
+  hint:t3('Der Strahl muss in der Spalte des Ziels nach oben abbiegen. Den Filter kannst du vor oder nach dem Spiegel setzen.',
+   'Promień musi skręcić w górę w kolumnie celu. Filtr możesz postawić przed lustrem albo za nim.',
+   'The beam has to turn up in the target’s column. You can put the filter before or after the mirror.')},
+ {title:t3('Rot + Grün = Gelb','Czerwony + zielony = żółty','Red + green = yellow'),w:5,h:5,lasers:[[0,1,1,0,'r'],[0,4,1,0,'g']],targets:[[4,3,'y']],walls:[[4,1]],inv:{m:3},
+  neu:['mix',t3('Neu: Farben mischen','Nowość: mieszanie kolorów','New: mixing colours'),t3('Licht mischt sich anders als Malfarbe: Rot + Grün ergibt Gelb, Rot + Blau ergibt Magenta, Grün + Blau ergibt Cyan (Türkis). Alle drei zusammen ergeben Weiß. Ein Ziel mit Mischfarbe leuchtet nur, wenn genau diese Farben ankommen.',
+   'Światło miesza się inaczej niż farby: czerwony + zielony daje żółty, czerwony + niebieski daje purpurowy (magenta), zielony + niebieski daje turkusowy (cyjan). Wszystkie trzy razem dają biały. Cel z mieszanym kolorem świeci tylko wtedy, gdy dotrą dokładnie te kolory.',
+   'Light mixes differently from paint: red + green makes yellow, red + blue makes magenta, green + blue makes cyan. All three together make white. A mixed-colour target only lights up when exactly those colours arrive.')],
+  text:t3('Zwei Laser: einer rot, einer grün. Das Ziel braucht gelbes Licht – dafür müssen beide Strahlen dort ankommen.',
+   'Dwa lasery: czerwony i zielony. Cel potrzebuje żółtego światła – muszą do niego dotrzeć oba promienie.',
+   'Two lasers: one red, one green. The target needs yellow light – so both beams have to arrive there.'),
+  win:t3('Rot und Grün zusammen sehen für dein Auge gelb aus. Dein Handybildschirm macht das gerade auch: Jeder Bildpunkt besteht aus winzigen roten, grünen und blauen Lämpchen.',
+   'Czerwony i zielony razem wyglądają dla twojego oka na żółty. Ekran twojego telefonu robi to właśnie teraz: każdy piksel składa się z malutkich czerwonych, zielonych i niebieskich lampek.',
+   'Red and green together look yellow to your eye. Your phone screen is doing exactly that right now: every pixel is made of tiny red, green and blue lights.'),
+  hint:t3('Der grüne Strahl braucht einen Spiegel unter dem Ziel. Der rote muss um die Mauer herum: erst nach unten, dann nach rechts.',
+   'Zielony promień potrzebuje lustra pod celem. Czerwony musi obejść mur: najpierw w dół, potem w prawo.',
+   'The green beam needs a mirror below the target. The red one has to go around the wall: first down, then right.')},
+ {title:t3('Zwei Filter, zwei Ziele','Dwa filtry, dwa cele','Two filters, two targets'),w:6,h:5,lasers:[[0,2,1,0,'w']],targets:[[2,0,'r'],[5,2,'b']],walls:[],inv:{s:1,fr:1,fb:1},
+  text:t3('Ein weißer Strahl, zwei Ziele: oben rot, rechts blau. Teil den Strahl und gib jedem Teil den richtigen Filter.',
+   'Jeden biały promień, dwa cele: u góry czerwony, po prawej niebieski. Podziel promień i daj każdej części właściwy filtr.',
+   'One white beam, two targets: red at the top, blue on the right. Split the beam and give each part the right filter.'),
+  win:t3('Aus einem weißen Strahl hast du zwei verschiedene Farben gemacht. Filter nehmen Licht weg – deshalb ist jeder Teil auch dunkler als vorher.',
+   'Z jednego białego promienia zrobiłeś dwa różne kolory. Filtry zabierają światło – dlatego każda część jest też ciemniejsza niż przedtem.',
+   'You turned one white beam into two different colours. Filters take light away – that’s why each part is also dimmer than before.'),
+  hint:t3('Setz den Strahlteiler in die Spalte des oberen Ziels. Danach je einen Filter in jeden der beiden Strahlen.',
+   'Postaw dzielnik wiązki w kolumnie górnego celu. Potem po jednym filtrze w każdy z dwóch promieni.',
+   'Put the beam splitter in the upper target’s column. Then one filter in each of the two beams.')},
+ {title:t3('Gelb aus Weiß','Żółty z białego','Yellow from white'),w:6,h:5,lasers:[[0,3,1,0,'w']],targets:[[5,3,'y']],walls:[[3,4]],inv:{p:1,m:2},
+  text:t3('Nur ein weißer Laser, aber das Ziel braucht gelbes Licht. Zerleg den Strahl mit dem Prisma und bring Rot und Grün wieder zusammen.',
+   'Tylko biały laser, a cel potrzebuje żółtego światła. Rozłóż promień pryzmatem i połącz z powrotem czerwony i zielony.',
+   'Just a white laser, but the target needs yellow light. Split the beam with the prism and bring red and green back together.'),
+  win:t3('Du hast Licht zerlegt und wieder gemischt: Rot und Grün treffen sich im Ziel und ergeben Gelb. Blau hast du einfach weggelassen.',
+   'Rozłożyłeś światło i znów je zmieszałeś: czerwony i zielony spotykają się w celu i dają żółty. Niebieski po prostu pominąłeś.',
+   'You split light and mixed it again: red and green meet in the target and make yellow. You simply left blue out.'),
+  hint:t3('Stell das Prisma direkt vor den Laser. Grün fliegt geradeaus ins Ziel. Rot geht nach oben – lenk es mit zwei Spiegeln von oben ins Ziel.',
+   'Postaw pryzmat tuż przed laserem. Zielony leci prosto do celu. Czerwony idzie w górę – skieruj go dwoma lustrami z góry do celu.',
+   'Put the prism right in front of the laser. Green flies straight into the target. Red goes up – steer it into the target from above with two mirrors.')},
+ {title:t3('Magenta','Magenta','Magenta'),w:5,h:5,lasers:[[0,2,1,0,'w']],targets:[[4,2,'m']],walls:[[3,2]],fixed:[[1,2,'p']],inv:{m:4},
+  text:t3('Das Prisma steht schon, aber eine Mauer blockiert den grünen Strahl. Das Ziel braucht Magenta: Rot + Blau. Bring beide Farben von oben und unten ins Ziel.',
+   'Pryzmat już stoi, ale mur blokuje zielony promień. Cel potrzebuje magenty: czerwony + niebieski. Doprowadź oba kolory do celu z góry i z dołu.',
+   'The prism is already there, but a wall blocks the green beam. The target needs magenta: red + blue. Bring both colours into the target from above and below.'),
+  win:t3('Rot und Blau ergeben Magenta – eine Farbe, die es im Regenbogen gar nicht gibt. Dein Gehirn erfindet sie, wenn rote und blaue Sehzellen gleichzeitig gereizt werden.',
+   'Czerwony i niebieski dają magentę – kolor, którego w ogóle nie ma w tęczy. Twój mózg wymyśla go, gdy jednocześnie pobudzone są komórki widzące czerwień i błękit.',
+   'Red and blue make magenta – a colour that doesn’t exist in the rainbow at all. Your brain invents it when red and blue sensing cells are triggered at the same time.'),
+  hint:t3('Rot fliegt nach oben, Blau nach unten. Jede Farbe braucht zwei Spiegel: erst nach rechts, dann zum Ziel.',
+   'Czerwony leci w górę, niebieski w dół. Każdy kolor potrzebuje dwóch luster: najpierw w prawo, potem do celu.',
+   'Red flies up, blue flies down. Each colour needs two mirrors: first to the right, then to the target.')},
+ {title:t3('Finale: Bildschirm-Pixel','Finał: piksel ekranu','Finale: screen pixel'),w:6,h:6,lasers:[[0,2,1,0,'r'],[0,3,1,0,'g'],[5,5,0,-1,'b']],targets:[[3,2,'y'],[4,0,'c']],walls:[[1,4]],inv:{m:2,s:1},
+  text:t3('Drei Laser in Rot, Grün und Blau – wie die drei Lämpchen in einem Bildschirm-Pixel. Ein Ziel braucht Gelb, das andere Cyan. Grün wird für beide gebraucht.',
+   'Trzy lasery: czerwony, zielony i niebieski – jak trzy lampki w pikselu ekranu. Jeden cel potrzebuje żółtego, drugi turkusowego. Zielony jest potrzebny w obu.',
+   'Three lasers in red, green and blue – like the three lights in a screen pixel. One target needs yellow, the other cyan. Green is needed for both.'),
+  win:t3('Mit nur drei Farben kann man alle anderen mischen. Genau so zeigt jeder Bildschirm Millionen Farben – aus Rot, Grün und Blau.',
+   'Z zaledwie trzech kolorów można zmieszać wszystkie inne. Właśnie tak każdy ekran pokazuje miliony kolorów – z czerwonego, zielonego i niebieskiego.',
+   'With just three colours you can mix all the others. That’s exactly how every screen shows millions of colours – from red, green and blue.'),
+  hint:t3('Rot trifft schon fast ins gelbe Ziel. Teil den grünen Strahl: ein Teil nach oben ins gelbe Ziel, der andere weiter zum Cyan-Ziel. Blau braucht einen Spiegel oben rechts.',
+   'Czerwony już prawie trafia w żółty cel. Podziel zielony promień: część w górę do żółtego celu, reszta dalej do turkusowego. Niebieski potrzebuje lustra w prawym górnym rogu.',
+   'Red almost hits the yellow target already. Split the green beam: one part up into the yellow target, the other on to the cyan target. Blue needs a mirror at the top right.')}
 ];
 const $=id=>document.getElementById(id);
 const C=60;let L=0,M={},tool=null;
@@ -152,6 +314,7 @@ try{L=Math.min(+localStorage.getItem('lichtLevel')||0,LEVELS.length-1)}catch(e){
 const key=(x,y)=>x+','+y;
 const left=([dx,dy])=>[dy,-dx],right=([dx,dy])=>[-dy,dx];
 const refl=(o,[dx,dy])=>o==='/'?[-dy,-dx]:[dy,dx];
+applyT(UI);langSwitch($('lang'));
 
 function pieceAt(lv,x,y){
   const f=(lv.fixed||[]).find(p=>p[0]===x&&p[1]===y);
@@ -159,35 +322,42 @@ function pieceAt(lv,x,y){
   return M[key(x,y)]||null;
 }
 function trace(lv){
-  const wall=new Set(lv.walls.map(w=>key(w[0],w[1])));
+  const wall=new Set([...lv.walls.map(w=>key(w[0],w[1])),...lv.lasers.map(l=>key(l[0],l[1]))]);
   const tgt={};lv.targets.forEach((t,i)=>tgt[key(t[0],t[1])]=i);
-  const lit=lv.targets.map(()=>false),wrong=lv.targets.map(()=>null);
+  const arr=lv.targets.map(()=>0);
   const segs=[],seen=new Set();
-  const queue=[{x:lv.laser[0],y:lv.laser[1],d:lv.dir,c:lv.col}];
+  const queue=lv.lasers.map(([x,y,dx,dy,c])=>({x,y,d:[dx,dy],c:MASK[c]}));
   let guard=0;
-  while(queue.length&&guard++<60){
-    let {x,y,d,c}=queue.shift();const pts=[[x,y]];
-    let steps=0;
-    while(steps++<120){
+  while(queue.length&&guard++<80){
+    let {x,y,d,c}=queue.shift();let pts=[[x,y]],steps=0;
+    while(steps++<150){
       const nx=x+d[0],ny=y+d[1];
       if(nx<0||ny<0||nx>=lv.w||ny>=lv.h){pts.push([x+d[0]*.5,y+d[1]*.5]);break}
       x=nx;y=ny;
       if(wall.has(key(x,y))){pts.push([x-d[0]*.5,y-d[1]*.5]);break}
       const ti=tgt[key(x,y)];
-      if(ti!==undefined){pts.push([x,y]);const need=lv.targets[ti][2];if(!need||need===c)lit[ti]=true;else if(!lit[ti])wrong[ti]=c;break}
+      if(ti!==undefined){pts.push([x,y]);arr[ti]|=c;break}
       const sk=`${x},${y},${d},${c}`;if(seen.has(sk)){pts.push([x,y]);break}seen.add(sk);
       const p=pieceAt(lv,x,y);if(!p)continue;
       pts.push([x,y]);
       if(p.t==='m'){d=refl(p.o,d)}
       else if(p.t==='s'){queue.push({x,y,d:refl(p.o,d),c})}
       else if(p.t==='p'){
-        segs.push({pts:pts.splice(0),c});pts.push([x,y]);
-        if(c==='w'){queue.push({x,y,d:left(d),c:'r'},{x,y,d:right(d),c:'b'});c='g'}
+        segs.push({pts,c});pts=[[x,y]];
+        if(c&1)queue.push({x,y,d:left(d),c:1});
+        if(c&4)queue.push({x,y,d:right(d),c:4});
+        if(c&2)c=2;else{pts=[];break}
+      }else if(FM[p.t]){
+        const nc=c&FM[p.t];
+        segs.push({pts,c});pts=[[x,y]];
+        if(!nc){pts=[];break}
+        c=nc;
       }
     }
     if(pts.length>1)segs.push({pts,c});
   }
-  return{segs,lit,wrong,all:lit.every(Boolean)};
+  const lit=lv.targets.map((t,i)=>t[2]?arr[i]===MASK[t[2]]:arr[i]>0);
+  return{segs,arr,lit,all:lit.every(Boolean)};
 }
 
 function pieceSvg(p,x,y,cx){
@@ -196,7 +366,8 @@ function pieceSvg(p,x,y,cx){
   let h='';
   if(p.t==='m')h=`<path class="mir" d="${d}" stroke="#c9d3de" stroke-width="7" stroke-linecap="round"/><path d="${d}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
   else if(p.t==='s')h=`<path class="mir" d="${d}" stroke="#8fd3ff" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="${d}" stroke="#e6f6ff" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>`;
-  else h=`<path class="mir" d="M${X} ${Y-a*1.1}L${X+a*1.1} ${Y+a*.8}H${X-a*1.1}z" fill="url(#glass)" stroke="#e8f4ff" stroke-width="2" stroke-linejoin="round"/>`;
+  else if(p.t==='p')h=`<path class="mir" d="M${X} ${Y-a*1.1}L${X+a*1.1} ${Y+a*.8}H${X-a*1.1}z" fill="url(#glass)" stroke="#e8f4ff" stroke-width="2" stroke-linejoin="round"/>`;
+  else{const col=HEX[FM[p.t]];h=`<rect class="mir" x="${X-a*.75}" y="${Y-a*1.05}" width="${a*1.5}" height="${a*2.1}" rx="5" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="3"/>`}
   if(p.fixed)h+=`<circle cx="${X+C*.36}" cy="${Y-C*.36}" r="4" fill="#7a8494"/>`;
   return `<g pointer-events="none">${h}</g>`;
 }
@@ -206,55 +377,56 @@ function draw(){
   const t=trace(lv);
   let h=`<defs><filter id="bglow" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f4ff" stop-opacity=".75"/><stop offset=".5" stop-color="#a9d4ff" stop-opacity=".35"/><stop offset="1" stop-color="#ffd1f0" stop-opacity=".5"/></linearGradient>
-${['r','g','b','y'].map(k=>`<radialGradient id="tg${k}"><stop offset="0" stop-color="${k==='y'?'#ffd166':COLS[k]}" stop-opacity=".9"/><stop offset="1" stop-color="${k==='y'?'#ffd166':COLS[k]}" stop-opacity="0"/></radialGradient>`).join('')}</defs>`;
+${['1','2','4','3','5','6','7','y'].map(k=>`<radialGradient id="tg${k}"><stop offset="0" stop-color="${k==='y'?'#ffd166':HEX[k]}" stop-opacity=".9"/><stop offset="1" stop-color="${k==='y'?'#ffd166':HEX[k]}" stop-opacity="0"/></radialGradient>`).join('')}</defs>`;
   for(let y=0;y<lv.h;y++)for(let x=0;x<lv.w;x++)
     h+=`<rect class="cellHit" data-x="${x}" data-y="${y}" x="${x*C+2}" y="${y*C+2}" width="${C-4}" height="${C-4}" rx="8" fill="var(--cell)"/>`;
   lv.walls.forEach(([x,y])=>h+=`<g pointer-events="none"><rect x="${x*C+4}" y="${y*C+4}" width="${C-8}" height="${C-8}" rx="6" fill="#5b4a3a"/><path d="M${x*C+4} ${y*C+C/2}H${x*C+C-4}M${x*C+C/2} ${y*C+4}V${y*C+C/2}M${x*C+C/3} ${y*C+C/2}V${y*C+C-4}" stroke="#3e3226" stroke-width="2"/></g>`);
-  t.segs.forEach(sg=>h+=`<polyline class="beam" style="stroke:${COLS[sg.c]}" points="${sg.pts.map(([x,y])=>cx(x)+','+cx(y)).join(' ')}"/>`);
+  t.segs.forEach(sg=>h+=`<polyline class="beam" style="stroke:${HEX[sg.c]}" points="${sg.pts.map(([x,y])=>cx(x)+','+cx(y)).join(' ')}"/>`);
   (lv.fixed||[]).forEach(f=>h+=pieceSvg({t:f[2],o:f[3]||'/',fixed:true},f[0],f[1],cx));
   Object.entries(M).forEach(([k,p])=>{const [x,y]=k.split(',').map(Number);h+=pieceSvg(p,x,y,cx)});
-  lv.targets.forEach(([tx,ty,need],i)=>{const col=need?COLS[need]:'#ffd166',g=need||'y';
+  lv.targets.forEach(([tx,ty,need],i)=>{const m=need?MASK[need]:0,col=need?HEX[m]:'#ffd166',g=need?m:'y';
     h+=`<g pointer-events="none"><circle cx="${cx(tx)}" cy="${cx(ty)}" r="${C*.6}" fill="url(#tg${g})" opacity="${t.lit[i]?1:0}"/>
 <circle cx="${cx(tx)}" cy="${cx(ty)}" r="${C*.3}" fill="none" stroke="${col}" stroke-width="4" opacity="${t.lit[i]?1:.75}"/><circle cx="${cx(tx)}" cy="${cx(ty)}" r="${C*.12}" fill="${col}"/></g>`});
-  const [lx,ly]=lv.laser,[dx,dy]=lv.dir,ang=Math.atan2(dy,dx)*180/Math.PI;
-  h+=`<g transform="translate(${cx(lx)} ${cx(ly)}) rotate(${ang})" pointer-events="none"><rect x="-22" y="-13" width="34" height="26" rx="6" fill="#3a3f4a"/><rect x="10" y="-6" width="10" height="12" rx="2" fill="${lv.col==='w'?'#f4f4f4':COLS[lv.col]}"/></g>`;
+  lv.lasers.forEach(([lx,ly,dx,dy,c])=>{const ang=Math.atan2(dy,dx)*180/Math.PI;
+    h+=`<g transform="translate(${cx(lx)} ${cx(ly)}) rotate(${ang})" pointer-events="none"><rect x="-22" y="-13" width="34" height="26" rx="6" fill="#3a3f4a"/><rect x="10" y="-6" width="10" height="12" rx="2" fill="${c==='w'?'#f4f4f4':HEX[MASK[c]]}"/></g>`});
   $('grid').setAttribute('viewBox',`0 0 ${W} ${H}`);
   $('grid').innerHTML=h;
   drawTools();
   $('res').classList.toggle('hide',!t.all);
   if(t.all){
-    $('rTitle').textContent=lv.targets.length>1?'Alle Ziele getroffen!':'Getroffen!';
-    $('rText').textContent=lv.win;
+    $('rTitle').textContent=lv.targets.length>1?T('hitAll'):T('hit');
+    $('rText').textContent=tr(lv.win);
     const last=L===LEVELS.length-1;
-    $('next').textContent=last?'Alle Level geschafft!':`Weiter zu Level ${L+2}`;
+    $('next').textContent=last?T('allDone'):T('next',{n:L+2});
     $('res').scrollIntoView({behavior:'smooth',block:'nearest'});
   }
-  const w=t.wrong.findIndex((c,i)=>c&&!t.lit[i]);
-  $('warn').textContent=w>=0?`Dieses Ziel braucht ${CNAME[lv.targets[w][2]]} Licht – ${t.wrong[w]==='w'?'weißes':CNAME[t.wrong[w]]} Licht zählt nicht.`:'';
+  const w=lv.targets.findIndex((tg,i)=>tg[2]&&t.arr[i]&&!t.lit[i]);
+  const names=CN[LANG]||CN.de;
+  $('warn').textContent=w>=0?T('warn',{need:names[MASK[lv.targets[w][2]]][0],got:names[t.arr[w]][1]}):'';
 }
 const used=tp=>Object.values(M).filter(p=>p.t===tp).length;
 function drawTools(){
   const lv=LEVELS[L],types=Object.keys(lv.inv);
   $('tools').innerHTML=types.map(tp=>{const left=lv.inv[tp]-used(tp);
-    return `<button class="tool${tp===tool?' sel':''}${left?'':' empty'}" data-t="${tp}" aria-pressed="${tp===tool}"><svg viewBox="0 0 28 28" style="background:#16181d;border-radius:7px">${ICON[tp]}</svg><span>${TNAME[tp]}<small>noch ${left}</small></span></button>`}).join('');
+    return `<button class="tool${tp===tool?' sel':''}${left?'':' empty'}" data-tool="${tp}" aria-pressed="${tp===tool}"><svg viewBox="0 0 28 28" style="background:#16181d;border-radius:7px">${ICON[tp]}</svg><span>${tr(TNAME[tp])}<small>${T('left',{n:left})}</small></span></button>`}).join('');
 }
 
 function load(i){
   L=i;M={};const lv=LEVELS[L];tool=Object.keys(lv.inv)[0];
   try{localStorage.setItem('lichtLevel',L)}catch(e){}
-  $('lTag').textContent=`Level ${L+1} von ${LEVELS.length}`;$('lTitle').textContent=lv.title;$('lText').textContent=lv.text;
+  $('lTag').textContent=T('lvlOf',{a:L+1,b:LEVELS.length});$('lTitle').textContent=tr(lv.title);$('lText').textContent=tr(lv.text);
   $('dots').innerHTML=LEVELS.map((_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
   const n=$('neu');
-  if(lv.neu){n.innerHTML=`<svg viewBox="0 0 28 28">${ICON[lv.neu[0]]}</svg><div><b></b><div></div></div>`;n.querySelector('b').textContent=lv.neu[1];n.querySelector('div div').textContent=lv.neu[2];n.classList.remove('hide')}
+  if(lv.neu){n.innerHTML=`<svg viewBox="0 0 28 28">${ICON[lv.neu[0]]}</svg><div><b></b><div></div></div>`;n.querySelector('b').textContent=tr(lv.neu[1]);n.querySelector('div div').textContent=tr(lv.neu[2]);n.classList.remove('hide')}
   else n.classList.add('hide');
-  $('hint').textContent=lv.hint;$('hint').classList.add('hide');$('hintBtn').textContent='Tipp anzeigen';
+  $('hint').textContent=tr(lv.hint);$('hint').classList.add('hide');$('hintBtn').textContent=T('hintShow');
   draw();window.scrollTo(0,0);
 }
 
 $('grid').addEventListener('click',e=>{
   const c=e.target.closest('.cellHit');if(!c)return;
   const lv=LEVELS[L],x=+c.dataset.x,y=+c.dataset.y,k=key(x,y);
-  if(x===lv.laser[0]&&y===lv.laser[1])return;
+  if(lv.lasers.some(l=>l[0]===x&&l[1]===y))return;
   if(lv.targets.some(t=>t[0]===x&&t[1]===y))return;
   if(lv.walls.some(w=>w[0]===x&&w[1]===y))return;
   if((lv.fixed||[]).some(f=>f[0]===x&&f[1]===y))return;
@@ -262,15 +434,15 @@ $('grid').addEventListener('click',e=>{
   if(!cur){
     if(!tool||used(tool)>=lv.inv[tool]){shake();return}
     M[k]={t:tool,o:'/'};
-  }else if(cur.t!=='p'&&cur.o==='/')cur.o='\\';
+  }else if(ROT.has(cur.t)&&cur.o==='/')cur.o='\\';
   else delete M[k];
   draw();
 });
-$('tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;tool=b.dataset.t;drawTools()});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;tool=b.dataset.tool;drawTools()});
 function shake(){$('tools').animate?.([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:200})}
 $('reset').addEventListener('click',()=>{M={};draw()});
 $('next').addEventListener('click',()=>{if(L<LEVELS.length-1)load(L+1)});
-$('hintBtn').addEventListener('click',()=>{const h=$('hint');h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?'Tipp anzeigen':'Tipp ausblenden'});
+$('hintBtn').addEventListener('click',()=>{const h=$('hint');h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?T('hintShow'):T('hintHide')});
 $('dots').addEventListener('click',e=>{const s=[...$('dots').children].indexOf(e.target);if(s>=0)load(s)});
 $('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');load(L)});
 }
