@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skills – Lernen durch Ausprobieren</title>
-<script src="lang.js?v=6"></script>
+<script src="lang.js?v=7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +46,7 @@ h1{font-size:clamp(32px,7vw,46px);font-weight:800}h2{font-size:22px;font-weight:
   <p class="lead" data-t="lead">Kurze Rätsel, bei denen du wirklich verstehst, wie Dinge funktionieren. Fehler sind erlaubt: Hier brennt höchstens eine virtuelle LED durch.</p>
 
   <div class="grid">
-    <a class="topic" href="elektronik/?v=6">
+    <a class="topic" href="elektronik/?v=7">
       <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="320" height="150" fill="#f6e7d2"/>
         <path d="M60 95V40H260V95M60 110V125H260V110" fill="none" stroke="#c8742c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -58,7 +58,7 @@ h1{font-size:clamp(32px,7vw,46px);font-weight:800}h2{font-size:22px;font-weight:
       <div class="body"><h2 data-t="eH">Elektronik</h2><p data-t="eP">Batterie, Widerstand, LED, Schalter. Berechne den Strom, bevor etwas durchbrennt.</p><span class="badge" data-t="eB">10 Level</span></div>
     </a>
 
-    <a class="topic" href="licht/?v=6">
+    <a class="topic" href="licht/?v=7">
       <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="320" height="150" fill="#16181d"/>
         <g fill="#1f222a">
@@ -73,6 +73,11 @@ h1{font-size:clamp(32px,7vw,46px);font-weight:800}h2{font-size:22px;font-weight:
         <circle cx="262" cy="43" r="26" fill="#ffd166" opacity=".25"/><circle cx="262" cy="43" r="13" fill="none" stroke="#ffd166" stroke-width="4"/><circle cx="262" cy="43" r="5" fill="#ffd166"/>
       </svg>
       <div class="body"><h2 data-t="lH">Licht und Spiegel</h2><p data-t="lP">Spiegel, Strahlteiler und Prisma: Lenke Laserstrahlen ins Ziel und zerlege weißes Licht in Farben.</p><span class="badge" data-t="lB">Neu · 8 Level</span></div>
+    </a>
+
+    <a class="topic" href="mechanik/?v=7">
+      <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="mechPic"></svg>
+      <div class="body"><h2 data-t="mH">Zahnräder und Hebel</h2><p data-t="mP">Drehrichtung, Übersetzung, Fahrradkette und Wippe.</p><span class="badge" data-t="mB">Neu · 12 Level + ∞</span></div>
     </a>
 
     <div class="topic soon">
@@ -104,12 +109,21 @@ const UI={
  lH:t3('Licht und Spiegel','Światło i lustra','Light and mirrors'),
  lP:t3('Spiegel, Prisma und Farbfilter: Lenke Laserstrahlen ins Ziel, zerlege weißes Licht und mische neue Farben.','Lustra, pryzmat i filtry: kieruj promienie lasera do celu, rozkładaj białe światło i mieszaj nowe kolory.','Mirrors, prisms and colour filters: steer laser beams to the target, split white light and mix new colours.'),
  lB:t3('14 Level + ∞ Endlos','14 poziomów + ∞ bez końca','14 levels + ∞ endless'),
+ mH:t3('Zahnräder und Hebel','Koła zębate i dźwignie','Gears and levers'),
+ mP:t3('Drehrichtung, Übersetzung, Fahrradkette, Wippe und Schraubenschlüssel – wie Maschinen Kraft umwandeln.','Kierunek obrotu, przełożenie, łańcuch rowerowy, huśtawka i klucz – jak maszyny zmieniają siłę.','Direction, gear ratios, bike chains, seesaws and spanners – how machines change force.'),
+ mB:t3('Neu · 12 Level + ∞ Endlos','Nowość · 12 poziomów + ∞ bez końca','New · 12 levels + ∞ endless'),
  rH:t3('Kleine Reparaturen','Drobne naprawy','Small repairs'),
  rP:t3('Was man in der ersten eigenen Wohnung wissen sollte.','Co warto wiedzieć w pierwszym własnym mieszkaniu.','What you should know in your first own flat.'),
  rB:t3('Kommt später','Wkrótce','Coming later'),
- foot:t3('Testversion 6. Dein Feedback hilft – im Elektronik-Teil unten auf „Feedback geben“ tippen.','Wersja testowa 6. Twoja opinia pomaga – w części Elektronika dotknij na dole „Daj opinię”.','Test version 6. Your feedback helps – tap “Give feedback” at the bottom of the electronics section.')
+ foot:t3('Testversion 7. Dein Feedback hilft – im Elektronik-Teil unten auf „Feedback geben“ tippen.','Wersja testowa 7. Twoja opinia pomaga – w części Elektronika dotknij na dole „Daj opinię”.','Test version 7. Your feedback helps – tap “Give feedback” at the bottom of the electronics section.')
 };
 applyT(UI);langSwitch(document.getElementById('lang'));
+// Zahnräder fürs Titelbild
+const gp=(n,r,h)=>{const p=360/n;let d='';for(let k=0;k<n;k++){const a=k*p;d+=(k?'L':'M')+[[r-h,a-.25*p],[r+h,a-.12*p],[r+h,a+.12*p],[r-h,a+.25*p]].map(([rr,aa])=>{const t=aa*Math.PI/180;return (rr*Math.cos(t)).toFixed(1)+' '+(rr*Math.sin(t)).toFixed(1)}).join('L')}return d+'Z'};
+document.getElementById('mechPic').innerHTML=`<rect width="320" height="150" fill="#e9e0d2"/>
+<g transform="translate(95 80) rotate(4)"><path d="${gp(24,52,5)}" fill="#8c96a3"/><circle r="32" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="3"/><circle r="11" fill="#3b4250"/></g>
+<g transform="translate(184 58)"><path d="${gp(14,30,5)}" fill="#c8742c"/><circle r="9" fill="#3b4250"/></g>
+<g transform="translate(246 104)"><path d="${gp(18,39,5)}" fill="#6c7683"/><circle r="24" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="3"/><circle r="10" fill="#3b4250"/></g>`;
 }
 </script>
 </body>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zahnräder und Hebel</title>
+<script src="../lang.js?v=7"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same friendly workbench as the other modules
+   IDEA: a workshop wall – gears, chain, seesaw and spanner drawn like steel parts
+   PICTURE: the mechanism itself, large; it starts moving once you answer right
+   COLOUR: warm board, steel greys, copper for the part you ask about
+   TYPE: Sora titles, Inter body. LAYOUT: one column: task, mechanism, answers, result */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#14110d);--board:light-dark(#fffaf2,#201b15);--ink:light-dark(#1d1813,#f3ece2);
+--mut:light-dark(#6b5f52,#b3a594);--cu:#c8742c;--cu2:light-dark(#a35a1c,#e39552);
+--ok:light-dark(#1f8a4c,#4fd189);--bad:light-dark(#c62828,#ff6b6b);--line:light-dark(#e3d8c8,#3a3127);
+--steel:light-dark(#8c96a3,#7d8794);--steel2:light-dark(#6c7683,#a3adb9);--hub:light-dark(#3b4250,#232831)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:30px;font-weight:800}h2{font-size:21px;font-weight:600}
+.tag{color:var(--cu2);font-weight:600;font-size:14px;margin:0 0 4px}
+p{margin:.5em 0}.mut{color:var(--mut);font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.back{color:var(--mut);font-size:14px;text-decoration:none;padding:8px 0}
+.lang{display:flex;gap:4px}.lang button{appearance:none;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13px Inter,sans-serif;border-radius:9px;min-width:42px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+.card{background:var(--board);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:14px;min-height:50px;padding:0 20px;font:600 17px Inter,sans-serif;cursor:pointer;width:100%;margin-top:12px}
+.btn.pri{background:var(--cu);color:#fff}.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.lang button:focus-visible,.modes button:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--board);border:1px solid var(--line);border-radius:14px;padding:4px}
+.modes button{appearance:none;border:0;border-radius:10px;min-height:42px;font:600 15px Inter,sans-serif;background:transparent;color:var(--mut);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--cu);color:#fff}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots span{flex:1;height:6px;border-radius:3px;background:var(--line);cursor:pointer}.dots .done{background:var(--ok)}.dots .now{background:var(--cu)}
+.info{display:grid;gap:10px;margin-top:12px}
+.info .row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:var(--board);border:1px solid var(--line);border-radius:16px;padding:12px}
+.info svg{width:56px;height:48px}.info b{display:block;font-family:Sora,sans-serif}
+.neu{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:color-mix(in srgb,var(--cu) 10%,var(--board));border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;font-size:15px}
+.neu svg{width:44px;height:44px}.neu b{font-family:Sora,sans-serif;display:block}
+.fig{margin-top:12px;background:var(--board);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.opt{appearance:none;background:var(--board);border:2px solid var(--line);border-radius:16px;padding:10px 8px;cursor:pointer;color:var(--ink);font:600 17px Inter,sans-serif;min-height:64px;display:grid;place-content:center;gap:2px;text-align:center}
+.opt small{font:400 13px Inter,sans-serif;color:var(--mut)}
+.opt .ic{font-size:26px;line-height:1}
+.opt.sel{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(in srgb,var(--cu) 25%,transparent)}
+.opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad);opacity:.7}
+.res h2.ok{color:var(--ok)}.res h2.bad{color:var(--bad)}
+#rText{white-space:pre-line}
+.calc{white-space:pre-wrap;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
+.hide{display:none!important}
+.beam{transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){.beam{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="../?v=7" data-t="back">← Alle Themen</a><div class="lang" id="lang"></div></div>
+
+<section id="intro">
+  <p class="tag" data-t="introTag">Zahnräder und Hebel · Kurz-Info</p>
+  <h1 data-t="introH">Kleine Kraft, große Wirkung</h1>
+  <div class="info">
+    <div class="row">
+      <svg viewBox="0 0 56 48" id="icGear"></svg>
+      <div data-t="iGear"></div>
+    </div>
+    <div class="row">
+      <svg viewBox="0 0 56 48" id="icRatio"></svg>
+      <div data-t="iRatio"></div>
+    </div>
+    <div class="row">
+      <svg viewBox="0 0 56 48"><path d="M28 30l-7 12h14z" fill="var(--steel2)"/><rect x="4" y="26" width="48" height="5" rx="2" fill="var(--cu)"/><rect x="6" y="14" width="10" height="12" rx="2" fill="var(--steel)"/><rect x="40" y="18" width="8" height="8" rx="2" fill="var(--steel)"/></svg>
+      <div data-t="iLever"></div>
+    </div>
+  </div>
+  <button class="btn pri" id="go" data-t="go">Los geht's</button>
+</section>
+
+<section id="level" class="hide">
+  <div class="modes"><button type="button" id="mLv" aria-pressed="true" data-t="mLv">Level</button><button type="button" id="mEn" aria-pressed="false" data-t="mEn">∞ Endlos</button></div>
+  <div class="dots" id="dots"></div>
+  <p class="tag" id="lTag"></p>
+  <h1 id="lTitle"></h1>
+  <p id="lText"></p>
+  <div class="neu hide" id="neu"></div>
+  <div class="fig"><svg id="fig" viewBox="0 0 400 240"></svg></div>
+  <div class="opts" id="opts"></div>
+  <div class="card res hide" id="res">
+    <h2 id="rTitle"></h2>
+    <p id="rText"></p>
+    <div class="calc" id="rCalc"></div>
+    <button class="btn pri hide" id="next"></button>
+    <button class="btn sec" id="again"></button>
+  </div>
+  <button class="btn sec" id="hintBtn" data-t="hintShow">Tipp anzeigen</button>
+  <div class="card hide" id="hint"></div>
+</section>
+</div>
+
+<script>
+{
+const t3=(de,pl,en)=>({de,pl,en});
+const UI={
+ pageTitle:t3('Zahnräder und Hebel','Koła zębate i dźwignie','Gears and levers'),
+ back:t3('← Alle Themen','← Wszystkie tematy','← All topics'),
+ introTag:t3('Zahnräder und Hebel · Kurz-Info','Koła zębate i dźwignie · Krótko na start','Gears and levers · Quick intro'),
+ introH:t3('Kleine Kraft, große Wirkung','Mała siła, duży efekt','Small force, big effect'),
+ iGear:t3('<b>Zahnrad</b>Greifen zwei Zahnräder ineinander, dreht sich das eine andersherum als das andere.',
+  '<b>Koło zębate</b>Gdy dwa koła zazębiają się, jedno obraca się w przeciwną stronę niż drugie.',
+  '<b>Gear</b>When two gears mesh, one turns the opposite way to the other.'),
+ iRatio:t3('<b>Übersetzung</b>Treibt ein kleines Zahnrad ein großes an, dreht sich das große langsamer – aber mit mehr Kraft. So funktionieren Fahrrad-Gänge und Akkuschrauber.',
+  '<b>Przełożenie</b>Gdy małe koło napędza duże, duże kręci się wolniej – ale z większą siłą. Tak działają przerzutki w rowerze i wkrętarki.',
+  '<b>Gear ratio</b>When a small gear drives a big one, the big one turns more slowly – but with more force. That’s how bike gears and cordless drills work.'),
+ iLever:t3('<b>Hebel</b>Je länger der Hebel, desto weniger Kraft brauchst du. Auf einer Wippe gilt: Gewicht × Abstand muss auf beiden Seiten gleich sein.',
+  '<b>Dźwignia</b>Im dłuższa dźwignia, tym mniej siły potrzeba. Na huśtawce: ciężar × odległość musi być po obu stronach taki sam.',
+  '<b>Lever</b>The longer the lever, the less force you need. On a seesaw: weight × distance has to be equal on both sides.'),
+ go:t3("Los geht's",'Zaczynamy',"Let's go"),
+ mLv:t3('Level','Poziomy','Levels'),mEn:t3('∞ Endlos','∞ Bez końca','∞ Endless'),
+ hintShow:t3('Tipp anzeigen','Pokaż podpowiedź','Show hint'),hintHide:t3('Tipp ausblenden','Ukryj podpowiedź','Hide hint'),
+ lvlOf:t3('Level {a} von {b}','Poziom {a} z {b}','Level {a} of {b}'),
+ enTag:t3('Endlos-Modus · Rätsel {n}','Tryb bez końca · zagadka {n}','Endless mode · puzzle {n}'),
+ next:t3('Weiter zu Level {n}','Dalej do poziomu {n}','On to level {n}'),
+ allDone:t3('Alle Level geschafft! Weiter im Endlos-Modus','Wszystkie poziomy zaliczone! Dalej w trybie bez końca','All levels done! Carry on in endless mode'),
+ enNext:t3('Nächstes Rätsel','Następna zagadka','Next puzzle'),
+ again:t3('Nochmal versuchen','Spróbuj jeszcze raz','Try again'),
+ ok:t3('Richtig!','Dobrze!','Correct!'),bad:t3('Nicht ganz','Nie całkiem','Not quite'),
+ enWin:t3('Rätsel {n} geschafft.','Zagadka {n} zaliczona.','Puzzle {n} done.'),
+ cw:t3('im Uhrzeigersinn','zgodnie z ruchem wskazówek zegara','clockwise'),
+ ccw:t3('gegen den Uhrzeigersinn','przeciwnie do ruchu wskazówek zegara','anticlockwise'),
+ cwS:t3('Uhrzeigersinn','zgodnie z zegarem','clockwise'),ccwS:t3('dagegen','przeciwnie','anticlockwise'),
+ teeth:t3('{n} Zähne','{n} zębów','{n} teeth'),tz:t3('{n} Z.','{n} z.','{n} t'),
+ rpm:t3('U/min','obr./min','rpm'),
+ pos:t3('Position {n}','Pozycja {n}','Position {n}'),
+ kg:t3('kg','kg','kg'),
+ // Typ-Titel im Endlos-Modus
+ Tdir:t3('Drehrichtung','Kierunek obrotu','Direction'),Tspeed:t3('Drehzahl','Prędkość obrotowa','Speed'),
+ Tpick:t3('Zahnrad wählen','Wybierz koło','Pick the gear'),Tbike:t3('Fahrrad-Gang','Bieg w rowerze','Bike gear'),
+ Tbal:t3('Gleichgewicht','Równowaga','Balance'),Tforce:t3('Kraft am Hebel','Siła na dźwigni','Force on the lever'),
+ // Aufgaben
+ Qdir:t3('Das erste Zahnrad (mit Kurbel) dreht sich {d}. Wie dreht sich das letzte, orange Zahnrad?',
+  'Pierwsze koło (z korbą) obraca się {d}. Jak obraca się ostatnie, pomarańczowe koło?',
+  'The first gear (with the crank) turns {d}. Which way does the last, orange gear turn?'),
+ Qspeed:t3('Das erste Zahnrad hat <b>{a} Zähne</b> und dreht sich <b>{r}-mal pro Minute</b>. Das letzte hat <b>{b} Zähne</b>. Wie schnell dreht es sich?',
+  'Pierwsze koło ma <b>{a} zębów</b> i obraca się <b>{r} razy na minutę</b>. Ostatnie ma <b>{b} zębów</b>. Jak szybko się obraca?',
+  'The first gear has <b>{a} teeth</b> and turns <b>{r} times a minute</b>. The last one has <b>{b} teeth</b>. How fast does it turn?'),
+ Qpick:t3('Das erste Zahnrad hat <b>{a} Zähne</b> und dreht sich <b>{r}-mal pro Minute</b>. Welches Zahnrad gehört ans Ende, damit es sich <b>{g}-mal pro Minute</b> dreht?',
+  'Pierwsze koło ma <b>{a} zębów</b> i obraca się <b>{r} razy na minutę</b>. Które koło trzeba dać na koniec, żeby obracało się <b>{g} razy na minutę</b>?',
+  'The first gear has <b>{a} teeth</b> and turns <b>{r} times a minute</b>. Which gear goes at the end so it turns <b>{g} times a minute</b>?'),
+ Qbike:t3('Vorne am Pedal: <b>{f} Zähne</b>. Hinten am Rad: <b>{b} Zähne</b>. Wie oft dreht sich das Hinterrad bei <b>einer</b> Pedal-Umdrehung?',
+  'Z przodu przy pedałach: <b>{f} zębów</b>. Z tyłu przy kole: <b>{b} zębów</b>. Ile razy obróci się tylne koło przy <b>jednym</b> obrocie pedałów?',
+  'At the pedals: <b>{f} teeth</b>. At the back wheel: <b>{b} teeth</b>. How many times does the back wheel turn for <b>one</b> turn of the pedals?'),
+ Qbal:t3('Links hängen <b>{w1} kg</b> auf Position <b>{d1}</b>. Du hast <b>{w2} kg</b>. Auf welche Position rechts gehört es, damit die Wippe gerade steht?',
+  'Po lewej wisi <b>{w1} kg</b> na pozycji <b>{d1}</b>. Masz <b>{w2} kg</b>. Na którą pozycję po prawej trzeba to powiesić, żeby huśtawka stała prosto?',
+  'On the left, <b>{w1} kg</b> hangs at position <b>{d1}</b>. You have <b>{w2} kg</b>. Which position on the right makes the seesaw level?'),
+ Qforce:t3('Eine Mutter sitzt mit <b>{M} Nm</b> fest. Dein Schlüssel ist <b>{L} cm</b> lang. Wie viel Kraft brauchst du am Ende des Griffs?',
+  'Nakrętka jest dokręcona momentem <b>{M} Nm</b>. Twój klucz ma <b>{L} cm</b> długości. Ile siły potrzebujesz na końcu rączki?',
+  'A nut is tightened to <b>{M} Nm</b>. Your spanner is <b>{L} cm</b> long. How much force do you need at the end of the handle?'),
+ // Erklärungen
+ Wdir:t3('Jedes Zahnrad dreht andersherum als sein Nachbar. Bei {k} Zahnrädern dreht sich das letzte deshalb {d}.',
+  'Każde koło obraca się odwrotnie niż sąsiad. Przy {k} kołach ostatnie obraca się więc {d}.',
+  'Each gear turns the opposite way to its neighbour. With {k} gears, the last one therefore turns {d}.'),
+ Wslow:t3('Großes Zahnrad am Ende = langsamer, dafür mehr Kraft. So hat ein Akkuschrauber genug Kraft für lange Schrauben.',
+  'Duże koło na końcu = wolniej, ale z większą siłą. Dzięki temu wkrętarka ma siłę na długie wkręty.',
+  'A big gear at the end = slower, but with more force. That’s how a cordless drill has enough force for long screws.'),
+ Wfast:t3('Kleines Zahnrad am Ende = schneller, dafür weniger Kraft. So dreht sich der Schneebesen im Mixer schneller als der Motor.',
+  'Małe koło na końcu = szybciej, ale z mniejszą siłą. Dlatego mieszadło w mikserze kręci się szybciej niż silnik.',
+  'A small gear at the end = faster, but with less force. That’s how a mixer’s whisk spins faster than the motor.'),
+ Widle:t3('Die Zahnräder dazwischen ändern nur die Richtung, nicht die Geschwindigkeit. Es zählen nur das erste und das letzte Zahnrad.',
+  'Koła pośrednie zmieniają tylko kierunek, nie prędkość. Liczy się tylko pierwsze i ostatnie koło.',
+  'The gears in between only change the direction, not the speed. Only the first and last gear count.'),
+ Wpick:t3('Zähne × Drehzahl bleibt gleich: {a} × {r} = {t} × {g}.','Liczba zębów × prędkość się nie zmienia: {a} × {r} = {t} × {g}.','Teeth × speed stays the same: {a} × {r} = {t} × {g}.'),
+ Wbike:t3('Die Kette verbindet beide Zahnräder, deshalb drehen sie sich in die gleiche Richtung. Großes Zahnrad vorne + kleines hinten = schwerer Gang: schneller, aber mehr Kraft in den Beinen.',
+  'Łańcuch łączy oba koła, dlatego obracają się w tę samą stronę. Duże koło z przodu + małe z tyłu = ciężki bieg: szybciej, ale więcej siły w nogach.',
+  'The chain connects both gears, so they turn the same way. Big gear at the front + small at the back = a hard gear: faster, but more force in your legs.'),
+ Wbal:t3('Gleichgewicht heißt: Gewicht × Abstand ist auf beiden Seiten gleich. Deshalb kann ein leichtes Kind ein schweres hochheben – es muss nur weiter außen sitzen.',
+  'Równowaga oznacza: ciężar × odległość jest po obu stronach taki sam. Dlatego lekkie dziecko może podnieść cięższe – wystarczy, że usiądzie dalej od środka.',
+  'Balance means: weight × distance is equal on both sides. That’s why a light child can lift a heavier one – they just sit further out.'),
+ Wforce:t3('Drehmoment = Kraft × Hebellänge. Doppelt so langer Schlüssel = halbe Kraft. (100 N fühlen sich etwa wie 10 kg an.)',
+  'Moment obrotowy = siła × długość dźwigni. Klucz dwa razy dłuższy = połowa siły. (100 N to mniej więcej jak 10 kg.)',
+  'Torque = force × lever length. A spanner twice as long = half the force. (100 N feels roughly like 10 kg.)'),
+ badHint:t3('Schau dir den Tipp an und versuch es nochmal.','Zajrzyj do podpowiedzi i spróbuj jeszcze raz.','Have a look at the hint and try again.'),
+ tiltL:t3('Die Wippe kippt nach links – rechts ist zu wenig.','Huśtawka przechyla się w lewo – po prawej jest za mało.','The seesaw tips to the left – too little on the right.'),
+ tiltR:t3('Die Wippe kippt nach rechts – rechts ist zu viel.','Huśtawka przechyla się w prawo – po prawej jest za dużo.','The seesaw tips to the right – too much on the right.'),
+ // Tipps
+ Hdir:t3('Zähl die Zahnräder: Jedes dreht andersherum als das davor.','Policz koła: każde obraca się odwrotnie niż poprzednie.','Count the gears: each one turns the opposite way to the one before.'),
+ Hspeed:t3('Pro Umdrehung schiebt das erste Rad {a} Zähne weiter. Das letzte braucht {b} Zähne für eine ganze Umdrehung. Die Räder dazwischen spielen keine Rolle.',
+  'Przy jednym obrocie pierwsze koło przesuwa {a} zębów. Ostatnie potrzebuje {b} zębów na pełny obrót. Koła pośrednie nie mają znaczenia.',
+  'Each turn, the first gear pushes {a} teeth along. The last needs {b} teeth for a full turn. The gears in between don’t matter.'),
+ Hpick:t3('Rechne {a} × {r} = {p}. Welches Zahnrad ergibt mal {g} ebenfalls {p}?','Policz {a} × {r} = {p}. Które koło razy {g} też daje {p}?','Work out {a} × {r} = {p}. Which gear times {g} also gives {p}?'),
+ Hbike:t3('Eine Pedal-Umdrehung zieht {f} Kettenglieder weiter. Das hintere Zahnrad braucht {b} für eine Umdrehung.','Jeden obrót pedałów przesuwa {f} ogniw łańcucha. Tylne koło potrzebuje {b} na jeden obrót.','One turn of the pedals pulls {f} chain links along. The back gear needs {b} for one turn.'),
+ Hbal:t3('Links: {w1} × {d1} = {L}. Rechts muss {w2} × Position auch {L} ergeben.','Lewa strona: {w1} × {d1} = {L}. Po prawej {w2} × pozycja też musi dać {L}.','Left: {w1} × {d1} = {L}. On the right, {w2} × position must also make {L}.'),
+ Hforce:t3('Rechne die Länge in Meter um ({L} cm = {Lm} m) und teile das Drehmoment durch die Länge.','Zamień długość na metry ({L} cm = {Lm} m) i podziel moment przez długość.','Convert the length to metres ({L} cm = {Lm} m) and divide the torque by the length.'),
+ // neue Ideen
+ Nratio:t3('Neu: Übersetzung','Nowość: przełożenie','New: gear ratio'),
+ Xratio:t3('Die Geschwindigkeit hängt von den Zähnen ab: Drehzahl hinten = Drehzahl vorne × Zähne vorne ÷ Zähne hinten.','Prędkość zależy od zębów: obroty na końcu = obroty na początku × zęby z przodu ÷ zęby z tyłu.','Speed depends on the teeth: speed at the end = speed at the start × teeth at the start ÷ teeth at the end.'),
+ Nchain:t3('Neu: Kette','Nowość: łańcuch','New: chain'),
+ Xchain:t3('Mit einer Kette greifen die Zahnräder nicht direkt ineinander – deshalb drehen sie sich in die gleiche Richtung. Die Rechnung mit den Zähnen bleibt gleich.','Przy łańcuchu koła nie zazębiają się bezpośrednio – dlatego kręcą się w tę samą stronę. Liczenie zębów zostaje takie samo.','With a chain, the gears don’t mesh directly – so they turn the same way. The tooth maths stays the same.'),
+ Nlever:t3('Neu: Hebel','Nowość: dźwignia','New: lever'),
+ Xlever:t3('Eine Wippe ist ein Hebel. Die Positionen sind gleich weit voneinander entfernt: Position 4 ist viermal so weit vom Drehpunkt wie Position 1.','Huśtawka to dźwignia. Pozycje są w równych odstępach: pozycja 4 jest cztery razy dalej od punktu podparcia niż pozycja 1.','A seesaw is a lever. The positions are evenly spaced: position 4 is four times as far from the pivot as position 1.'),
+ Ntorque:t3('Neu: Drehmoment','Nowość: moment obrotowy','New: torque'),
+ Xtorque:t3('Wie fest eine Schraube sitzt, misst man in Newtonmeter (Nm). 1 Nm = 1 Newton Kraft an 1 Meter Hebel. Steht auf vielen Autoreifen-Anleitungen, z. B. 120 Nm für Radmuttern.','Siłę dokręcenia śruby mierzy się w niutonometrach (Nm). 1 Nm = 1 niuton siły na dźwigni 1 metra. Jest w wielu instrukcjach, np. 120 Nm dla śrub kół.','How tight a bolt is gets measured in newton metres (Nm). 1 Nm = 1 newton of force on a 1-metre lever. You’ll see it in many manuals, e.g. 120 Nm for wheel nuts.')
+};
+const T=(k,v={})=>tr(UI[k]).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const LEVELS=[
+ {type:'dir',title:t3('Zwei Zahnräder','Dwa koła zębate','Two gears'),teeth:[20,20],d0:1},
+ {type:'dir',title:t3('Drei in einer Reihe','Trzy w rzędzie','Three in a row'),teeth:[20,14,20],d0:1},
+ {type:'dir',title:t3('Lange Reihe','Długi rząd','A long row'),teeth:[16,24,12,20,16],d0:-1},
+ {type:'speed',title:t3('Groß und klein','Duże i małe','Big and small'),teeth:[15,30],r:60,opts:[30,60,120],neu:['ratio','Nratio','Xratio']},
+ {type:'speed',title:t3('Ins Schnelle','Na szybko','Speeding up'),teeth:[30,15],r:60,opts:[30,60,120]},
+ {type:'speed',title:t3('Zwischenräder','Koła pośrednie','Idler gears'),teeth:[20,35,12,40],r:60,opts:[15,30,120]},
+ {type:'pick',title:t3('Das passende Zahnrad','Właściwe koło','The right gear'),teeth:[20],r:30,g:60,opts:[10,20,40]},
+ {type:'bike',title:t3('Fahrradkette','Łańcuch rowerowy','Bike chain'),f:40,b:20,opts:[0.5,2,20],neu:['chain','Nchain','Xchain']},
+ {type:'bike',title:t3('Sprint-Gang','Bieg do sprintu','Sprint gear'),f:44,b:11,opts:[0.25,3,4]},
+ {type:'bal',title:t3('Die Wippe','Huśtawka','The seesaw'),w1:2,d1:3,w2:3,neu:['lever','Nlever','Xlever']},
+ {type:'bal',title:t3('Langer Hebel','Długa dźwignia','Long lever'),w1:4,d1:1,w2:1},
+ {type:'force',title:t3('Schraubenschlüssel','Klucz płaski','Spanner'),M:40,L:20,opts:[100,200,800],neu:['torque','Ntorque','Xtorque']}
+];
+const $=id=>document.getElementById(id);
+let L=0,E=1,endless=false,CUR=null,done=false,anim=null;
+try{L=Math.min(+localStorage.getItem('mechLevel')||0,LEVELS.length-1);E=Math.max(1,+localStorage.getItem('mechEndless')||1)}catch(e){}
+applyT(UI);langSwitch($('lang'));
+
+// ---------- Zeichnen ----------
+const pol=(cx,cy,r,deg)=>{const a=deg*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+function gearPath(Tn,r,h){
+  const p=360/Tn;let d='';
+  for(let k=0;k<Tn;k++){const a=k*p;
+    const pts=[[r-h,a-.25*p],[r+h,a-.12*p],[r+h,a+.12*p],[r-h,a+.25*p]].map(([rr,aa])=>pol(0,0,rr,aa));
+    d+=(k?'L':'M')+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');}
+  return d+'Z';
+}
+function gearSvg(i,cx,cy,Tn,r,h,col,label){
+  return `<g transform="translate(${cx} ${cy})"><g id="gr${i}"><path d="${gearPath(Tn,r,h)}" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="1"/>
+<circle r="${r*.62}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/><circle r="${Math.max(5,r*.2)}" fill="var(--hub)"/>
+<rect x="${r*.2}" y="-2.5" width="${r*.42}" height="5" rx="2" fill="rgba(0,0,0,.35)"/></g></g>
+<text x="${cx}" y="${cy+r+h+18}" text-anchor="middle" font-family="Inter" font-size="13" font-weight="600" fill="var(--mut)">${label}</text>`;
+}
+const arrowArc=(cx,cy,r,dir,col)=>{const a0=-140,a1=-40;const [x0,y0]=pol(cx,cy,r,dir>0?a0:a1),[x1,y1]=pol(cx,cy,r,dir>0?a1:a0);
+  const [ax,ay]=pol(cx,cy,r,dir>0?a1:a0);const ang=(dir>0?a1:a0)+90*dir;
+  return `<path d="M${x0} ${y0}A${r} ${r} 0 0 ${dir>0?1:0} ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(${ax} ${ay}) rotate(${ang})"><path d="M0 -7L9 0L0 7z" fill="${col}"/></g>`};
+let G=null; // Animationsdaten
+function drawGears(teeth,d0,showArrow,unknownLast){
+  const sum=teeth.reduce((a,b)=>a+b,0);
+  const m=Math.min(3.4,(400-40)/(sum*1.06+teeth.length*.4));
+  const rs=teeth.map(t=>t*m/2*1.0),h=Math.max(2.2,m*.7);
+  const H=Math.max(...rs)*2+80,cy=Math.max(...rs)+22;
+  let x=20+rs[0]+h;const xs=[];
+  rs.forEach((r,i)=>{if(i)x+=rs[i-1]+r;xs.push(x)});
+  const off=(400-(xs[xs.length-1]+rs[rs.length-1]+h)-(20))/2;
+  // Phasen so, dass Zähne ineinandergreifen
+  const ph=[0];let f=0;
+  teeth.forEach((t,i)=>{if(!i)return;const p0=360/teeth[i-1];f=(((0-ph[i-1])/p0)%1+1)%1;const f2=((.5-f)%1+1)%1;ph.push(180-f2*360/t)});
+  let s='';
+  teeth.forEach((t,i)=>{const col=i===teeth.length-1?'var(--cu)':i===0?'var(--steel2)':'var(--steel)';s+=gearSvg(i,xs[i]+off,cy,t,rs[i],h,unknownLast&&i===teeth.length-1?'var(--line)':col,unknownLast&&i===teeth.length-1?'?':T('tz',{n:t}))});
+  // Kurbel am ersten Rad
+  s+=`<g pointer-events="none"><circle cx="${xs[0]+off}" cy="${cy}" r="${rs[0]*.2}" fill="var(--hub)"/></g>`;
+  if(showArrow)s+=arrowArc(xs[0]+off,cy,rs[0]+h+10,d0,'var(--ink)');
+  $('fig').setAttribute('viewBox',`0 0 400 ${H}`);$('fig').innerHTML=s;
+  const w=[d0*40];teeth.forEach((t,i)=>{if(i)w.push(-w[i-1]*teeth[i-1]/t)});
+  G={n:teeth.length,ph,w};setAngles(0);
+}
+function setAngles(t){if(!G)return;for(let i=0;i<G.n;i++){const g=$('gr'+i);if(g)g.setAttribute('transform',`rotate(${(G.ph[i]+G.w[i]*t).toFixed(2)})`)}}
+function drawBike(f,b,showArrow){
+  const m=2.3,r1=f*m/2,r2=b*m/2,h=2,cy=110,x1=40+r1+h,x2=360-r2-h,d=x2-x1;
+  const beta=Math.asin((r1-r2)/d),cb=Math.cos(beta),sb=Math.sin(beta);
+  const R1=r1+3,R2=r2+3;
+  const t1=[x1+R1*sb,cy-R1*cb],t2=[x2+R2*sb,cy-R2*cb],b1=[x1+R1*sb,cy+R1*cb],b2=[x2+R2*sb,cy+R2*cb];
+  const chain=`M${t1}L${t2}A${R2} ${R2} 0 ${beta<0?1:0} 1 ${b2}L${b1}A${R1} ${R1} 0 ${beta>0?1:0} 1 ${t1}`;
+  let s=`<path id="chain" d="${chain}" fill="none" stroke="var(--hub)" stroke-width="6" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+  s+=gearSvg(0,x1,cy,f,r1,h,'var(--steel2)',T('tz',{n:f}))+gearSvg(1,x2,cy,b,r2,h,'var(--cu)',T('tz',{n:b}));
+  // Pedal
+  s+=`<g id="ped" transform="translate(${x1} ${cy})"><g id="pedr"><rect x="-4" y="-4" width="${r1*.95}" height="8" rx="4" fill="var(--hub)"/><rect x="${r1*.95-12}" y="-9" width="22" height="18" rx="4" fill="var(--hub)"/></g></g>`;
+  if(showArrow)s+=arrowArc(x1,cy,r1+h+12,1,'var(--ink)');
+  $('fig').setAttribute('viewBox','0 0 400 230');$('fig').innerHTML=s;
+  G={n:2,ph:[0,0],w:[40,40*f/b],chainLen:1};setAngles(0);
+}
+function drawBal(lv,d2,fromAng){
+  const px=200,py=150,u=40;
+  const tq=(d2?lv.w2*d2:0)-lv.w1*lv.d1,ang=Math.max(-13,Math.min(13,tq*2.2));
+  const box=(x,w,col,lab)=>{const s=32+w*4;return `<rect x="${x-s/2}" y="${-6-s}" width="${s}" height="${s}" rx="6" fill="${col}"/><text x="${x}" y="${-6-s/2+5}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="13" fill="#fff">${lab}</text>`};
+  let ticks='';for(let k=1;k<=4;k++)ticks+=`<g font-family="Inter" font-size="12" fill="var(--mut)" text-anchor="middle"><circle cx="${px-k*u}" cy="0" r="3" fill="var(--mut)"/><circle cx="${px+k*u}" cy="0" r="3" fill="var(--mut)"/><text x="${px-k*u}" y="24">${k}</text><text x="${px+k*u}" y="24">${k}</text></g>`;
+  let s=`<path d="M${px} ${py+6}l-22 44h44z" fill="var(--steel2)"/><rect x="40" y="${py+48}" width="320" height="6" rx="3" fill="var(--line)"/>
+<g transform="translate(0 ${py})"><g class="beam" id="beam" style="transform-origin:${px}px 0;transform:rotate(${fromAng??ang}deg)"><rect x="${px-180}" y="-6" width="360" height="12" rx="5" fill="var(--cu)"/>${ticks}
+${box(px-lv.d1*u,lv.w1,'var(--steel2)',lv.w1+' kg')}${d2?box(px+d2*u,lv.w2,'var(--hub)',lv.w2+' kg'):''}</g></g>`;
+  if(!d2){const sz=32+lv.w2*4;s+=`<g><rect x="${330-sz/2}" y="${30}" width="${sz}" height="${sz}" rx="5" fill="var(--hub)" opacity=".85"/><text x="330" y="${30+sz/2+5}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="13" fill="#fff">${lv.w2} kg</text><text x="330" y="22" text-anchor="middle" font-family="Inter" font-size="13" fill="var(--mut)">?</text></g>`}
+  $('fig').setAttribute('viewBox','0 0 400 220');$('fig').innerHTML=s;G=null;
+  if(fromAng!=null){const b=$('beam');b.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transform=`rotate(${ang}deg)`}))}
+  return ang;
+}
+function drawForce(lv,F){
+  const x0=70,cy=110,len=Math.min(290,lv.L*4.8);
+  const hex=[...Array(6)].map((_,i)=>pol(x0,cy,22,i*60+30).map(v=>v.toFixed(1)).join(',')).join(' ');
+  let s=`<polygon points="${hex}" fill="var(--steel2)"/><circle cx="${x0}" cy="${cy}" r="8" fill="var(--hub)"/>
+<path d="M${x0-30} ${cy-26}a34 34 0 1 1 0 52" fill="none" stroke="var(--steel)" stroke-width="14"/>
+<rect x="${x0+20}" y="${cy-9}" width="${len}" height="18" rx="9" fill="var(--steel)"/>
+<line x1="${x0}" y1="${cy+44}" x2="${x0+20+len}" y2="${cy+44}" stroke="var(--mut)" stroke-width="1.5"/><line x1="${x0}" y1="${cy+38}" x2="${x0}" y2="${cy+50}" stroke="var(--mut)" stroke-width="1.5"/><line x1="${x0+20+len}" y1="${cy+38}" x2="${x0+20+len}" y2="${cy+50}" stroke="var(--mut)" stroke-width="1.5"/>
+<text x="${x0+(20+len)/2}" y="${cy+66}" text-anchor="middle" font-family="Inter" font-size="14" font-weight="600" fill="var(--ink)">${lv.L} cm</text>
+<text x="${x0}" y="${cy-40}" text-anchor="middle" font-family="Inter" font-size="14" font-weight="600" fill="var(--ink)">${lv.M} Nm</text>
+<path d="M${x0+10+len} ${cy-70}V${cy-16}" stroke="var(--cu)" stroke-width="5" stroke-linecap="round"/><path d="M${x0+10+len-9} ${cy-26}L${x0+10+len} ${cy-12}L${x0+10+len+9} ${cy-26}z" fill="var(--cu)"/>
+<text x="${x0+10+len}" y="${cy-78}" text-anchor="middle" font-family="Sora" font-size="16" font-weight="600" fill="var(--cu2)">F = ${F?nf(F,0)+' N':'?'}</text>`;
+  $('fig').setAttribute('viewBox','0 0 400 200');$('fig').innerHTML=s;G=null;
+}
+function stopAnim(){if(anim)cancelAnimationFrame(anim);anim=null}
+function startAnim(){
+  stopAnim();if(!G)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){setAngles(1.2);return}
+  const t0=performance.now();
+  const step=t=>{const s=(t-t0)/1000;setAngles(s);
+    const ch=$('chain');if(ch)ch.setAttribute('stroke-dashoffset',(-s*G.w[0]*Math.PI/180*((CUR.f*2.3/2)+3)).toFixed(1));
+    const pd=$('pedr');if(pd)pd.setAttribute('transform',`rotate(${(G.w[0]*s).toFixed(1)})`);
+    anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+
+// ---------- Aufgaben: Text, Antworten, Bewertung ----------
+const fmtX=x=>nf(x,2);
+function setup(lv){
+  const ty=lv.type;let q='',opts=[],answer=null,hint='';
+  if(ty==='dir'){
+    const last=lv.d0*((lv.teeth.length-1)%2?-1:1);answer=last;
+    q=T('Qdir',{d:T(lv.d0>0?'cw':'ccw')});
+    opts=[{v:1,html:`<span class="ic">↻</span>${T('cwS')}`},{v:-1,html:`<span class="ic">↺</span>${T('ccwS')}`}];
+    hint=T('Hdir');
+  }else if(ty==='speed'){
+    const a=lv.teeth[0],b=lv.teeth[lv.teeth.length-1];answer=lv.r*a/b;
+    q=T('Qspeed',{a,b,r:lv.r});opts=lv.opts.map(v=>({v,html:`${nf(v,1)}<small>${T('rpm')}</small>`}));
+    hint=T('Hspeed',{a,b});
+  }else if(ty==='pick'){
+    const a=lv.teeth[0];answer=lv.opts.find(t=>lv.r*a/t===lv.g);
+    q=T('Qpick',{a,r:lv.r,g:lv.g});opts=lv.opts.map(v=>({v,html:`${v}<small>${T('teeth',{n:''}).trim()}</small>`}));
+    hint=T('Hpick',{a,r:lv.r,p:a*lv.r,g:lv.g});
+  }else if(ty==='bike'){
+    answer=lv.f/lv.b;q=T('Qbike',{f:lv.f,b:lv.b});opts=lv.opts.map(v=>({v,html:`${fmtX(v)}×`}));
+    hint=T('Hbike',{f:lv.f,b:lv.b});
+  }else if(ty==='bal'){
+    answer=lv.w1*lv.d1/lv.w2;q=T('Qbal',{w1:lv.w1,d1:lv.d1,w2:lv.w2});
+    opts=[1,2,3,4].map(v=>({v,html:`${v}<small>${T('pos',{n:''}).trim()}</small>`}));
+    hint=T('Hbal',{w1:lv.w1,d1:lv.d1,w2:lv.w2,L:lv.w1*lv.d1});
+  }else if(ty==='force'){
+    answer=lv.M*100/lv.L;q=T('Qforce',{M:lv.M,L:lv.L});opts=lv.opts.map(v=>({v,html:`${nf(v,0)} N`}));
+    hint=T('Hforce',{L:lv.L,Lm:nf(lv.L/100,2)});
+  }
+  return{q,opts,answer,hint};
+}
+function drawStatic(lv){
+  stopAnim();
+  if(lv.type==='dir')drawGears(lv.teeth,lv.d0,true);
+  else if(lv.type==='speed')drawGears(lv.teeth,1,true);
+  else if(lv.type==='pick')drawGears([...lv.teeth,lv.opts[1]],1,true,true);
+  else if(lv.type==='bike')drawBike(lv.f,lv.b,true);
+  else if(lv.type==='bal')drawBal(lv,0);
+  else if(lv.type==='force')drawForce(lv,0);
+}
+let S=null;
+function show(lv){
+  CUR=lv;done=false;S=setup(lv);
+  $('lTitle').textContent=endless?T('T'+lv.type):tr(lv.title);
+  $('lText').innerHTML=S.q;
+  const n=$('neu');
+  if(lv.neu&&!endless){n.innerHTML=`<svg viewBox="0 0 44 44">${miniIcon(lv.neu[0])}</svg><div><b></b><div></div></div>`;n.querySelector('b').textContent=T(lv.neu[1]);n.querySelector('div div').textContent=T(lv.neu[2]);n.classList.remove('hide')}
+  else n.classList.add('hide');
+  drawStatic(lv);
+  $('opts').innerHTML=S.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.html}</button>`).join('');
+  $('opts').style.gridTemplateColumns=S.opts.length===4?'repeat(4,minmax(0,1fr))':'';
+  $('res').classList.add('hide');
+  $('hint').textContent=S.hint;$('hint').classList.add('hide');$('hintBtn').textContent=T('hintShow');
+  window.scrollTo(0,0);
+}
+function miniIcon(k){
+  if(k==='ratio')return `<g transform="translate(14 24)"><path d="${gearPath(10,8,2)}" fill="var(--steel2)"/></g><g transform="translate(31 22)"><path d="${gearPath(16,12,2)}" fill="var(--cu)"/></g>`;
+  if(k==='chain')return `<rect x="4" y="12" width="36" height="20" rx="10" fill="none" stroke="var(--hub)" stroke-width="3" stroke-dasharray="3 2"/><circle cx="14" cy="22" r="8" fill="var(--steel2)"/><circle cx="32" cy="22" r="5" fill="var(--cu)"/>`;
+  if(k==='lever')return `<path d="M22 28l-6 12h12z" fill="var(--steel2)"/><rect x="2" y="24" width="40" height="5" rx="2" fill="var(--cu)"/><rect x="4" y="12" width="9" height="12" rx="2" fill="var(--steel)"/><rect x="33" y="16" width="7" height="8" rx="2" fill="var(--steel)"/>`;
+  return `<polygon points="10,16 16,12 22,16 22,24 16,28 10,24" fill="var(--steel2)"/><rect x="20" y="17" width="22" height="6" rx="3" fill="var(--steel)"/>`;
+}
+function answer(i){
+  if(done)return;
+  const lv=CUR,o=S.opts[i],ok=Math.abs(o.v-S.answer)<1e-9;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.classList.toggle('sel',k===i);b.classList.remove('wrong','right')});
+  const btn=document.querySelectorAll('.opt')[i];btn.classList.add(ok?'right':'wrong');
+  let text='',calc='';const ty=lv.type;
+  if(ty==='dir'){
+    const k=lv.teeth.length;text=T('Wdir',{k,d:T(S.answer>0?'cw':'ccw')});
+    calc=lv.teeth.map((_,j)=>(lv.d0*(j%2?-1:1))>0?'↻':'↺').join('  ');
+    if(ok)startAnim();
+  }else if(ty==='speed'){
+    const a=lv.teeth[0],b=lv.teeth[lv.teeth.length-1];
+    text=lv.teeth.length>2?T('Widle'):T(b>a?'Wslow':'Wfast');
+    calc=`${lv.r} × ${a} ÷ ${b} = ${nf(S.answer,1)} ${T('rpm')}`;
+    if(ok)startAnim();
+  }else if(ty==='pick'){
+    const a=lv.teeth[0],t=o.v;text=ok?T('Wpick',{a,r:lv.r,t,g:lv.g}):'';
+    calc=`${lv.r} × ${a} ÷ ${t} = ${nf(lv.r*a/t,1)} ${T('rpm')}`;
+    drawGears([...lv.teeth,t],1,false);if(ok)startAnim();
+  }else if(ty==='bike'){
+    text=T('Wbike');calc=`${lv.f} ÷ ${lv.b} = ${fmtX(S.answer)}`;if(ok)startAnim();
+  }else if(ty==='bal'){
+    const L=lv.w1*lv.d1,R=lv.w2*o.v;drawBal(lv,o.v,Math.max(-13,-L*2.2));
+    text=ok?T('Wbal'):R<L?T('tiltL'):T('tiltR');
+    calc=`${lv.w1} kg × ${lv.d1} = ${L}    |    ${lv.w2} kg × ${o.v} = ${R}`;
+  }else if(ty==='force'){
+    text=T('Wforce');calc=`F = ${lv.M} Nm ÷ ${nf(lv.L/100,2)} m = ${nf(S.answer,0)} N`;
+    if(ok)drawForce(lv,S.answer);
+  }
+  if(!ok&&ty!=='bal'&&ty!=='pick')text=T('badHint');
+  if(!ok&&ty==='pick')text=T('badHint');
+  $('rTitle').textContent=ok?T('ok'):T('bad');$('rTitle').className=ok?'ok':'bad';
+  if(ok&&endless)text+=(text?'\n\n':'')+T('enWin',{n:E});
+  $('rText').textContent=text;$('rText').classList.toggle('hide',!text);
+  $('rCalc').textContent=calc;$('rCalc').classList.toggle('hide',!ok&&ty!=='bal'&&ty!=='pick');
+  const last=!endless&&L===LEVELS.length-1;
+  $('next').classList.toggle('hide',!ok);
+  $('next').textContent=endless?T('enNext'):last?T('allDone'):T('next',{n:L+2});
+  $('again').textContent=T('again');$('again').classList.toggle('hide',ok);
+  if(ok)done=true;
+  $('res').classList.remove('hide');$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.i)});
+$('again').addEventListener('click',()=>{show(CUR)});
+
+// ---------- Generator ----------
+function genMech(n){
+  const R=rng(n*15485863+3),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pk=a=>a[Math.floor(R()*a.length)];
+  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const types=['dir'];if(n>=3)types.push('speed');if(n>=5)types.push('bal');if(n>=7)types.push('pick');if(n>=9)types.push('bike');if(n>=11)types.push('force');
+  const ty=n<=2?'dir':pk(types);
+  const TE=[10,12,15,16,18,20,24,30,36,40,45,60];
+  for(let tries=0;tries<500;tries++){
+    if(ty==='dir'){const k=ri(2,Math.min(7,2+Math.floor(n/3)));return{type:'dir',teeth:[...Array(k)].map(()=>pk([12,14,16,18,20,24])),d0:pk([1,-1])}}
+    if(ty==='speed'){
+      const k=ri(2,Math.min(5,2+Math.floor(n/6)));const teeth=[...Array(k)].map(()=>pk(TE.filter(t=>t<=40)));
+      const r=pk([20,30,40,60,90,120]),a=teeth[0],b=teeth[k-1],ans=r*a/b;
+      if(a===b||!Number.isInteger(ans))continue;
+      const wrong=[r*b/a,r,ans*2,ans/2,r+ans].filter(v=>Number.isInteger(v)&&v>0&&v!==ans);
+      const o=[...new Set(wrong)];if(o.length<2)continue;
+      return{type:'speed',teeth,r,opts:shuf([ans,...shuf(o).slice(0,2)])};
+    }
+    if(ty==='pick'){
+      const a=pk([12,15,20,24,30,40]),r=pk([20,30,40,60]),t=pk(TE.filter(x=>x!==a)),g=r*a/t;
+      if(!Number.isInteger(g))continue;
+      const others=shuf(TE.filter(x=>x!==t&&r*a/x!==g)).slice(0,2);
+      return{type:'pick',teeth:[a],r,g,opts:shuf([t,...others]).sort((x,y)=>x-y)};
+    }
+    if(ty==='bike'){
+      const f=pk([32,36,40,42,44,48,52]),b=pk([11,12,14,16,18,21,24,28]),ans=f/b;
+      if(Math.round(ans*100)!==ans*100)continue;
+      const o=[...new Set([b/f,ans+1,ans*2,f-b].map(v=>Math.round(v*100)/100))].filter(v=>v>0&&v!==ans);
+      return{type:'bike',f,b,opts:shuf([ans,...shuf(o).slice(0,2)])};
+    }
+    if(ty==='bal'){
+      const w1=ri(1,6),d1=ri(1,4),w2=ri(1,6),d2=w1*d1/w2;
+      if(!Number.isInteger(d2)||d2<1||d2>4||(w1===w2&&R()<.7))continue;
+      return{type:'bal',w1,d1,w2};
+    }
+    if(ty==='force'){
+      const M=pk([20,30,40,50,60,80,100,120]),L=pk([10,15,20,25,30,40,50,60]),F=M*100/L;
+      if(!Number.isInteger(F))continue;
+      const o=[...new Set([F*2,F/2,M*L,F*3].filter(v=>Number.isInteger(v)&&v!==F))];
+      return{type:'force',M,L,opts:shuf([F,...shuf(o).slice(0,2)])};
+    }
+  }
+  return {...LEVELS[0]};
+}
+
+// ---------- Ablauf ----------
+function load(i){L=i;try{localStorage.setItem('mechLevel',L)}catch(e){}
+  $('lTag').textContent=T('lvlOf',{a:L+1,b:LEVELS.length});
+  $('dots').innerHTML=LEVELS.map((_,k)=>`<span class="${k<L?'done':k===L?'now':''}"></span>`).join('');
+  show(LEVELS[L])}
+function loadEndless(n){E=n;try{localStorage.setItem('mechEndless',E)}catch(e){}
+  $('lTag').textContent=T('enTag',{n});show(genMech(n))}
+function setMode(en){endless=en;$('mLv').setAttribute('aria-pressed',!en);$('mEn').setAttribute('aria-pressed',en);$('dots').classList.toggle('hide',en);en?loadEndless(E):load(L)}
+$('next').addEventListener('click',()=>{if(endless)loadEndless(E+1);else if(L<LEVELS.length-1)load(L+1);else setMode(true)});
+$('mLv').addEventListener('click',()=>setMode(false));$('mEn').addEventListener('click',()=>setMode(true));
+$('hintBtn').addEventListener('click',()=>{const h=$('hint');h.classList.toggle('hide');$('hintBtn').textContent=h.classList.contains('hide')?T('hintShow'):T('hintHide')});
+$('dots').addEventListener('click',e=>{const s=[...$('dots').children].indexOf(e.target);if(s>=0)load(s)});
+$('go').addEventListener('click',()=>{$('intro').classList.add('hide');$('level').classList.remove('hide');setMode(endless)});
+$('icGear').innerHTML=`<g transform="translate(18 26)"><path d="${gearPath(12,11,2.2)}" fill="var(--steel2)"/></g><g transform="translate(40 22)"><path d="${gearPath(9,8,2.2)}" fill="var(--cu)"/></g>`;
+$('icRatio').innerHTML=`<g transform="translate(14 28)"><path d="${gearPath(8,7,2)}" fill="var(--cu)"/></g><g transform="translate(36 22)"><path d="${gearPath(16,14,2)}" fill="var(--steel2)"/></g>`;
+window.__mech={genMech,setup,get CUR(){return CUR},get S(){return S}};
+}
+</script>
+</body>
+</html>
